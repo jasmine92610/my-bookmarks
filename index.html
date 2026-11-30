@@ -1748,6 +1748,9 @@
       if (state.searchQuery.trim()) metaParts.push(`搜尋「${state.searchQuery.trim()}」`);
       document.getElementById('currentViewMeta').textContent = metaParts.join(' ・ ');
 
+      const container = document.getElementById('bookmarksContainer');
+      const empty = document.getElementById('emptyState');
+
       if (items.length === 0) {
         container.innerHTML = '';
         empty.classList.remove('hidden');
