@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>拾光書籤｜個人收藏夾與 Threads 清單整理</title>
+  <title>拾光書籤｜個人收藏夾與雲端同步手帳</title>
 
   <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -72,13 +72,17 @@
       box-shadow: 2px 2px 0px #EAE1D3;
       transition: all 0.15s ease;
     }
-    .sketch-btn:hover {
+    .sketch-btn:hover:not(:disabled) {
       transform: translateY(-1px);
       box-shadow: 3px 3px 0px #E2D6C3;
     }
-    .sketch-btn:active {
+    .sketch-btn:active:not(:disabled) {
       transform: translateY(1px);
       box-shadow: 1px 1px 0px #E2D6C3;
+    }
+    .sketch-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .sketch-btn-primary {
@@ -88,14 +92,18 @@
       box-shadow: 2px 2px 0px #4C6351;
       transition: all 0.15s ease;
     }
-    .sketch-btn-primary:hover {
+    .sketch-btn-primary:hover:not(:disabled) {
       background-color: #617C67;
       transform: translateY(-1px);
       box-shadow: 3px 3px 0px #4C6351;
     }
-    .sketch-btn-primary:active {
+    .sketch-btn-primary:active:not(:disabled) {
       transform: translateY(1px);
       box-shadow: 1px 1px 0px #4C6351;
+    }
+    .sketch-btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .sketch-btn-apricot {
@@ -105,14 +113,18 @@
       box-shadow: 2px 2px 0px #A8613B;
       transition: all 0.15s ease;
     }
-    .sketch-btn-apricot:hover {
+    .sketch-btn-apricot:hover:not(:disabled) {
       background-color: #CC7D53;
       transform: translateY(-1px);
       box-shadow: 3px 3px 0px #A8613B;
     }
-    .sketch-btn-apricot:active {
+    .sketch-btn-apricot:active:not(:disabled) {
       transform: translateY(1px);
       box-shadow: 1px 1px 0px #A8613B;
+    }
+    .sketch-btn-apricot:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     /* 拖曳區高亮樣式 */
@@ -155,6 +167,13 @@
       animation: modalIn 0.2s ease-out forwards;
     }
 
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-fast {
+      animation: spin 0.8s linear infinite;
+    }
+
     /* 文字行數截斷 */
     .line-clamp-2 {
       display: -webkit-box;
@@ -180,14 +199,14 @@
     <!-- 左側資料夾導覽欄（桌機固定、手機抽屜） -->
     <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-paper/95 backdrop-blur-md border-r border-sandBorder flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
       <!-- 品牌標題區 -->
-      <div class="px-5 pt-6 pb-4 flex items-center justify-between border-b border-dashed border-sandBorder">
+      <div class="px-5 pt-5 pb-4 flex items-center justify-between border-b border-dashed border-sandBorder">
         <div class="flex items-center gap-2.5">
           <div class="w-10 h-10 rounded-2xl bg-sageSoft border border-sage/30 flex items-center justify-center text-xl shadow-sm">
             📑
           </div>
           <div>
             <h1 class="font-display font-bold text-lg tracking-wide text-ink leading-tight">拾光書籤</h1>
-            <p class="text-[11px] text-inkLight">本機離線・個人收藏手帳</p>
+            <p class="text-[11px] text-inkLight">本機手帳・支援雲端同步</p>
           </div>
         </div>
         <button onclick="closeMobileSidebar()" class="lg:hidden p-2 rounded-xl text-inkLight hover:bg-sand" aria-label="關閉選單">
@@ -196,8 +215,8 @@
       </div>
 
       <!-- 系統預設視圖 -->
-      <div class="px-3 py-4 space-y-1">
-        <button onclick="selectFolder('all')" data-folder-btn="all" class="folder-nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
+      <div class="px-3 py-3 space-y-1">
+        <button onclick="selectFolder('all')" data-folder-btn="all" class="folder-nav-item w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-sm font-medium transition-colors">
           <span class="flex items-center gap-2.5">
             <span class="text-base">🗂️</span>
             <span>全部收藏</span>
@@ -205,7 +224,7 @@
           <span id="count-all" class="text-xs px-2 py-0.5 rounded-full bg-sand text-inkLight font-medium">0</span>
         </button>
 
-        <button onclick="selectFolder('starred')" data-folder-btn="starred" class="folder-nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
+        <button onclick="selectFolder('starred')" data-folder-btn="starred" class="folder-nav-item w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-sm font-medium transition-colors">
           <span class="flex items-center gap-2.5">
             <span class="text-base">⭐</span>
             <span>精選星號</span>
@@ -213,7 +232,7 @@
           <span id="count-starred" class="text-xs px-2 py-0.5 rounded-full bg-sand text-inkLight font-medium">0</span>
         </button>
 
-        <button onclick="selectFolder('inbox')" data-folder-btn="inbox" class="folder-nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
+        <button onclick="selectFolder('inbox')" data-folder-btn="inbox" class="folder-nav-item w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-sm font-medium transition-colors">
           <span class="flex items-center gap-2.5">
             <span class="text-base">📥</span>
             <span>待整理</span>
@@ -223,7 +242,7 @@
       </div>
 
       <!-- 自訂主資料夾列表 -->
-      <div class="px-5 pt-2 pb-1.5 flex items-center justify-between">
+      <div class="px-5 pt-1 pb-1.5 flex items-center justify-between">
         <span class="text-xs font-semibold tracking-wider text-inkLight">主題資料夾</span>
         <button onclick="openFolderModal()" class="text-xs font-medium text-sage hover:text-ink flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-sageSoft transition-colors" title="新增資料夾">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
@@ -231,27 +250,58 @@
         </button>
       </div>
 
-      <div id="customFoldersList" class="flex-1 overflow-y-auto px-3 pb-4 space-y-1">
+      <div id="customFoldersList" class="flex-1 overflow-y-auto px-3 pb-3 space-y-1">
         <!-- 由 JS 動態渲染主資料夾 -->
       </div>
 
-      <!-- 底部本機資料備份與清空工具區 -->
-      <div class="p-4 border-t border-dashed border-sandBorder bg-sand/40 space-y-2">
-        <div class="text-[11px] text-inkLight flex items-center gap-1.5 mb-1">
-          <svg class="w-3.5 h-3.5 text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-          <span>資料僅存於此瀏覽器本機</span>
+      <!-- 底部雲端同步與本機備份工具區 -->
+      <div class="p-3.5 border-t border-dashed border-sandBorder bg-sand/45 space-y-2.5">
+
+        <!-- Google 試算表雲端同步區塊 -->
+        <div class="bg-paper border border-sandBorder rounded-2xl p-2.5 space-y-2 shadow-sm">
+          <button onclick="openSyncModal()" class="w-full flex items-center justify-between gap-2 text-left group">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="relative flex h-2.5 w-2.5 shrink-0">
+                <span id="syncDotPing" class="hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-sage opacity-75"></span>
+                <span id="syncDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-sandBorder"></span>
+              </span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-ink group-hover:text-sage transition-colors flex items-center gap-1">
+                  <span>☁️</span>
+                  <span>雲端同步設定</span>
+                </div>
+                <div id="syncStatusSubtext" class="text-[10px] text-inkLight truncate">尚未綁定 Google 試算表</div>
+              </div>
+            </div>
+            <svg class="w-4 h-4 text-inkLight group-hover:text-sage shrink-0 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <!-- 已設定連線時顯示快速上傳／下載按鈕 -->
+          <div id="quickSyncActions" class="hidden grid-cols-2 gap-1.5 pt-1 border-t border-dashed border-sandBorder">
+            <button id="quickUploadBtn" onclick="syncUploadToCloud()" class="sketch-btn bg-sageSoft/80 hover:bg-sageSoft text-ink text-[11px] font-semibold py-1.5 px-2 rounded-xl flex items-center justify-center gap-1">
+              <span class="sync-btn-icon">⬆️</span>
+              <span>上傳至雲端</span>
+            </button>
+            <button id="quickDownloadBtn" onclick="syncDownloadFromCloud()" class="sketch-btn bg-apricotSoft/80 hover:bg-apricotSoft text-ink text-[11px] font-semibold py-1.5 px-2 rounded-xl flex items-center justify-center gap-1">
+              <span class="sync-btn-icon">⬇️</span>
+              <span>從雲端下載</span>
+            </button>
+          </div>
         </div>
+
+        <!-- 本機 JSON 備份與清空 -->
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="exportJsonBackup()" class="sketch-btn bg-white text-ink text-xs font-medium py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5">
+          <button onclick="exportJsonBackup()" class="sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
             <svg class="w-3.5 h-3.5 text-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             匯出備份
           </button>
-          <button onclick="triggerJsonImport()" class="sketch-btn bg-white text-ink text-xs font-medium py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5">
+          <button onclick="triggerJsonImport()" class="sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
             <svg class="w-3.5 h-3.5 text-apricot" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
             還原備份
           </button>
         </div>
-        <button onclick="confirmClearAllData()" class="w-full text-[11px] font-medium text-inkLight hover:text-berry hover:bg-berrySoft/70 py-1.5 rounded-xl transition-colors flex items-center justify-center gap-1">
+
+        <button onclick="confirmClearAllData()" class="w-full text-[11px] font-medium text-inkLight hover:text-berry hover:bg-berrySoft/70 py-1 rounded-xl transition-colors flex items-center justify-center gap-1">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
           清空全部資料
         </button>
@@ -314,10 +364,13 @@
             </div>
           </div>
 
-          <!-- 手機與小螢幕快捷匯入列 -->
+          <!-- 手機與小螢幕快捷操作列 -->
           <div class="flex md:hidden items-center gap-2 overflow-x-auto pb-0.5">
+            <button onclick="openSyncModal()" class="shrink-0 sketch-btn bg-white text-ink text-xs font-medium py-2 px-3 rounded-xl flex items-center gap-1.5">
+              <span>☁️</span> 雲端同步
+            </button>
             <button onclick="openExcelModal()" class="shrink-0 sketch-btn-apricot text-xs font-medium py-2 px-3 rounded-xl flex items-center gap-1.5">
-              <span>📊</span> 匯入 Excel / CSV
+              <span>📊</span> 匯入 Excel
             </button>
             <button onclick="openBatchModal()" class="shrink-0 sketch-btn bg-white text-ink text-xs font-medium py-2 px-3 rounded-xl flex items-center gap-1.5">
               <span>📋</span> 批次貼上
@@ -348,7 +401,7 @@
                   <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white text-apricot border border-apricot/30">支援 Threads 收藏清單</span>
                 </h3>
                 <p class="text-xs text-inkLight leading-relaxed">
-                  自動辨識「貼文連結、內文、發文者、主題分類、二次分類、備註、發布時間、按讚數」，並智慧去重與清洗分類格式。下方先提供 3 筆示範卡片讓你體驗！
+                  自動辨識「貼文連結、內文、發文者、主題分類、二次分類、備註、發布時間、按讚數」，並智慧去重與清洗分類格式。若已綁定雲端試算表，也可直接點左側「從雲端下載」還原資料！
                 </p>
               </div>
             </div>
@@ -377,8 +430,9 @@
           <div class="flex items-center gap-2 self-end sm:self-auto">
             <!-- 多維度排序選單 -->
             <select id="sortSelect" onchange="handleSortChange(this.value)" class="bg-white border border-sandBorder rounded-xl px-3 py-1.5 text-xs font-medium text-ink focus:outline-none focus:border-sage cursor-pointer">
-              <option value="newest">時間：新到舊</option>
-              <option value="oldest">時間：舊到新</option>
+              <option value="addedNewest">最新加入</option>
+              <option value="newest">貼文發布時間：新到舊</option>
+              <option value="oldest">貼文發布時間：舊到新</option>
               <option value="likes">按讚數：高到低</option>
               <option value="title">標題排序</option>
             </select>
@@ -400,7 +454,7 @@
           <!-- 由 JS 動態渲染平台篩選膠囊 -->
         </div>
 
-        <!-- 子分類 / 標籤篩選列（點選主資料夾或有標籤時自動出現） -->
+        <!-- 子分類 / 標籤篩選列 -->
         <div id="subTagFiltersWrapper" class="hidden bg-sand/55 border border-sandBorder rounded-2xl px-3.5 py-2.5 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-semibold text-inkLight flex items-center gap-1.5">
@@ -428,7 +482,7 @@
             🌿
           </div>
           <h3 id="emptyStateTitle" class="font-display font-bold text-lg text-ink mb-1">這裡還空空的喔</h3>
-          <p id="emptyStateDesc" class="text-sm text-inkLight max-w-md mx-auto mb-5">你可以直接匯入 Excel / CSV 收藏檔、批次貼上網址，或新增單筆收藏！</p>
+          <p id="emptyStateDesc" class="text-sm text-inkLight max-w-md mx-auto mb-5">你可以直接匯入 Excel / CSV 收藏檔、從雲端下載，或新增單筆收藏！</p>
           <div class="flex items-center justify-center gap-2.5 flex-wrap">
             <button onclick="openExcelModal()" class="sketch-btn-apricot text-sm font-medium px-4 py-2.5 rounded-2xl inline-flex items-center gap-1.5">
               <span>📊</span> 匯入 Excel / CSV
@@ -441,6 +495,109 @@
 
       </div>
     </main>
+  </div>
+
+  <!-- ==========================================
+       彈窗 0：Google 試算表雙向雲端同步設定
+  =========================================== -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/40 backdrop-blur-[2px]">
+    <div class="modal-enter bg-paper border-2 border-sandBorder rounded-3xl shadow-xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-dashed border-sandBorder flex items-center justify-between bg-sand/40">
+        <h3 class="font-display font-bold text-lg text-ink flex items-center gap-2">
+          <span>☁️</span> Google 試算表雲端同步設定
+        </h3>
+        <button onclick="closeModal('syncModal')" class="p-1.5 rounded-xl text-inkLight hover:bg-sand hover:text-ink">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="syncForm" onsubmit="handleSaveSyncConfig(event)" class="p-6 space-y-4 overflow-y-auto">
+        <!-- 連線狀態橫幅 -->
+        <div id="syncModalStatusBox" class="rounded-2xl p-3.5 border border-sandBorder bg-sand/50 text-xs flex items-start gap-2.5">
+          <span id="syncModalStatusIcon" class="text-base shrink-0">🔌</span>
+          <div class="space-y-0.5 min-w-0">
+            <div id="syncModalStatusTitle" class="font-bold text-ink">尚未綁定雲端試算表</div>
+            <div id="syncModalStatusDesc" class="text-inkLight leading-relaxed">
+              填入你部署好的 Google Apps Script 網址與專屬通關密碼，即可在電腦與手機間安全雙向同步。設定僅存於本機瀏覽器，不會匯出進 JSON 備份檔。
+            </div>
+          </div>
+        </div>
+
+        <!-- 欄位 1：Apps Script URL -->
+        <div>
+          <label class="block text-xs font-semibold text-ink mb-1.5">
+            Apps Script 網頁應用程式網址 <span class="text-berry">*</span>
+          </label>
+          <input
+            type="url"
+            id="syncUrlInput"
+            required
+            placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            class="w-full px-3.5 py-2.5 bg-white border border-sandBorder rounded-xl text-sm font-mono focus:outline-none focus:border-sage focus:ring-2 focus:ring-sageSoft"
+          />
+          <p class="text-[11px] text-inkLight mt-1">
+            需以 <code class="px-1 py-0.5 rounded bg-sand text-ink">https://script.google.com/macros/s/</code> 開頭，並以 <code class="px-1 py-0.5 rounded bg-sand text-ink">/exec</code> 結尾。
+          </p>
+        </div>
+
+        <!-- 欄位 2：SECRET_KEY -->
+        <div>
+          <label class="block text-xs font-semibold text-ink mb-1.5">
+            專屬通關密碼（SECRET_KEY） <span class="text-berry">*</span>
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="syncKeyInput"
+              required
+              autocomplete="off"
+              placeholder="請輸入你在 Apps Script 設定的密碼"
+              class="w-full pl-3.5 pr-11 py-2.5 bg-white border border-sandBorder rounded-xl text-sm focus:outline-none focus:border-sage focus:ring-2 focus:ring-sageSoft"
+            />
+            <button
+              type="button"
+              id="toggleSyncKeyBtn"
+              onclick="toggleSyncKeyVisibility()"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-inkLight hover:bg-sand hover:text-ink transition-colors"
+              title="顯示／隱藏密碼"
+              aria-label="顯示或隱藏密碼"
+            >
+              <svg id="eyeIconShow" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              <svg id="eyeIconHide" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 立即同步操作區 -->
+        <div class="pt-1 space-y-2">
+          <div class="text-xs font-semibold text-ink">雙向同步操作</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" id="modalUploadBtn" onclick="syncUploadToCloud(true)" class="sketch-btn bg-sageSoft hover:bg-sage/20 text-ink py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+              <span class="sync-btn-icon">⬆️</span>
+              <span>立即上傳至雲端</span>
+            </button>
+            <button type="button" id="modalDownloadBtn" onclick="syncDownloadFromCloud(true)" class="sketch-btn bg-apricotSoft hover:bg-apricot/20 text-ink py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+              <span class="sync-btn-icon">⬇️</span>
+              <span>從雲端下載並套用</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-inkLight leading-relaxed">
+            💡 上傳會同步更新試算表中的 <span class="text-ink font-medium">_JSON_DB</span>（完整資料）與 <span class="text-ink font-medium">收藏清單</span>（好閱讀表格）；下載時若本機已有收藏，可自由選擇「合併」或「覆蓋」。
+          </p>
+        </div>
+
+        <!-- 底部按鈕 -->
+        <div class="pt-3 flex items-center justify-between gap-2 border-t border-dashed border-sandBorder">
+          <button type="button" onclick="confirmClearSyncConfig()" class="text-xs font-medium text-inkLight hover:text-berry px-2.5 py-1.5 rounded-xl hover:bg-berrySoft/60 transition-colors">
+            清除同步設定
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeModal('syncModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-inkLight hover:bg-sand transition-colors">關閉</button>
+            <button type="submit" class="sketch-btn-primary px-5 py-2 rounded-xl text-sm font-medium">儲存設定</button>
+          </div>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- ==========================================
@@ -469,7 +626,7 @@
             📂
           </div>
           <p class="font-display font-bold text-sm text-ink mb-1">點擊選擇檔案，或將 Excel / CSV 拖曳到此處</p>
-          <p class="text-xs text-inkLight">支援 .xlsx、.xls、.csv（完全在本機瀏覽器解析，不上傳雲端）</p>
+          <p class="text-xs text-inkLight">支援 .xlsx、.xls、.csv（完全在本機瀏覽器解析，不上傳第三方）</p>
         </div>
 
         <!-- 智慧欄位對應說明 -->
@@ -482,7 +639,7 @@
           </p>
         </div>
 
-        <!-- 資料清洗選項（預設全部勾選） -->
+        <!-- 資料清洗選項 -->
         <div class="space-y-2.5 pt-1">
           <div class="text-xs font-semibold text-ink">匯入與自動清洗選項</div>
 
@@ -720,7 +877,7 @@
           <p id="confirmMessage" class="text-sm text-inkLight mt-1 leading-relaxed"></p>
         </div>
       </div>
-      <div id="confirmActions" class="flex items-center justify-end gap-2 pt-2"></div>
+      <div id="confirmActions" class="flex items-center justify-end gap-2 pt-2 flex-wrap"></div>
     </div>
   </div>
 
@@ -731,13 +888,16 @@
   <script>
     /**
      * =========================================================
-     * 拾光書籤 v2｜個人收藏夾與 Excel / Threads 清單整理
-     * 全本機 LocalStorage 儲存，內建 SheetJS 解析 .xlsx/.csv
+     * 拾光書籤 v3｜個人收藏夾與 Google 試算表雙向雲端同步
+     * - 核心資料儲存於瀏覽器 LocalStorage
+     * - 雲端同步金鑰獨立儲存於 shiguang_sync_config，不匯出進 JSON 備份
+     * - 原生 SheetJS 解析 .xlsx / .xls / .csv
      * =========================================================
      */
 
     const STORAGE_KEY = 'shiguang_bookmarks_v2';
     const LEGACY_STORAGE_KEY = 'shiguang_bookmarks_v1';
+    const SYNC_CONFIG_KEY = 'shiguang_sync_config';
 
     // 常用資料夾 Emoji 選項
     const PRESET_EMOJIS = [
@@ -777,7 +937,7 @@
       { id: 'f_food', name: '美食', emoji: '🍜' }
     ];
 
-    // 首次開啟的 3 筆溫馨示範卡片（含 Threads 長文與子分類標籤）
+    // 首次開啟的 3 筆溫馨示範卡片
     const DEFAULT_DEMO_BOOKMARKS = [
       {
         id: 'demo_1',
@@ -786,11 +946,13 @@
         url: 'https://www.threads.net/@kyoto_walker/post/demo_uji_guide',
         author: 'kyoto_walker',
         folderId: 'f_travel',
+        folder: '旅遊',
         tags: ['外國/日本/京都', '抹茶甜點', '散步路線'],
         note: '下次關西自由行必排行程，記得先抽中村藤吉號碼牌！',
         likes: 2840,
         starred: true,
         platform: 'threads',
+        postDate: Date.now() - 1000 * 60 * 60 * 6,
         publishedAt: Date.now() - 1000 * 60 * 60 * 6,
         createdAt: Date.now() - 1000 * 60 * 60 * 6,
         isDemo: true
@@ -802,11 +964,13 @@
         url: 'https://www.threads.net/@ai_notebook_tw/post/demo_prompt_tips',
         author: 'ai_notebook_tw',
         folderId: 'f_ai',
+        folder: 'AI',
         tags: ['數位工具/提示詞', '工作效率'],
         note: '第 2 個跨文件比對模板超實用。',
         likes: 1520,
         starred: false,
         platform: 'threads',
+        postDate: Date.now() - 1000 * 60 * 60 * 24,
         publishedAt: Date.now() - 1000 * 60 * 60 * 24,
         createdAt: Date.now() - 1000 * 60 * 60 * 24,
         isDemo: true
@@ -818,11 +982,13 @@
         url: 'https://www.threads.net/@yilan_foodie/post/demo_yilan_eats',
         author: 'yilan_foodie',
         folderId: 'f_food',
+        folder: '美食',
         tags: ['台灣/宜蘭/吃', '甜點咖啡'],
         note: '週末去五結可以順路吃布丁！',
         likes: 965,
         starred: true,
         platform: 'threads',
+        postDate: Date.now() - 1000 * 60 * 60 * 48,
         publishedAt: Date.now() - 1000 * 60 * 60 * 48,
         createdAt: Date.now() - 1000 * 60 * 60 * 48,
         isDemo: true
@@ -836,15 +1002,22 @@
       activeFolder: 'all',       // 'all' | 'starred' | 'inbox' | folder.id
       activePlatform: 'all',     // 'all' | 'threads' | ...
       activeSubTag: 'all',       // 'all' | 特定子分類/標籤
-      showAllSubTags: false,     // 是否展開全部子分類標籤
+      showAllSubTags: false,
       searchQuery: '',
-      sortBy: 'newest',          // 'newest' | 'oldest' | 'likes' | 'title'
+      sortBy: 'addedNewest',     // 'addedNewest' | 'newest' | 'oldest' | 'likes' | 'title'
       viewMode: 'card',          // 'card' | 'list'
-      expandedIds: new Set()     // 目前展開全文的卡片 ID 集合
+      expandedIds: new Set(),
+      syncConfig: {
+        url: '',
+        secretKey: '',
+        lastSyncAt: null,
+        lastSyncAction: ''
+      },
+      isSyncing: false
     };
 
     /* =========================================================
-       1. 初始化與 LocalStorage 讀寫（相容舊版 v1 資料自動遷移）
+       1. 初始化與 LocalStorage 讀寫
     ========================================================= */
     function loadData() {
       try {
@@ -854,8 +1027,7 @@
           state.folders = Array.isArray(parsed.folders) ? parsed.folders : [...DEFAULT_FOLDERS];
           state.bookmarks = Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [];
           state.viewMode = parsed.viewMode || 'card';
-          state.sortBy = parsed.sortBy || 'newest';
-          // 若是從 v1 遷移過來，自動存一份到 v2
+          state.sortBy = parsed.sortBy || 'addedNewest';
           if (!localStorage.getItem(STORAGE_KEY)) saveData();
         } else {
           state.folders = JSON.parse(JSON.stringify(DEFAULT_FOLDERS));
@@ -868,6 +1040,8 @@
         state.bookmarks = [];
         showToast('本機資料讀取異常，已載入預設設定', 'error');
       }
+
+      loadSyncConfig();
     }
 
     function saveData() {
@@ -886,8 +1060,33 @@
       }
     }
 
+    function loadSyncConfig() {
+      try {
+        const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.syncConfig = {
+            url: String(parsed.url || '').trim(),
+            secretKey: String(parsed.secretKey || ''),
+            lastSyncAt: parsed.lastSyncAt || null,
+            lastSyncAction: parsed.lastSyncAction || ''
+          };
+        }
+      } catch (err) {
+        console.error('讀取同步設定失敗：', err);
+      }
+    }
+
+    function saveSyncConfigToStorage() {
+      try {
+        localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(state.syncConfig));
+      } catch (err) {
+        console.error('儲存同步設定失敗：', err);
+      }
+    }
+
     /* =========================================================
-       2. 工具函式（文字處理、平台偵測、日期/按讚數解析、剪貼簿）
+       2. 工具函式
     ========================================================= */
     function generateId(prefix = 'id') {
       return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -908,7 +1107,6 @@
       if (!/^https?:\/\//i.test(url)) {
         url = 'https://' + url;
       }
-      // 去除尾端多餘斜線方便比對去重
       return url.replace(/\/+$/, '');
     }
 
@@ -950,6 +1148,11 @@
       return '📁';
     }
 
+    function getFolderNameById(folderId) {
+      const found = state.folders.find(f => f.id === folderId);
+      return found ? found.name : '待整理';
+    }
+
     function parseTags(str) {
       if (!str) return [];
       return [...new Set(
@@ -968,11 +1171,16 @@
       return extractDomain(url);
     }
 
-    // 解析 Excel 日期（支援 Excel 序列數字、YYYY/MM/DD、ISO 字串）
+    function toTimestamp(val) {
+      if (!val) return 0;
+      if (typeof val === 'number') return val;
+      const parsed = Date.parse(String(val).replace(/\//g, '-'));
+      return isNaN(parsed) ? 0 : parsed;
+    }
+
     function parseExcelDate(val) {
       if (val === undefined || val === null || val === '') return Date.now();
       if (typeof val === 'number' && val > 20000 && val < 90000) {
-        // Excel 基準日 1899-12-30
         const utcMs = Math.round((val - 25569) * 86400 * 1000);
         return isNaN(utcMs) ? Date.now() : utcMs;
       }
@@ -984,7 +1192,6 @@
       return isNaN(parsed) ? Date.now() : parsed;
     }
 
-    // 解析按讚數（支援數字、"1,234"、"1.2萬"、"5.3K"）
     function parseLikesCount(val) {
       if (val === undefined || val === null || val === '') return 0;
       if (typeof val === 'number') return Math.max(0, Math.round(val));
@@ -1006,13 +1213,39 @@
     }
 
     function formatDate(ts) {
-      if (!ts) return '';
-      const d = new Date(ts);
+      const num = toTimestamp(ts);
+      if (!num) return '';
+      const d = new Date(num);
       if (isNaN(d.getTime())) return '';
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}/${m}/${day}`;
+    }
+
+    function formatDateTime(ts) {
+      const num = toTimestamp(ts);
+      if (!num) return '';
+      const d = new Date(num);
+      if (isNaN(d.getTime())) return '';
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${m}/${day} ${hh}:${mm}`;
+    }
+
+    function formatFullDateTime(ts) {
+      const num = toTimestamp(ts);
+      if (!num) return '';
+      const d = new Date(num);
+      if (isNaN(d.getTime())) return '';
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${y}/${m}/${day} ${hh}:${mm}`;
     }
 
     // 安全複製到剪貼簿（相容 iFrame 環境）
@@ -1037,10 +1270,14 @@
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
       const icon = type === 'error' ? '⚠️' : type === 'info' ? '💡' : '✨';
-      const borderClass = type === 'error' ? 'border-berry/40 bg-berrySoft text-ink' : 'border-sage/40 bg-paper text-ink';
+      const borderClass = type === 'error'
+        ? 'border-berry/40 bg-berrySoft text-ink'
+        : type === 'info'
+          ? 'border-apricot/40 bg-apricotSoft text-ink'
+          : 'border-sage/40 bg-paper text-ink';
 
-      toast.className = `toast-enter pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-2xl border-2 shadow-lg text-sm font-medium ${borderClass}`;
-      toast.innerHTML = `<span>${icon}</span><span>${escapeHtml(message)}</span>`;
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-2xl border-2 shadow-lg text-sm font-medium max-w-md ${borderClass}`;
+      toast.innerHTML = `<span class="shrink-0">${icon}</span><span class="leading-snug">${escapeHtml(message)}</span>`;
       container.appendChild(toast);
 
       setTimeout(() => {
@@ -1048,28 +1285,445 @@
         toast.style.transform = 'translateY(8px)';
         toast.style.transition = 'all 0.2s ease';
         setTimeout(() => toast.remove(), 220);
-      }, 2800);
+      }, 3200);
     }
 
     /* =========================================================
-       3. 分類清洗與階層標籤拆解核心邏輯
+       3. Google 試算表雙向雲端同步（Apps Script）
+    ========================================================= */
+    function isSyncConfigured() {
+      return Boolean(state.syncConfig.url && state.syncConfig.secretKey);
+    }
+
+    function renderSyncUI() {
+      const configured = isSyncConfigured();
+      const dot = document.getElementById('syncDot');
+      const dotPing = document.getElementById('syncDotPing');
+      const subtext = document.getElementById('syncStatusSubtext');
+      const quickActions = document.getElementById('quickSyncActions');
+
+      if (configured) {
+        dot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-sage';
+        if (state.isSyncing) {
+          dotPing.classList.remove('hidden');
+        } else {
+          dotPing.classList.add('hidden');
+        }
+        if (state.syncConfig.lastSyncAt) {
+          const actLabel = state.syncConfig.lastSyncAction === 'download' ? '下載' : '上傳';
+          subtext.textContent = `上次${actLabel}：${formatDateTime(state.syncConfig.lastSyncAt)}`;
+        } else {
+          subtext.textContent = '已綁定・尚未執行同步';
+        }
+        quickActions.classList.remove('hidden');
+        quickActions.classList.add('grid');
+      } else {
+        dot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-sandBorder';
+        dotPing.classList.add('hidden');
+        subtext.textContent = '尚未綁定 Google 試算表';
+        quickActions.classList.add('hidden');
+        quickActions.classList.remove('grid');
+      }
+
+      // 同步按鈕載入動畫與禁用狀態
+      const syncBtnIds = ['quickUploadBtn', 'quickDownloadBtn', 'modalUploadBtn', 'modalDownloadBtn'];
+      syncBtnIds.forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.disabled = state.isSyncing;
+        const iconSpan = btn.querySelector('.sync-btn-icon');
+        if (iconSpan) {
+          if (state.isSyncing) {
+            iconSpan.innerHTML = `<svg class="w-3.5 h-3.5 animate-spin-fast inline" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>`;
+          } else {
+            iconSpan.textContent = id.includes('Upload') ? '⬆️' : '⬇️';
+          }
+        }
+      });
+
+      // 更新 Modal 內的狀態提示區
+      const modalStatusBox = document.getElementById('syncModalStatusBox');
+      const modalStatusIcon = document.getElementById('syncModalStatusIcon');
+      const modalStatusTitle = document.getElementById('syncModalStatusTitle');
+      const modalStatusDesc = document.getElementById('syncModalStatusDesc');
+
+      if (configured) {
+        modalStatusBox.className = 'rounded-2xl p-3.5 border border-sage/35 bg-sageSoft/55 text-xs flex items-start gap-2.5';
+        modalStatusIcon.textContent = '✅';
+        modalStatusTitle.textContent = '已綁定 Google 試算表同步';
+        modalStatusDesc.textContent = state.syncConfig.lastSyncAt
+          ? `上次同步時間：${formatFullDateTime(state.syncConfig.lastSyncAt)}（${state.syncConfig.lastSyncAction === 'download' ? '從雲端下載' : '上傳至雲端'}）。設定僅存於本機瀏覽器。`
+          : '設定已儲存於本機瀏覽器，現在可以直接點選下方按鈕進行上傳或下載。';
+      } else {
+        modalStatusBox.className = 'rounded-2xl p-3.5 border border-sandBorder bg-sand/50 text-xs flex items-start gap-2.5';
+        modalStatusIcon.textContent = '🔌';
+        modalStatusTitle.textContent = '尚未綁定雲端試算表';
+        modalStatusDesc.textContent = '填入你部署好的 Google Apps Script 網址與專屬通關密碼，即可在電腦與手機間安全雙向同步。設定僅存於本機瀏覽器，不會匯出進 JSON 備份檔。';
+      }
+    }
+
+    function openSyncModal() {
+      document.getElementById('syncUrlInput').value = state.syncConfig.url || '';
+      document.getElementById('syncKeyInput').value = state.syncConfig.secretKey || '';
+      // 重設密碼欄位為隱藏狀態
+      document.getElementById('syncKeyInput').type = 'password';
+      document.getElementById('eyeIconShow').classList.remove('hidden');
+      document.getElementById('eyeIconHide').classList.add('hidden');
+      renderSyncUI();
+      openModal('syncModal');
+    }
+
+    function toggleSyncKeyVisibility() {
+      const input = document.getElementById('syncKeyInput');
+      const showIcon = document.getElementById('eyeIconShow');
+      const hideIcon = document.getElementById('eyeIconHide');
+      if (input.type === 'password') {
+        input.type = 'text';
+        showIcon.classList.add('hidden');
+        hideIcon.classList.remove('hidden');
+      } else {
+        input.type = 'password';
+        showIcon.classList.remove('hidden');
+        hideIcon.classList.add('hidden');
+      }
+    }
+
+    function validateAndReadSyncInputs() {
+      const url = document.getElementById('syncUrlInput').value.trim();
+      const secretKey = document.getElementById('syncKeyInput').value.trim();
+
+      if (!url) {
+        showToast('請輸入 Apps Script 網頁應用程式網址', 'error');
+        return null;
+      }
+      if (!url.startsWith('https://script.google.com/macros/s/') || !url.includes('/exec')) {
+        showToast('網址格式應以 https://script.google.com/macros/s/ 開頭並包含 /exec', 'error');
+        return null;
+      }
+      if (!secretKey) {
+        showToast('請輸入專屬通關密碼（SECRET_KEY）', 'error');
+        return null;
+      }
+      return { url, secretKey };
+    }
+
+    function handleSaveSyncConfig(e) {
+      e.preventDefault();
+      const valid = validateAndReadSyncInputs();
+      if (!valid) return;
+
+      state.syncConfig.url = valid.url;
+      state.syncConfig.secretKey = valid.secretKey;
+      saveSyncConfigToStorage();
+      renderSyncUI();
+      showToast('已儲存雲端同步設定！');
+    }
+
+    function confirmClearSyncConfig() {
+      if (!isSyncConfigured() && !document.getElementById('syncUrlInput').value) {
+        showToast('目前尚未儲存任何同步設定', 'info');
+        return;
+      }
+      showConfirmModal({
+        title: '清除雲端同步設定？',
+        message: '這只會移除本機瀏覽器記住的同步網址與密碼，不會刪除本機收藏或 Google 試算表內的資料。',
+        confirmText: '確定清除',
+        danger: true,
+        onConfirm: () => {
+          state.syncConfig = { url: '', secretKey: '', lastSyncAt: null, lastSyncAction: '' };
+          localStorage.removeItem(SYNC_CONFIG_KEY);
+          document.getElementById('syncUrlInput').value = '';
+          document.getElementById('syncKeyInput').value = '';
+          renderSyncUI();
+          showToast('已清除本機同步設定');
+        }
+      });
+    }
+
+    // 取得同步用設定（若從 Modal 內觸發，優先讀取並自動儲存表單值）
+    function getActiveSyncCredentials(fromModal = false) {
+      if (fromModal) {
+        const valid = validateAndReadSyncInputs();
+        if (!valid) return null;
+        state.syncConfig.url = valid.url;
+        state.syncConfig.secretKey = valid.secretKey;
+        saveSyncConfigToStorage();
+        return valid;
+      }
+      if (!isSyncConfigured()) {
+        openSyncModal();
+        showToast('請先填入 Apps Script 網址與密碼', 'info');
+        return null;
+      }
+      return { url: state.syncConfig.url, secretKey: state.syncConfig.secretKey };
+    }
+
+    // 整理標準化的書籤物件以相容 Apps Script「收藏清單」與「_JSON_DB」
+    function buildSyncPayloadData() {
+      const normalizedBookmarks = state.bookmarks.map(b => ({
+        id: b.id,
+        folder: getFolderNameById(b.folderId),
+        folderId: b.folderId || 'inbox',
+        title: b.title || '',
+        url: b.url || '',
+        tags: Array.isArray(b.tags) ? b.tags : [],
+        note: b.note || '',
+        createdAt: formatFullDateTime(b.createdAt || Date.now()),
+        createdAtTs: toTimestamp(b.createdAt) || Date.now(),
+        postDate: b.postDate || b.publishedAt || toTimestamp(b.createdAt) || Date.now(),
+        publishedAt: b.publishedAt || b.postDate || toTimestamp(b.createdAt) || Date.now(),
+        author: b.author || '',
+        content: b.content || '',
+        likes: Number(b.likes) || 0,
+        starred: !!b.starred,
+        platform: b.platform || detectPlatform(b.url || ''),
+        isDemo: !!b.isDemo
+      }));
+
+      return {
+        bookmarks: normalizedBookmarks,
+        folders: state.folders,
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    /**
+     * 上傳本機資料至 Google 試算表（POST text/plain 避免 CORS preflight）
+     */
+    async function syncUploadToCloud(fromModal = false) {
+      if (state.isSyncing) return;
+      const creds = getActiveSyncCredentials(fromModal);
+      if (!creds) return;
+
+      state.isSyncing = true;
+      renderSyncUI();
+
+      try {
+        const payloadData = buildSyncPayloadData();
+        const response = await fetch(creds.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            key: creds.secretKey,
+            data: payloadData
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP 狀態碼 ${response.status}`);
+        }
+
+        const result = await response.json();
+        if (result.status === 'error') {
+          showToast(`上傳失敗：${result.message || '密碼或權限錯誤'}`, 'error');
+          return;
+        }
+
+        state.syncConfig.lastSyncAt = Date.now();
+        state.syncConfig.lastSyncAction = 'upload';
+        saveSyncConfigToStorage();
+        showToast(`雲端上傳成功！已同步 ${payloadData.bookmarks.length} 筆收藏至 Google 試算表`);
+      } catch (err) {
+        console.error('雲端上傳失敗：', err);
+        showToast('連線失敗，請確認 Apps Script 網址正確且部署權限已設為「所有人」', 'error');
+      } finally {
+        state.isSyncing = false;
+        renderSyncUI();
+      }
+    }
+
+    /**
+     * 從 Google 試算表下載資料（GET ?key=...）
+     */
+    async function syncDownloadFromCloud(fromModal = false) {
+      if (state.isSyncing) return;
+      const creds = getActiveSyncCredentials(fromModal);
+      if (!creds) return;
+
+      state.isSyncing = true;
+      renderSyncUI();
+
+      try {
+        const sep = creds.url.includes('?') ? '&' : '?';
+        const reqUrl = `${creds.url}${sep}key=${encodeURIComponent(creds.secretKey)}&_t=${Date.now()}`;
+        const response = await fetch(reqUrl, { method: 'GET' });
+
+        if (!response.ok) {
+          throw new Error(`HTTP 狀態碼 ${response.status}`);
+        }
+
+        const result = await response.json();
+        if (result.status === 'error') {
+          showToast(`下載失敗：${result.message || '密碼錯誤'}`, 'error');
+          return;
+        }
+
+        if (!result.data || (!Array.isArray(result.data.bookmarks) && !Array.isArray(result.data.folders))) {
+          showToast('雲端試算表目前尚無備份資料，請先從有資料的裝置點選「上傳至雲端」喔！', 'info');
+          return;
+        }
+
+        const cloudFolders = Array.isArray(result.data.folders) ? result.data.folders : [];
+        const cloudBookmarks = Array.isArray(result.data.bookmarks) ? result.data.bookmarks : [];
+
+        // 若本機沒有非示範資料，直接套用雲端資料
+        const realLocalCount = state.bookmarks.filter(b => !b.isDemo).length;
+        if (realLocalCount === 0) {
+          applyCloudDataOverwrite(cloudFolders, cloudBookmarks);
+          if (fromModal) closeModal('syncModal');
+          return;
+        }
+
+        // 本機已有資料時，彈出選擇「合併」或「覆蓋」
+        showConfirmModal({
+          title: '從雲端下載資料',
+          message: `雲端共有 ${cloudFolders.length} 個資料夾與 ${cloudBookmarks.length} 筆收藏（本機目前有 ${realLocalCount} 筆）。請問要如何套用？`,
+          customActions: [
+            {
+              label: '取消',
+              className: 'px-3.5 py-2 rounded-xl text-sm font-medium text-inkLight hover:bg-sand',
+              onClick: () => closeModal('confirmModal')
+            },
+            {
+              label: '與本機合併（去重）',
+              className: 'sketch-btn bg-white text-ink px-3.5 py-2 rounded-xl text-sm font-medium',
+              onClick: () => {
+                applyCloudDataMerge(cloudFolders, cloudBookmarks);
+                closeModal('confirmModal');
+                if (fromModal) closeModal('syncModal');
+              }
+            },
+            {
+              label: '覆蓋本機資料',
+              className: 'px-3.5 py-2 rounded-xl text-sm font-medium bg-berry text-white hover:opacity-90',
+              onClick: () => {
+                applyCloudDataOverwrite(cloudFolders, cloudBookmarks);
+                closeModal('confirmModal');
+                if (fromModal) closeModal('syncModal');
+              }
+            }
+          ]
+        });
+      } catch (err) {
+        console.error('雲端下載失敗：', err);
+        showToast('下載失敗，請檢查網路連線、Apps Script 網址與「所有人」存取權限', 'error');
+      } finally {
+        state.isSyncing = false;
+        renderSyncUI();
+      }
+    }
+
+    // 正規化雲端下載的單筆書籤結構
+    function hydrateCloudBookmark(b, folderList) {
+      let folderId = b.folderId || 'inbox';
+      if (!folderList.some(f => f.id === folderId) && b.folder && b.folder !== '待整理' && b.folder !== '未分類') {
+        const byName = folderList.find(f => f.name === b.folder);
+        if (byName) {
+          folderId = byName.id;
+        } else {
+          const newF = { id: generateId('f'), name: b.folder.slice(0, 24), emoji: guessFolderEmoji(b.folder) };
+          folderList.push(newF);
+          folderId = newF.id;
+        }
+      }
+      const createdTs = b.createdAtTs || toTimestamp(b.createdAt) || Date.now();
+      const postTs = toTimestamp(b.postDate || b.publishedAt) || createdTs;
+
+      return {
+        id: b.id || generateId('bm'),
+        title: b.title || extractDomain(b.url || ''),
+        content: b.content || '',
+        url: b.url || '',
+        author: b.author || '',
+        folderId,
+        folder: getFolderNameById(folderId),
+        tags: Array.isArray(b.tags) ? b.tags : parseTags(b.tags),
+        note: b.note || '',
+        likes: Number(b.likes) || 0,
+        starred: !!b.starred,
+        platform: b.platform || detectPlatform(b.url || ''),
+        postDate: postTs,
+        publishedAt: postTs,
+        createdAt: createdTs,
+        isDemo: !!b.isDemo
+      };
+    }
+
+    function applyCloudDataOverwrite(cloudFolders, cloudBookmarks) {
+      const nextFolders = cloudFolders.map(f => ({
+        id: f.id || generateId('f'),
+        name: f.name || '未命名',
+        emoji: f.emoji || guessFolderEmoji(f.name)
+      }));
+      const nextBookmarks = cloudBookmarks.map(b => hydrateCloudBookmark(b, nextFolders));
+
+      state.folders = nextFolders;
+      state.bookmarks = nextBookmarks;
+      state.activeFolder = 'all';
+      state.activePlatform = 'all';
+      state.activeSubTag = 'all';
+      state.syncConfig.lastSyncAt = Date.now();
+      state.syncConfig.lastSyncAction = 'download';
+      saveData();
+      saveSyncConfigToStorage();
+      renderAll();
+      showToast(`已從雲端完整還原 ${nextBookmarks.length} 筆收藏！`);
+    }
+
+    function applyCloudDataMerge(cloudFolders, cloudBookmarks) {
+      // 合併資料夾（依 id 或名稱去重）
+      const folderIdSet = new Set(state.folders.map(f => f.id));
+      const folderNameMap = new Map(state.folders.map(f => [f.name.trim(), f.id]));
+
+      cloudFolders.forEach(cf => {
+        if (!folderIdSet.has(cf.id) && !folderNameMap.has((cf.name || '').trim())) {
+          const addedFolder = {
+            id: cf.id || generateId('f'),
+            name: cf.name || '未命名',
+            emoji: cf.emoji || guessFolderEmoji(cf.name)
+          };
+          state.folders.push(addedFolder);
+          folderIdSet.add(addedFolder.id);
+          folderNameMap.set(addedFolder.name.trim(), addedFolder.id);
+        }
+      });
+
+      // 移除示範卡片後再合併
+      state.bookmarks = state.bookmarks.filter(b => !b.isDemo);
+      const existingUrls = new Set(state.bookmarks.map(b => normalizeUrl(b.url)).filter(Boolean));
+      const existingIds = new Set(state.bookmarks.map(b => b.id));
+      let addedCount = 0;
+
+      cloudBookmarks.forEach(cb => {
+        const u = normalizeUrl(cb.url);
+        if ((u && existingUrls.has(u)) || (!u && existingIds.has(cb.id))) return;
+        const hydrated = hydrateCloudBookmark(cb, state.folders);
+        if (hydrated.isDemo) return;
+        state.bookmarks.push(hydrated);
+        if (u) existingUrls.add(u);
+        existingIds.add(hydrated.id);
+        addedCount++;
+      });
+
+      state.syncConfig.lastSyncAt = Date.now();
+      state.syncConfig.lastSyncAction = 'download';
+      saveData();
+      saveSyncConfigToStorage();
+      renderAll();
+      showToast(`雲端合併完成！共新增 ${addedCount} 筆收藏`);
+    }
+
+    /* =========================================================
+       4. 分類清洗與階層標籤拆解核心邏輯
     ========================================================= */
     function cleanCategoryString(raw) {
       return String(raw || '')
         .trim()
-        // 統一全形斜線為半形，並移除斜線前後多餘空白（如 "影視/ 影集" → "影視/影集"）
         .replace(/\s*[\/／]\s*/g, '/')
         .replace(/\s+/g, ' ')
         .replace(/^\/+|\/+$/g, '');
     }
 
-    /**
-     * 清洗主分類與二次分類：
-     * - 去除空白、統一「其它」為「其他」
-     * - 合併「AI／數位工具與提示詞」與「AI」→ 主資料夾「AI」
-     * - 合併「旅遊/外國」「旅遊/台灣」→ 主資料夾「旅遊」，並保留子標籤「外國」「台灣」
-     * - 拆解二次分類（如 "旅遊/外國/日本/京都" → 子標籤 "外國/日本/京都"）
-     */
     function normalizeCategories(rawMain, rawSub, enableCleaning = true) {
       let mainText = String(rawMain || '').trim();
       let subText = String(rawSub || '').trim();
@@ -1079,18 +1733,15 @@
         mainText = cleanCategoryString(mainText);
         subText = cleanCategoryString(subText);
 
-        // 統一「其它」→「其他」
         if (mainText === '其它') mainText = '其他';
         if (mainText.startsWith('其它/')) mainText = '其他' + mainText.slice(2);
 
-        // 合併 AI 相關分類
         if (/^ai(\/|$)/i.test(mainText) || mainText.includes('AI/數位工具') || mainText === 'AI數位工具與提示詞') {
           const rest = mainText.replace(/^ai\/?/i, '').trim();
           mainText = 'AI';
           if (rest) extraTags.push(rest);
         }
 
-        // 若主分類本身含有階層斜線（例如「旅遊/外國」、「旅遊/台灣」、「影視/影集」）
         if (mainText.includes('/')) {
           const parts = mainText.split('/').filter(Boolean);
           mainText = parts[0];
@@ -1099,7 +1750,6 @@
         }
       }
 
-      // 處理二次分類欄位（支援逗號、頓號、分號分隔多組子分類）
       const subItems = subText
         ? subText.split(/[,，、;\n]+/).map(s => enableCleaning ? cleanCategoryString(s) : s.trim()).filter(Boolean)
         : [];
@@ -1113,18 +1763,12 @@
       subItems.forEach(item => {
         let tag = item;
         if (enableCleaning && tag === '其它') tag = '其他';
-
-        // 若二次分類開頭重複了主資料夾名稱（例如主分類為「旅遊」，二次分類為「旅遊/外國/日本/京都」）
         if (enableCleaning && mainText && tag.startsWith(mainText + '/')) {
           tag = tag.slice(mainText.length + 1);
         }
-
-        if (tag && tag !== mainText) {
-          addTagUnique(tag);
-        }
+        if (tag && tag !== mainText) addTagUnique(tag);
       });
 
-      // 將從主分類拆出的子層級補入（若二次分類尚未包含該前綴）
       extraTags.forEach(et => {
         const alreadyCovered = finalTags.some(t => t === et || t.startsWith(et + '/'));
         if (!alreadyCovered) addTagUnique(et);
@@ -1137,7 +1781,7 @@
     }
 
     /* =========================================================
-       4. 原生 Excel (.xlsx / .xls / .csv) 匯入引擎
+       5. 原生 Excel (.xlsx / .xls / .csv) 匯入引擎
     ========================================================= */
     function openExcelModal() {
       openModal('excelModal');
@@ -1191,18 +1835,15 @@
       processExcelFile(file, dedup, cleanCat);
     }
 
-    // 智慧欄位名稱對應器
     function findColumnKey(headers, candidates) {
       const normalizedMap = headers.map(h => ({
         raw: h,
         norm: String(h || '').trim().toLowerCase().replace(/\s+/g, '')
       }));
-      // 先找完全相符
       for (const cand of candidates) {
         const found = normalizedMap.find(item => item.norm === cand);
         if (found) return found.raw;
       }
-      // 再找包含關鍵字
       for (const cand of candidates) {
         const found = normalizedMap.find(item => item.norm.includes(cand));
         if (found) return found.raw;
@@ -1228,7 +1869,6 @@
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
 
-          // 讀取第一個工作表（若第一個為空則找第一個有資料的工作表）
           let rows = [];
           for (const sheetName of workbook.SheetNames) {
             const sheet = workbook.Sheets[sheetName];
@@ -1260,7 +1900,6 @@
             return;
           }
 
-          // 若目前只有示範資料，匯入真實資料時可自動保留或提示，這裡不強刪使用者資料
           const existingUrls = new Set(state.bookmarks.map(b => normalizeUrl(b.url)).filter(Boolean));
           const folderNameMap = new Map(state.folders.map(f => [f.name.trim(), f.id]));
 
@@ -1282,17 +1921,15 @@
             return newFolder.id;
           };
 
+          const baseNow = Date.now();
           rows.forEach((row, idx) => {
             const rawUrl = colUrl ? String(row[colUrl] || '').trim() : '';
             const content = colContent ? String(row[colContent] || '').trim() : '';
             const rawTitle = colTitle ? String(row[colTitle] || '').trim() : '';
 
-            // 略過完全空白列
             if (!rawUrl && !content && !rawTitle) return;
 
             const url = rawUrl ? normalizeUrl(rawUrl) : '';
-
-            // 網址去重檢查
             if (enableDedup && url && existingUrls.has(url)) {
               skippedCount++;
               return;
@@ -1306,7 +1943,7 @@
 
             const rawAuthor = colAuthor ? String(row[colAuthor] || '').trim().replace(/^@/, '') : '';
             const note = colNote ? String(row[colNote] || '').trim() : '';
-            const publishedAt = colDate ? parseExcelDate(row[colDate]) : Date.now() - idx;
+            const publishedAt = colDate ? parseExcelDate(row[colDate]) : baseNow - idx;
             const likes = colLikes ? parseLikesCount(row[colLikes]) : 0;
             const title = rawTitle || makeTitleFromContent(content, url || '未命名收藏');
 
@@ -1317,20 +1954,21 @@
               url,
               author: rawAuthor,
               folderId,
+              folder: getFolderNameById(folderId),
               tags,
               note,
               likes,
               starred: false,
               platform: url ? detectPlatform(url) : 'threads',
+              postDate: publishedAt,
               publishedAt,
-              createdAt: publishedAt,
+              createdAt: baseNow - idx,
               isDemo: false
             });
             importedCount++;
           });
 
           if (importedCount > 0) {
-            // 若匯入成功，自動移除內建示範資料，讓使用者畫面乾淨聚焦在自己的資料上
             state.bookmarks = state.bookmarks.filter(b => !b.isDemo);
             state.activeFolder = 'all';
             state.activePlatform = 'all';
@@ -1339,7 +1977,6 @@
             renderAll();
           }
 
-          // 顯示匯入摘要報告彈窗
           showImportReport({
             fileName: file.name,
             importedCount,
@@ -1376,10 +2013,11 @@
     }
 
     /* =========================================================
-       5. 畫面渲染邏輯（側邊欄、平台篩選、子分類標籤、卡片/清單）
+       6. 畫面渲染邏輯
     ========================================================= */
     function renderAll() {
       renderSidebar();
+      renderSyncUI();
       renderPlatformFilters();
       renderSubTagFilters();
       renderBookmarks();
@@ -1394,11 +2032,8 @@
       const banner = document.getElementById('excelHeroBanner');
       const clearDemoBtn = document.getElementById('clearDemoBtn');
 
-      if (hasDemo || isEmpty) {
-        banner.classList.remove('hidden');
-      } else {
-        banner.classList.add('hidden');
-      }
+      if (hasDemo || isEmpty) banner.classList.remove('hidden');
+      else banner.classList.add('hidden');
 
       if (hasDemo) clearDemoBtn.classList.remove('hidden');
       else clearDemoBtn.classList.add('hidden');
@@ -1417,9 +2052,9 @@
         const btn = document.querySelector(`[data-folder-btn="${key}"]`);
         if (!btn) return;
         if (state.activeFolder === key) {
-          btn.className = 'folder-nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-sageSoft text-ink border border-sage/30 transition-colors';
+          btn.className = 'folder-nav-item w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-sm font-semibold bg-sageSoft text-ink border border-sage/30 transition-colors';
         } else {
-          btn.className = 'folder-nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-inkLight hover:bg-sand/70 hover:text-ink border border-transparent transition-colors';
+          btn.className = 'folder-nav-item w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-sm font-medium text-inkLight hover:bg-sand/70 hover:text-ink border border-transparent transition-colors';
         }
       });
 
@@ -1437,7 +2072,7 @@
           : 'text-inkLight hover:bg-sand/70 hover:text-ink border-transparent font-medium';
 
         return `
-          <div class="group relative flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm border cursor-pointer transition-colors ${activeClasses}" onclick="selectFolder('${folder.id}')">
+          <div class="group relative flex items-center justify-between px-3.5 py-2 rounded-xl text-sm border cursor-pointer transition-colors ${activeClasses}" onclick="selectFolder('${folder.id}')">
             <div class="flex items-center gap-2.5 min-w-0 pr-1">
               <span class="text-base shrink-0">${escapeHtml(folder.emoji || '📁')}</span>
               <span class="truncate">${escapeHtml(folder.name)}</span>
@@ -1494,7 +2129,6 @@
       }).join('');
     }
 
-    // 渲染當前資料夾內的子分類 / 標籤篩選膠囊
     function renderSubTagFilters() {
       const wrapper = document.getElementById('subTagFiltersWrapper');
       const container = document.getElementById('subTagFilters');
@@ -1506,7 +2140,6 @@
         items = items.filter(b => (b.platform || detectPlatform(b.url)) === state.activePlatform);
       }
 
-      // 統計每個標籤的出現次數
       const tagCounts = new Map();
       items.forEach(b => {
         (b.tags || []).forEach(tag => {
@@ -1588,12 +2221,16 @@
       }
 
       items.sort((a, b) => {
-        const timeA = a.publishedAt || a.createdAt || 0;
-        const timeB = b.publishedAt || b.createdAt || 0;
-        if (state.sortBy === 'oldest') return timeA - timeB;
+        const addedA = toTimestamp(a.createdAt);
+        const addedB = toTimestamp(b.createdAt);
+        const postA = toTimestamp(a.postDate || a.publishedAt) || addedA;
+        const postB = toTimestamp(b.postDate || b.publishedAt) || addedB;
+
+        if (state.sortBy === 'addedNewest') return addedB - addedA;
+        if (state.sortBy === 'oldest') return postA - postB;
         if (state.sortBy === 'likes') return (Number(b.likes) || 0) - (Number(a.likes) || 0);
         if (state.sortBy === 'title') return (a.title || '').localeCompare(b.title || '', 'zh-Hant-TW');
-        return timeB - timeA; // newest
+        return postB - postA; // newest post date
       });
 
       return items;
@@ -1635,7 +2272,7 @@
         document.getElementById('emptyStateTitle').textContent = hasFilter ? '找不到符合條件的收藏' : '這個資料夾還空空的喔';
         document.getElementById('emptyStateDesc').textContent = hasFilter
           ? '試試看換個關鍵字，或清除平台與子分類篩選條件。'
-          : '你可以直接匯入 Excel / CSV 收藏檔、批次貼上網址，或新增單筆收藏！';
+          : '你可以直接匯入 Excel / CSV 收藏檔、從雲端下載，或新增單筆收藏！';
         return;
       }
 
@@ -1694,7 +2331,7 @@
               </button>
             </div>
 
-            <!-- 標題（點擊可開原貼文） -->
+            <!-- 標題 -->
             ${safeUrl
               ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="block font-bold text-[15px] text-ink hover:text-sage transition-colors line-clamp-2 leading-snug mb-1.5">${escapeHtml(bm.title || domain)}</a>`
               : `<h3 class="font-bold text-[15px] text-ink line-clamp-2 leading-snug mb-1.5">${escapeHtml(bm.title || '未命名收藏')}</h3>`
@@ -1728,7 +2365,7 @@
           <!-- 底部：日期、按讚數與操作鈕 -->
           <div class="pt-2.5 border-t border-dashed border-sandBorder flex items-center justify-between text-xs text-inkLight gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="shrink-0">${formatDate(bm.publishedAt || bm.createdAt)}</span>
+              <span class="shrink-0">${formatDate(bm.postDate || bm.publishedAt || bm.createdAt)}</span>
               ${bm.likes > 0 ? `<span class="inline-flex items-center gap-0.5 text-berry font-medium shrink-0" title="按讚數">❤️ ${formatLikes(bm.likes)}</span>` : ''}
             </div>
             <div class="flex items-center gap-0.5 shrink-0">
@@ -1800,7 +2437,7 @@
 
             <div class="flex items-center justify-between sm:justify-end gap-1.5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-dashed border-sandBorder">
               <div class="flex items-center gap-2 text-[11px] text-inkLight sm:mr-2">
-                <span>${formatDate(bm.publishedAt || bm.createdAt)}</span>
+                <span>${formatDate(bm.postDate || bm.publishedAt || bm.createdAt)}</span>
                 ${bm.likes > 0 ? `<span class="text-berry font-medium">❤️ ${formatLikes(bm.likes)}</span>` : ''}
               </div>
               <button onclick="toggleStar('${bm.id}')" class="p-1.5 rounded-lg ${bm.starred ? 'text-amber-500 bg-amber-50' : 'text-inkLight/40 hover:text-amber-400 hover:bg-sand'}" title="星號收藏">
@@ -1839,7 +2476,7 @@
     }
 
     /* =========================================================
-       6. 互動操作（資料夾、平台、子分類、展開全文、搜尋、排序）
+       7. 互動操作（資料夾、平台、子分類、展開全文、搜尋、排序）
     ========================================================= */
     function selectFolder(folderId) {
       state.activeFolder = folderId;
@@ -1917,7 +2554,7 @@
     }
 
     /* =========================================================
-       7. 側邊欄與彈窗控制
+       8. 側邊欄與彈窗控制
     ========================================================= */
     function openMobileSidebar() {
       document.getElementById('sidebar').classList.remove('-translate-x-full');
@@ -1953,7 +2590,7 @@
     }
 
     /* =========================================================
-       8. 新增 / 編輯 / 刪除單筆收藏
+       9. 新增 / 編輯 / 刪除單筆收藏與清空確認
     ========================================================= */
     function openBookmarkModal(editId = null) {
       const form = document.getElementById('bookmarkForm');
@@ -2014,6 +2651,7 @@
       const content = document.getElementById('bmContent').value.trim();
       const title = document.getElementById('bmTitle').value.trim() || makeTitleFromContent(content, url);
       const folderId = document.getElementById('bmFolder').value || 'inbox';
+      const folder = getFolderNameById(folderId);
       const tags = parseTags(document.getElementById('bmTags').value);
       const author = document.getElementById('bmAuthor').value.trim().replace(/^@/, '');
       const likes = parseLikesCount(document.getElementById('bmLikes').value);
@@ -2026,7 +2664,7 @@
         if (idx !== -1) {
           state.bookmarks[idx] = {
             ...state.bookmarks[idx],
-            title, content, url, folderId, tags, author, likes, note, starred, platform,
+            title, content, url, folderId, folder, tags, author, likes, note, starred, platform,
             isDemo: false
           };
           showToast('已更新收藏內容');
@@ -2035,7 +2673,8 @@
         const now = Date.now();
         state.bookmarks.unshift({
           id: generateId('bm'),
-          title, content, url, folderId, tags, author, likes, note, starred, platform,
+          title, content, url, folderId, folder, tags, author, likes, note, starred, platform,
+          postDate: now,
           publishedAt: now,
           createdAt: now,
           isDemo: false
@@ -2081,28 +2720,39 @@
       });
     }
 
+    // 雙重確認清空全部本機資料
     function confirmClearAllData() {
       showConfirmModal({
-        title: '清空全部資料？',
-        message: `這將永久刪除目前所有的 ${state.bookmarks.length} 筆收藏與 ${state.folders.length} 個主題資料夾！建議先點「匯出備份」保存檔案。`,
-        confirmText: '確定全部清空',
+        title: '第一步：確定要清空全部資料？',
+        message: `這將永久刪除目前本機的所有 ${state.bookmarks.length} 筆收藏與 ${state.folders.length} 個主題資料夾！建議先點「匯出備份」或「上傳至雲端」保存。`,
+        confirmText: '繼續確認清空',
         danger: true,
         onConfirm: () => {
-          state.bookmarks = [];
-          state.folders = [];
-          state.activeFolder = 'all';
-          state.activePlatform = 'all';
-          state.activeSubTag = 'all';
-          state.expandedIds.clear();
-          saveData();
-          renderAll();
-          showToast('已清空全部收藏資料');
+          setTimeout(() => {
+            showConfirmModal({
+              title: '第二步：最後確認（無法復原）',
+              message: '按下「確定全部清空」後，本機的所有收藏與資料夾將會立刻清空（雲端同步設定會保留）。確定執行嗎？',
+              confirmText: '確定全部清空',
+              danger: true,
+              onConfirm: () => {
+                state.bookmarks = [];
+                state.folders = [];
+                state.activeFolder = 'all';
+                state.activePlatform = 'all';
+                state.activeSubTag = 'all';
+                state.expandedIds.clear();
+                saveData();
+                renderAll();
+                showToast('已清空全部本機收藏資料');
+              }
+            });
+          }, 120);
         }
       });
     }
 
     /* =========================================================
-       9. 資料夾管理（新增、編輯、刪除）
+       10. 資料夾管理
     ========================================================= */
     function initEmojiPicker() {
       const grid = document.getElementById('emojiPickerGrid');
@@ -2143,6 +2793,9 @@
         if (folder) {
           folder.name = name;
           folder.emoji = emoji;
+          state.bookmarks.forEach(b => {
+            if (b.folderId === editId) b.folder = name;
+          });
           showToast(`已更新資料夾「${name}」`);
         }
       } else {
@@ -2172,7 +2825,10 @@
         onConfirm: () => {
           state.folders = state.folders.filter(f => f.id !== folderId);
           state.bookmarks.forEach(b => {
-            if (b.folderId === folderId) b.folderId = 'inbox';
+            if (b.folderId === folderId) {
+              b.folderId = 'inbox';
+              b.folder = '待整理';
+            }
           });
           if (state.activeFolder === folderId) {
             state.activeFolder = 'all';
@@ -2186,7 +2842,7 @@
     }
 
     /* =========================================================
-       10. 批次貼上網址匯入
+       11. 批次貼上網址匯入
     ========================================================= */
     function openBatchModal() {
       document.getElementById('batchUrlsInput').value = '';
@@ -2203,6 +2859,7 @@
       e.preventDefault();
       const rawText = document.getElementById('batchUrlsInput').value;
       const folderId = document.getElementById('batchFolder').value || 'inbox';
+      const folderName = getFolderNameById(folderId);
       const tags = parseTags(document.getElementById('batchTags').value);
 
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -2239,11 +2896,13 @@
           url,
           author: '',
           folderId,
+          folder: folderName,
           tags: [...tags],
           note: '',
           likes: 0,
           starred: false,
           platform: detectPlatform(url),
+          postDate: now,
           publishedAt: now,
           createdAt: now,
           isDemo: false
@@ -2263,7 +2922,7 @@
     }
 
     /* =========================================================
-       11. 匯入瀏覽器書籤 (.html)
+       12. 匯入瀏覽器書籤 (.html)
     ========================================================= */
     function triggerHtmlBookmarkImport() {
       const input = document.getElementById('htmlBookmarkInput');
@@ -2331,6 +2990,7 @@
                   const addDateAttr = a.getAttribute('add_date');
                   const ts = addDateAttr ? parseInt(addDateAttr, 10) * 1000 : Date.now();
                   const finalTs = isNaN(ts) ? Date.now() : ts;
+                  const fid = currentFolderId || 'inbox';
 
                   state.bookmarks.unshift({
                     id: generateId('bm') + importedCount,
@@ -2338,12 +2998,14 @@
                     content: '',
                     url,
                     author: '',
-                    folderId: currentFolderId || 'inbox',
+                    folderId: fid,
+                    folder: getFolderNameById(fid),
                     tags: ['書籤匯入'],
                     note: '',
                     likes: 0,
                     starred: false,
                     platform: detectPlatform(url),
+                    postDate: finalTs,
                     publishedAt: finalTs,
                     createdAt: finalTs,
                     isDemo: false
@@ -2374,11 +3036,13 @@
                 url,
                 author: '',
                 folderId: 'inbox',
+                folder: '待整理',
                 tags: ['書籤匯入'],
                 note: '',
                 likes: 0,
                 starred: false,
                 platform: detectPlatform(url),
+                postDate: now,
                 publishedAt: now,
                 createdAt: now,
                 isDemo: false
@@ -2404,13 +3068,13 @@
     }
 
     /* =========================================================
-       12. JSON 備份匯出與還原
+       13. 本機 JSON 備份匯出與還原（絕不包含雲端同步金鑰）
     ========================================================= */
     function exportJsonBackup() {
       try {
         const backupData = {
           app: '拾光書籤',
-          version: 2,
+          version: 3,
           exportedAt: new Date().toISOString(),
           folders: state.folders,
           bookmarks: state.bookmarks
@@ -2425,7 +3089,7 @@
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast('已下載 JSON 備份檔！');
+        showToast('已下載 JSON 備份檔（不含同步密碼）！');
       } catch (err) {
         showToast('匯出備份失敗', 'error');
       }
@@ -2510,7 +3174,7 @@
     }
 
     /* =========================================================
-       13. 通用確認彈窗輔助函式
+       14. 通用確認彈窗輔助函式
     ========================================================= */
     function showConfirmModal({ title, message, confirmText = '確定', danger = false, onConfirm, customActions = null }) {
       document.getElementById('confirmTitle').textContent = title;
@@ -2519,7 +3183,7 @@
       iconEl.className = danger
         ? 'w-10 h-10 rounded-2xl bg-berrySoft text-berry flex items-center justify-center text-xl shrink-0'
         : 'w-10 h-10 rounded-2xl bg-sageSoft text-sage flex items-center justify-center text-xl shrink-0';
-      iconEl.textContent = danger ? '⚠️' : '📦';
+      iconEl.textContent = danger ? '⚠️' : '☁️';
 
       const actionsEl = document.getElementById('confirmActions');
       actionsEl.innerHTML = '';
@@ -2559,11 +3223,11 @@
     }
 
     /* =========================================================
-       14. 鍵盤快捷鍵與初始化啟動
+       15. 鍵盤快捷鍵與初始化啟動
     ========================================================= */
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        ['excelModal', 'importReportModal', 'bookmarkModal', 'batchModal', 'folderModal', 'confirmModal'].forEach(closeModal);
+        ['syncModal', 'excelModal', 'importReportModal', 'bookmarkModal', 'batchModal', 'folderModal', 'confirmModal'].forEach(closeModal);
         closeMobileSidebar();
       }
       if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
