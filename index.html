@@ -130,132 +130,132 @@
       background-color: #E9F1EC !important;
       transform: scale(1.005);
     }
-
-    /* 自訂捲軸 */
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #DDD3C3; border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #C6B8A3; }
-
-    /* 動畫 */
-    @keyframes toastIn {
-      from { opacity: 0; transform: translateY(16px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .toast-enter { animation: toastIn 0.22s ease-out forwards; }
-
-    @keyframes modalIn {
-      from { opacity: 0; transform: scale(0.95) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .modal-enter { animation: modalIn 0.2s ease-out forwards; }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .animate-spin-fast { animation: spin 0.8s linear infinite; }
-
-    /* 文字行數截斷 */
-    .line-clamp-2 {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .line-clamp-3 {
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .line-clamp-5 {
-      display: -webkit-box;
-      -webkit-line-clamp: 5;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    /* 資料夾拖曳排序樣式 */
-    .drag-over-target {
-      outline: 2px dashed #6B8E78 !important;
-      outline-offset: 2px;
-      background-color: #E9F1EC !important;
-      transform: scale(1.01);
-    }
-    .dragging-source {
-      opacity: 0.4;
-      transform: scale(0.97);
-    }
-    .drag-insert-before {
-      position: relative;
-    }
-    .drag-insert-before::before {
-      content: '';
-      position: absolute;
-      left: 6px;
-      right: 6px;
-      top: -4px;
-      height: 3px;
-      background-color: #6B8E78;
-      border-radius: 999px;
-      box-shadow: 0 0 0 2px rgba(107, 142, 120, 0.25);
-      z-index: 30;
-      pointer-events: none;
-    }
-    .drag-insert-after {
-      position: relative;
-    }
-    .drag-insert-after::after {
-      content: '';
-      position: absolute;
-      left: 6px;
-      right: 6px;
-      bottom: -4px;
-      height: 3px;
-      background-color: #6B8E78;
-      border-radius: 999px;
-      box-shadow: 0 0 0 2px rgba(107, 142, 120, 0.25);
-      z-index: 30;
-      pointer-events: none;
-    }
-    .touch-drag-ghost {
-      position: fixed;
-      z-index: 9999;
-      pointer-events: none;
-      opacity: 0.92;
-      transform: scale(1.04) rotate(1deg);
-      box-shadow: 0 12px 28px rgba(61, 53, 46, 0.22);
-      border-radius: 16px;
-    }
-
-    /* 卡片右側 Hover 懸浮工具列 & 觸控裝置相容 */
+    /* 卡片右上角水平毛玻璃工具列 & 觸控裝置相容 */
     .card-hover-toolbar {
       opacity: 0;
       pointer-events: none;
-      transform: translateX(6px);
-      transition: opacity 0.16s ease, transform 0.16s ease;
+      transform: translateX(8px) scale(0.96);
+      transform-origin: right center;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card-static-star {
+      transition: opacity 0.15s ease;
     }
     @media (hover: hover) and (pointer: fine) {
       .bm-card-wrap:hover .card-hover-toolbar,
       .bm-card-wrap:focus-within .card-hover-toolbar {
         opacity: 1;
         pointer-events: auto;
-        transform: translateX(0);
+        transform: translateX(0) scale(1);
       }
-      .bm-card-wrap:hover .card-static-star {
+      .bm-card-wrap:hover .card-static-star,
+      .bm-card-wrap:focus-within .card-static-star {
         opacity: 0;
       }
-      .card-touch-toggle {
-        display: none;
+      .card-touch-toggle,
+      .card-touch-close,
+      .touch-only-inline,
+      .modal-tag-touch-del {
+        display: none !important;
       }
     }
     @media (hover: none), (pointer: coarse) {
+      .card-static-star {
+        right: 2.75rem !important;
+      }
       .bm-card-wrap.touch-toolbar-open .card-hover-toolbar {
         opacity: 1;
         pointer-events: auto;
-        transform: translateX(0);
+        transform: translateX(0) scale(1);
       }
+      .bm-card-wrap.touch-toolbar-open .card-touch-toggle,
       .bm-card-wrap.touch-toolbar-open .card-static-star {
         opacity: 0;
+        pointer-events: none;
       }
+      .tag-pill-overlay {
+        display: none !important;
+      }
+    }
+
+    /* 標籤零位移 Hover 覆蓋遮罩與垂直插入線拖曳排序 */
+    .tag-pill-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 58px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .tag-pill-label {
+      transition: opacity 0.14s ease;
+    }
+    .tag-pill-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background-color: rgba(250, 247, 242, 0.88);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      border-radius: inherit;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.14s ease;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .tag-pill-wrap:hover {
+        cursor: grab;
+      }
+      .tag-pill-wrap:active {
+        cursor: grabbing;
+      }
+      .tag-pill-wrap:hover .tag-pill-label {
+        opacity: 0.18;
+      }
+      .tag-pill-wrap:hover .tag-pill-overlay {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+    /* 拖曳標籤過程中暫時隱藏 Hover 編輯／刪除遮罩，避免干擾視線 */
+    body.is-dragging-tag .tag-pill-overlay {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    body.is-dragging-tag .tag-pill-label {
+      opacity: 1 !important;
+    }
+    .tag-insert-before::before {
+      content: '';
+      position: absolute;
+      left: -5px;
+      top: 1px;
+      bottom: 1px;
+      width: 3px;
+      background-color: #6B8E78;
+      border-radius: 999px;
+      box-shadow: 0 0 0 2px rgba(107, 142, 120, 0.25);
+      z-index: 30;
+      pointer-events: none;
+    }
+    .tag-insert-after::after {
+      content: '';
+      position: absolute;
+      right: -5px;
+      top: 1px;
+      bottom: 1px;
+      width: 3px;
+      background-color: #6B8E78;
+      border-radius: 999px;
+      box-shadow: 0 0 0 2px rgba(107, 142, 120, 0.25);
+      z-index: 30;
+      pointer-events: none;
     }
 
     /* SVG 環圈圖互動效果 */
@@ -1173,7 +1173,11 @@
       tagMatchMode: 'any',        // 'any' (任一) | 'all' (全部)
       tagsExpanded: false,        // 超過 10 個標籤的折疊狀態
       recentTags: [],
+      customTagOrder: [],         // 全域標籤自訂拖曳排序（同步寫入本機與雲端）
       modalTags: [],
+      editingModalTagIdx: -1,     // 單篇收藏視窗內正在原地編輯的標籤索引
+      editingGlobalTag: null,     // 頂部全域篩選列正在原地改名的標籤名稱
+      mobileTagEditMode: false,   // 手機版頂部標籤編輯／刪除切換
       searchQuery: '',
       sortBy: 'addedNewest',
       viewMode: 'card',
@@ -1206,10 +1210,12 @@
     let searchDebounceTimer = null;
     let draggedFolderId = null;
     let dragInsertPosition = 'after'; // 'before' | 'after'
+    let draggedTagInfo = null;        // { scope: 'modal' | 'global', tag: string, index: number }
+    let dragTagInsertPos = 'after';   // 'before' | 'after'
     let isDeclutterAnimating = false;
     const REVIEW_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 近期已審視記憶 30 天
 
-    // 觸控長按拖曳排序狀態
+    // 觸控長按拖曳排序狀態（資料夾）
     let touchDragState = {
       timer: null,
       active: false,
@@ -1219,6 +1225,21 @@
       startY: 0,
       ghostEl: null,
       targetId: null,
+      position: 'after'
+    };
+
+    // 觸控長按拖曳排序狀態（標籤：0.3 秒浮起＋垂直插入線）
+    let touchTagDragState = {
+      timer: null,
+      active: false,
+      scope: null,
+      tag: null,
+      index: -1,
+      startX: 0,
+      startY: 0,
+      ghostEl: null,
+      targetTag: null,
+      targetIndex: -1,
       position: 'after'
     };
 
@@ -1233,6 +1254,7 @@
           state.folders = Array.isArray(parsed.folders) ? migrateFolders(parsed.folders) : JSON.parse(JSON.stringify(DEFAULT_FOLDERS));
           state.bookmarks = Array.isArray(parsed.bookmarks) ? migrateBookmarks(parsed.bookmarks) : [];
           state.trash = Array.isArray(parsed.trash) ? parsed.trash : [];
+          state.customTagOrder = Array.isArray(parsed.customTagOrder) ? parsed.customTagOrder.map(cleanSingleTag).filter(Boolean) : [];
           state.viewMode = parsed.viewMode || 'card';
           const validSorts = ['addedNewest', 'addedOldest', 'postNewest', 'postOldest', 'titleAsc'];
           state.sortBy = validSorts.includes(parsed.sortBy) ? parsed.sortBy : 'addedNewest';
@@ -1241,6 +1263,7 @@
           state.folders = JSON.parse(JSON.stringify(DEFAULT_FOLDERS));
           state.bookmarks = JSON.parse(JSON.stringify(DEFAULT_BOOKMARKS));
           state.trash = [];
+          state.customTagOrder = [];
           saveData();
         }
       } catch (err) {
@@ -1248,6 +1271,7 @@
         state.folders = JSON.parse(JSON.stringify(DEFAULT_FOLDERS));
         state.bookmarks = [];
         state.trash = [];
+        state.customTagOrder = [];
       }
 
       // 自動清理超過 7 天的垃圾桶項目
@@ -1348,6 +1372,7 @@
           folders: state.folders,
           bookmarks: state.bookmarks,
           trash: state.trash,
+          customTagOrder: state.customTagOrder,
           viewMode: state.viewMode,
           sortBy: state.sortBy,
           updatedAt: Date.now()
@@ -2222,6 +2247,189 @@
       renderTagFilterBar();
     }
 
+    function toggleMobileTagEditMode() {
+      state.mobileTagEditMode = !state.mobileTagEditMode;
+      state.editingGlobalTag = null;
+      renderTagFilterBar();
+    }
+
+    // 依 customTagOrder 排序全域標籤（自訂順序優先，未排過的新標籤排在後方）
+    function sortTagEntriesByCustomOrder(entries) {
+      const orderMap = new Map(state.customTagOrder.map((t, i) => [t, i]));
+      return [...entries].sort((a, b) => {
+        const aIdx = orderMap.has(a[0]) ? orderMap.get(a[0]) : Infinity;
+        const bIdx = orderMap.has(b[0]) ? orderMap.get(b[0]) : Infinity;
+        if (aIdx !== bIdx) return aIdx - bIdx;
+        return b[1] - a[1] || a[0].localeCompare(b[0], 'zh-Hant-TW');
+      });
+    }
+
+    // 全域標籤原地重新命名（所有含該標籤的收藏同步改名，重複則自動合併去重）
+    function startGlobalTagEdit(tag) {
+      state.editingGlobalTag = tag;
+      renderTagFilterBar();
+      setTimeout(() => {
+        const inp = document.getElementById('globalTagEditInput');
+        if (inp) { inp.focus(); inp.select(); }
+      }, 20);
+    }
+
+    function cancelGlobalTagEdit() {
+      state.editingGlobalTag = null;
+      renderTagFilterBar();
+    }
+
+    function commitGlobalTagEdit(oldTag, rawNewVal) {
+      if (state.editingGlobalTag !== oldTag) return;
+      state.editingGlobalTag = null;
+      const newTag = cleanSingleTag(rawNewVal);
+      if (!newTag || newTag === oldTag) {
+        renderTagFilterBar();
+        return;
+      }
+
+      let updatedCount = 0;
+      let merged = false;
+      state.bookmarks.forEach(b => {
+        if (!Array.isArray(b.tags) || !b.tags.includes(oldTag)) return;
+        const hasTarget = b.tags.includes(newTag);
+        if (hasTarget) {
+          b.tags = b.tags.filter(t => t !== oldTag);
+          merged = true;
+        } else {
+          b.tags = b.tags.map(t => (t === oldTag ? newTag : t));
+        }
+        updatedCount++;
+      });
+
+      // 同步更新篩選狀態、近期標籤與自訂排序
+      if (state.activeTags.includes(oldTag)) {
+        state.activeTags = [...new Set(state.activeTags.map(t => (t === oldTag ? newTag : t)))];
+      }
+      if (state.recentTags.includes(oldTag)) {
+        state.recentTags = [...new Set(state.recentTags.map(t => (t === oldTag ? newTag : t)))];
+        saveRecentTags();
+      }
+      if (state.customTagOrder.includes(oldTag)) {
+        state.customTagOrder = [...new Set(state.customTagOrder.map(t => (t === oldTag ? newTag : t)))];
+      }
+
+      saveData();
+      renderAll();
+      showToast(merged
+        ? `已將 #${oldTag} 合併至既有標籤 #${newTag}（共更新 ${updatedCount} 則收藏）`
+        : `已將 ${updatedCount} 則收藏的 #${oldTag} 重新命名為 #${newTag}`
+      );
+    }
+
+    // 全域刪除標籤（跳出防呆確認視窗顯示受影響收藏筆數）
+    function confirmDeleteGlobalTag(tag) {
+      const affected = state.bookmarks.filter(b => Array.isArray(b.tags) && b.tags.includes(tag)).length;
+      showConfirmModal({
+        title: `移除標籤 #${tag}？`,
+        message: affected > 0
+          ? `確定要從 ${affected} 則收藏中移除 #${tag} 嗎？此操作不會刪除收藏本身，但無法復原標籤標記。`
+          : `確定要移除 #${tag} 的標籤紀錄嗎？`,
+        confirmText: '確定移除',
+        danger: true,
+        onConfirm: () => {
+          state.bookmarks.forEach(b => {
+            if (Array.isArray(b.tags)) b.tags = b.tags.filter(t => t !== tag);
+          });
+          state.activeTags = state.activeTags.filter(t => t !== tag);
+          state.recentTags = state.recentTags.filter(t => t !== tag);
+          state.customTagOrder = state.customTagOrder.filter(t => t !== tag);
+          saveRecentTags();
+          saveData();
+          renderAll();
+          showToast(`已從 ${affected} 則收藏中移除 #${tag}`);
+        }
+      });
+    }
+
+    // 全域標籤拖曳重新排序（保存至 customTagOrder，同步更新近期標籤順序）
+    function reorderGlobalTag(srcTag, targetTag, position = 'after', currentOrderList = []) {
+      if (!srcTag || !targetTag || srcTag === targetTag) return false;
+
+      // 確保目前列表中的所有標籤都在 customTagOrder 中，不打亂既有排序
+      const baseOrder = [...state.customTagOrder];
+      currentOrderList.forEach(t => { if (!baseOrder.includes(t)) baseOrder.push(t); });
+
+      const fromIdx = baseOrder.indexOf(srcTag);
+      if (fromIdx === -1) return false;
+      baseOrder.splice(fromIdx, 1);
+
+      let toIdx = baseOrder.indexOf(targetTag);
+      if (toIdx === -1) return false;
+      if (position === 'after') toIdx += 1;
+
+      baseOrder.splice(toIdx, 0, srcTag);
+      state.customTagOrder = baseOrder;
+
+      // 若在「全部收藏」近期標籤列拖曳，一併同步近期標籤順序
+      if (state.activeView === 'all' && state.recentTags.includes(srcTag) && state.recentTags.includes(targetTag)) {
+        const rFrom = state.recentTags.indexOf(srcTag);
+        state.recentTags.splice(rFrom, 1);
+        let rTo = state.recentTags.indexOf(targetTag);
+        if (position === 'after') rTo += 1;
+        state.recentTags.splice(rTo, 0, srcTag);
+        saveRecentTags();
+      }
+
+      saveData();
+      renderTagFilterBar();
+      showToast(`已調整 #${srcTag} 排序`, 'info');
+      return true;
+    }
+
+    // 渲染單顆全域標籤膠囊（零位移 Hover 覆蓋 [✏️ | 🗑️] + 原地編輯 + 拖曳排序）
+    function renderGlobalTagPill(tag, count, isActive) {
+      if (state.editingGlobalTag === tag) {
+        return `
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-xl bg-white border-2 border-sage shadow-sm">
+            <span class="text-xs text-sage font-bold">#</span>
+            <input type="text" id="globalTagEditInput" value="${escapeHtml(tag)}"
+              data-old-tag="${escapeHtml(tag)}"
+              onkeydown="if(event.key==='Enter'){event.preventDefault(); commitGlobalTagEdit(this.dataset.oldTag, this.value);} else if(event.key==='Escape'){event.preventDefault(); cancelGlobalTagEdit();}"
+              onblur="commitGlobalTagEdit(this.dataset.oldTag, this.value)"
+              class="w-24 text-xs text-ink font-medium focus:outline-none bg-transparent" />
+          </span>
+        `;
+      }
+
+      const pillClass = isActive
+        ? 'bg-apricot text-ink border-apricotDark shadow-sm font-bold'
+        : 'bg-white text-ink border-sandBorder hover:border-apricot hover:bg-apricotSoft/50 font-medium';
+
+      return `
+        <span class="tag-pill-wrap text-xs px-2.5 py-1 rounded-xl border transition-all ${pillClass}"
+              data-tag-drag-scope="global"
+              data-tag="${escapeHtml(tag)}"
+              draggable="true"
+              ondragstart="handleTagDragStart(event, 'global', this.dataset.tag, -1)"
+              ondragover="handleTagDragOver(event, 'global', this.dataset.tag, -1)"
+              ondragleave="handleTagDragLeave(event)"
+              ondrop="handleTagDrop(event, 'global', this.dataset.tag, -1)"
+              ondragend="handleTagDragEnd()"
+              onclick="if(!state.mobileTagEditMode) toggleTagFilter(this.dataset.tag)">
+          <span class="tag-pill-label pointer-events-none">${isActive ? '✓ ' : ''}#${escapeHtml(tag)}${typeof count === 'number' ? ` <span class="opacity-70 text-[10px]">${count}</span>` : ''}</span>
+          <!-- 桌機零位移 Hover 覆蓋層 -->
+          <span class="tag-pill-overlay">
+            <button type="button" data-no-drag="true" data-tag="${escapeHtml(tag)}" onclick="event.stopPropagation(); startGlobalTagEdit(this.dataset.tag)" class="px-1 py-0.5 rounded-md hover:bg-sageSoft text-[11px] leading-none" title="全域重新命名">✏️</button>
+            <span class="text-[10px] text-sandBorder">|</span>
+            <button type="button" data-no-drag="true" data-tag="${escapeHtml(tag)}" onclick="event.stopPropagation(); confirmDeleteGlobalTag(this.dataset.tag)" class="px-1 py-0.5 rounded-md hover:bg-berrySoft text-[11px] leading-none" title="全域移除標籤">🗑️</button>
+          </span>
+          <!-- 手機版開啟「管理標籤」時顯示的操作鈕 -->
+          ${state.mobileTagEditMode ? `
+            <span class="touch-only-inline inline-flex items-center gap-1 ml-1.5 pl-1.5 border-l border-sandBorder">
+              <button type="button" data-no-drag="true" data-tag="${escapeHtml(tag)}" onclick="event.stopPropagation(); startGlobalTagEdit(this.dataset.tag)" class="text-[11px]" title="改名">✏️</button>
+              <button type="button" data-no-drag="true" data-tag="${escapeHtml(tag)}" onclick="event.stopPropagation(); confirmDeleteGlobalTag(this.dataset.tag)" class="text-[11px] text-berry" title="移除">🗑️</button>
+            </span>
+          ` : ''}
+        </span>
+      `;
+    }
+
     function renderTagFilterBar() {
       const bar = document.getElementById('tagFilterBar');
       if (!bar) return;
@@ -2236,10 +2444,12 @@
         }
         bar.classList.remove('hidden');
         const allActive = state.activeTags.length === 0;
+        bar.dataset.visibleTagOrder = JSON.stringify(state.recentTags);
         bar.innerHTML = `
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="text-[11px] font-semibold text-inkLight flex items-center gap-1">
               <span>🕒</span><span>最近期點選過的標籤</span>
+              <span class="hidden sm:inline font-normal opacity-75">· 可拖曳排序</span>
               ${state.activeTags.length > 0 ? `<span class="text-apricotDark">（已選 ${state.activeTags.length} 項）</span>` : ''}
             </span>
             <div class="flex items-center gap-2">
@@ -2248,15 +2458,13 @@
                   條件：${state.tagMatchMode === 'all' ? '符合全部' : '符合任一'}
                 </button>
               ` : ''}
+              <button type="button" onclick="toggleMobileTagEditMode()" class="touch-only-inline text-[11px] px-2 py-0.5 rounded-lg border font-medium ${state.mobileTagEditMode ? 'bg-sage text-white border-sage' : 'bg-white border-sandBorder text-ink'}">${state.mobileTagEditMode ? '完成管理' : '✏️ 管理'}</button>
               <button type="button" onclick="clearRecentTags()" class="text-[11px] text-inkLight hover:text-berry transition-colors">清除紀錄</button>
             </div>
           </div>
           <div class="flex items-center flex-wrap gap-1.5">
             <button type="button" onclick="toggleTagFilter('all')" class="text-xs px-2.5 py-1 rounded-xl border transition-all font-medium ${allActive ? 'bg-sage text-white border-sage shadow-sm' : 'bg-white text-inkLight border-sandBorder hover:border-sage hover:text-ink'}">全部標籤</button>
-            ${state.recentTags.map(tag => {
-              const active = state.activeTags.includes(tag);
-              return `<button type="button" onclick="toggleTagFilter('${escapeHtml(tag)}')" class="text-xs px-2.5 py-1 rounded-xl border transition-all font-medium ${active ? 'bg-apricot text-ink border-apricotDark shadow-sm font-bold' : 'bg-white text-ink border-sandBorder hover:border-apricot hover:bg-apricotSoft/50'}">${active ? '✓ ' : ''}#${escapeHtml(tag)}</button>`;
-            }).join('')}
+            ${state.recentTags.map(tag => renderGlobalTagPill(tag, null, state.activeTags.includes(tag))).join('')}
           </div>
         `;
         return;
@@ -2269,13 +2477,7 @@
         }
         const tagCounts = new Map();
         items.forEach(b => (b.tags || []).forEach(t => tagCounts.set(t, (tagCounts.get(t) || 0) + 1)));
-        // 已選取的標籤排最前，其餘依筆數排序
-        const sortedTags = [...tagCounts.entries()].sort((a, b) => {
-          const aSel = state.activeTags.includes(a[0]) ? 1 : 0;
-          const bSel = state.activeTags.includes(b[0]) ? 1 : 0;
-          if (aSel !== bSel) return bSel - aSel;
-          return b[1] - a[1];
-        });
+        const sortedTags = sortTagEntriesByCustomOrder([...tagCounts.entries()]);
 
         if (sortedTags.length === 0) {
           bar.classList.add('hidden');
@@ -2285,11 +2487,13 @@
         const allActive = state.activeTags.length === 0;
         const needFold = sortedTags.length > TAG_FOLD_LIMIT;
         const visibleTags = (needFold && !state.tagsExpanded) ? sortedTags.slice(0, TAG_FOLD_LIMIT) : sortedTags;
+        bar.dataset.visibleTagOrder = JSON.stringify(sortedTags.map(([t]) => t));
 
         bar.innerHTML = `
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="text-[11px] font-semibold text-inkLight flex items-center gap-1">
               <span>🏷️</span><span>此資料夾標籤篩選（可多選）</span>
+              <span class="hidden sm:inline font-normal opacity-75">· Hover 編輯/拖曳排序</span>
               ${state.activeTags.length > 0 ? `<span class="text-apricotDark">· 已選 ${state.activeTags.length} 項</span>` : ''}
             </span>
             <div class="flex items-center gap-2">
@@ -2298,6 +2502,7 @@
                   條件：${state.tagMatchMode === 'all' ? '符合全部' : '符合任一'}
                 </button>
               ` : ''}
+              <button type="button" onclick="toggleMobileTagEditMode()" class="touch-only-inline text-[11px] px-2 py-0.5 rounded-lg border font-medium ${state.mobileTagEditMode ? 'bg-sage text-white border-sage' : 'bg-white border-sandBorder text-ink'}">${state.mobileTagEditMode ? '完成管理' : '✏️ 管理'}</button>
               ${!allActive ? `<button type="button" onclick="toggleTagFilter('all')" class="text-[11px] text-apricotDark hover:underline font-medium">清除已選</button>` : ''}
               ${needFold ? `
                 <button type="button" onclick="toggleTagsExpanded()" class="text-[11px] font-semibold text-sage hover:text-ink px-2 py-0.5 rounded-lg bg-white border border-sandBorder">
@@ -2308,10 +2513,7 @@
           </div>
           <div class="flex items-center flex-wrap gap-1.5">
             <button type="button" onclick="toggleTagFilter('all')" class="text-xs px-2.5 py-1 rounded-xl border transition-all font-medium ${allActive ? 'bg-sage text-white border-sage shadow-sm' : 'bg-white text-inkLight border-sandBorder hover:border-sage hover:text-ink'}">全部 (${items.length})</button>
-            ${visibleTags.map(([tag, cnt]) => {
-              const active = state.activeTags.includes(tag);
-              return `<button type="button" onclick="toggleTagFilter('${escapeHtml(tag)}')" class="text-xs px-2.5 py-1 rounded-xl border transition-all font-medium ${active ? 'bg-apricot text-ink border-apricotDark shadow-sm font-bold' : 'bg-white text-ink border-sandBorder hover:border-apricot hover:bg-apricotSoft/50'}">${active ? '✓ ' : ''}#${escapeHtml(tag)} <span class="opacity-70 text-[10px]">${cnt}</span></button>`;
-            }).join('')}
+            ${visibleTags.map(([tag, cnt]) => renderGlobalTagPill(tag, cnt, state.activeTags.includes(tag))).join('')}
             ${needFold && !state.tagsExpanded ? `
               <button type="button" onclick="toggleTagsExpanded()" class="text-xs px-2.5 py-1 rounded-xl border border-dashed border-sage/50 text-sage hover:bg-sageSoft font-medium">
                 ＋還有 ${sortedTags.length - TAG_FOLD_LIMIT} 個標籤…
@@ -2425,18 +2627,15 @@
       renderBookmarksView();
     }
 
-    function toggleCardTouchToolbar(btnEl) {
+    function toggleCardTouchToolbar(btnEl, forceClose = false) {
       const card = btnEl.closest('.bm-card-wrap');
       if (!card) return;
       const wasOpen = card.classList.contains('touch-toolbar-open');
       document.querySelectorAll('.bm-card-wrap.touch-toolbar-open').forEach(c => {
         c.classList.remove('touch-toolbar-open');
-        const t = c.querySelector('.card-touch-toggle');
-        if (t) t.textContent = '＋';
       });
-      if (!wasOpen) {
+      if (!forceClose && !wasOpen) {
         card.classList.add('touch-toolbar-open');
-        btnEl.textContent = '×';
       }
     }
 
@@ -2452,32 +2651,35 @@
 
       return `
         <article class="bm-card-wrap sketch-card rounded-2xl p-4 flex flex-col justify-between relative group ${isChecked ? 'ring-2 ring-sage bg-sageSoft/20' : ''}" ${state.batchSelectMode ? `onclick="toggleSelectItem('${bm.id}')"` : ''}>
-          <!-- 已精選的常駐極小暖黃星號提示 -->
-          ${bm.starred ? `<span class="card-static-star pointer-events-none absolute top-3 right-3 text-amber-400 text-xs transition-opacity" title="已精選">★</span>` : ''}
+          <!-- 已精選的常駐靜態小黃星提示（桌機 Hover 或手機展開膠囊時自動淡出） -->
+          ${bm.starred ? `<span class="card-static-star pointer-events-none absolute top-3 right-3 text-amber-400 text-sm leading-none" title="已精選">★</span>` : ''}
 
-          <!-- 手機觸控裝置專用：右上角極簡 ＋ 展開鈕 -->
-          <button type="button" onclick="event.stopPropagation(); toggleCardTouchToolbar(this)" class="card-touch-toggle absolute top-2.5 right-2.5 z-20 w-7 h-7 rounded-full bg-sand/90 border border-sandBorder text-ink text-sm font-bold flex items-center justify-center shadow-xs active:scale-95" aria-label="展開操作工具列">＋</button>
+          <!-- 手機觸控裝置專用：右上角極簡 ＋ 按鈕（桌機版完全隱藏） -->
+          <button type="button" onclick="event.stopPropagation(); toggleCardTouchToolbar(this)" class="card-touch-toggle absolute top-2.5 right-2.5 z-20 w-7 h-7 rounded-full bg-sand/90 border border-sandBorder text-ink text-sm font-bold flex items-center justify-center shadow-xs active:scale-95 transition-opacity" aria-label="展開操作工具列">＋</button>
 
-          <!-- 右側垂直半透明懸浮工具列（桌機 Hover 淡入 / 手機點 ＋ 展開） -->
-          <div class="card-hover-toolbar absolute right-2 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-1 p-1 rounded-2xl bg-paper/92 backdrop-blur-md border border-sandBorder shadow-md" onclick="event.stopPropagation()">
-            <button type="button" onclick="toggleStar('${bm.id}')" class="w-8 h-8 rounded-xl flex items-center justify-center text-sm transition-colors ${bm.starred ? 'text-amber-500 bg-amber-50' : 'text-inkLight hover:text-amber-500 hover:bg-sand'}" title="${bm.starred ? '取消精選' : '加入精選'}">
+          <!-- 右上角水平毛玻璃膠囊工具列（高度約 36px，絕不溢出卡片或遮擋底部數據） -->
+          <div class="card-hover-toolbar absolute top-2 right-2 z-30 h-9 flex items-center gap-0.5 px-1.5 rounded-full bg-paper/88 border border-sandBorder/90 shadow-md" onclick="event.stopPropagation()">
+            <button type="button" onclick="toggleStar('${bm.id}')" class="w-7 h-7 rounded-full flex items-center justify-center text-sm transition-colors ${bm.starred ? 'text-amber-500 bg-amber-50' : 'text-inkLight hover:text-amber-500 hover:bg-sand'}" title="${bm.starred ? '取消精選' : '加入精選'}">
               ${bm.starred ? '★' : '☆'}
             </button>
             ${safeUrl ? `
-              <button type="button" onclick="copyTextToClipboard('${safeUrl}')" class="w-8 h-8 rounded-xl flex items-center justify-center text-sm text-inkLight hover:text-sage hover:bg-sageSoft transition-colors" title="複製分享連結">
+              <button type="button" onclick="copyTextToClipboard('${safeUrl}')" class="w-7 h-7 rounded-full flex items-center justify-center text-xs text-inkLight hover:text-sage hover:bg-sageSoft transition-colors" title="複製分享連結">
                 🔗
               </button>
             ` : ''}
-            <button type="button" onclick="openBookmarkModal('${bm.id}')" class="w-8 h-8 rounded-xl flex items-center justify-center text-sm text-inkLight hover:text-ink hover:bg-sand transition-colors" title="編輯收藏">
+            <button type="button" onclick="openBookmarkModal('${bm.id}')" class="w-7 h-7 rounded-full flex items-center justify-center text-xs text-inkLight hover:text-ink hover:bg-sand transition-colors" title="編輯收藏">
               ✏️
             </button>
-            <button type="button" onclick="moveBookmarkToTrash('${bm.id}')" class="w-8 h-8 rounded-xl flex items-center justify-center text-sm text-inkLight hover:text-berry hover:bg-berrySoft transition-colors" title="移至垃圾桶">
+            <button type="button" onclick="moveBookmarkToTrash('${bm.id}')" class="w-7 h-7 rounded-full flex items-center justify-center text-xs text-inkLight hover:text-berry hover:bg-berrySoft transition-colors" title="移至垃圾桶">
               🗑️
+            </button>
+            <button type="button" onclick="toggleCardTouchToolbar(this, true)" class="card-touch-close w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold text-inkLight hover:text-ink hover:bg-sand ml-0.5 border-l border-sandBorder/70 pl-0.5" aria-label="收合工具列">
+              ×
             </button>
           </div>
 
-          <div class="pr-6">
-            <div class="flex items-start justify-between gap-2 mb-2">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2 pr-10">
               <div class="flex items-center gap-1.5 flex-wrap">
                 ${state.batchSelectMode ? `<input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelectItem('${bm.id}')" class="w-4 h-4 accent-[#6B8E78] cursor-pointer mr-1" />` : ''}
                 <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${pInfo.badgeClass}">${pInfo.icon} ${pInfo.label}</span>
@@ -3990,7 +4192,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             key: state.syncConfig.secretKey,
-            data: { folders: state.folders, bookmarks: exportBookmarks, trash: state.trash }
+            data: { folders: state.folders, bookmarks: exportBookmarks, trash: state.trash, customTagOrder: state.customTagOrder }
           })
         });
         const json = await res.json();
@@ -4033,6 +4235,7 @@
         const cFolders = migrateFolders(json.data.folders || []);
         const cBookmarks = migrateBookmarks(json.data.bookmarks || []);
         const cTrash = Array.isArray(json.data.trash) ? json.data.trash : [];
+        const cTagOrder = Array.isArray(json.data.customTagOrder) ? json.data.customTagOrder.map(cleanSingleTag).filter(Boolean) : [];
 
         showConfirmModal({
           title: '從雲端下載資料',
@@ -4051,6 +4254,7 @@
                   const u = canonicalUrl(b.url);
                   if (!u || !urls.has(u)) { state.bookmarks.push(b); if (u) urls.add(u); added++; }
                 });
+                cTagOrder.forEach(t => { if (!state.customTagOrder.includes(t)) state.customTagOrder.push(t); });
                 state.syncConfig.lastSyncAt = Date.now();
                 state.syncConfig.lastSyncAction = 'download';
                 saveData(); saveSyncConfig(); renderAll(); closeModal('confirmModal');
@@ -4065,6 +4269,7 @@
                 state.folders = cFolders;
                 state.bookmarks = cBookmarks;
                 state.trash = cTrash;
+                state.customTagOrder = cTagOrder;
                 state.activeView = 'all';
                 state.syncConfig.lastSyncAt = Date.now();
                 state.syncConfig.lastSyncAction = 'download';
@@ -4230,12 +4435,244 @@
         container.innerHTML = `<span class="text-xs text-inkLight">尚未加入標籤</span>`;
         return;
       }
-      container.innerHTML = state.modalTags.map((tag, idx) => `
-        <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-xl bg-sageSoft text-ink border border-sage/25">
-          <span>#${escapeHtml(tag)}</span>
-          <button type="button" onclick="removeModalTag(${idx})" class="hover:bg-berrySoft hover:text-berry rounded-md px-1 py-0.5 transition-colors text-[11px]" title="刪除此標籤">🗑️</button>
-        </span>
-      `).join('');
+      container.innerHTML = state.modalTags.map((tag, idx) => {
+        if (state.editingModalTagIdx === idx) {
+          return `
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-xl bg-white border-2 border-sage shadow-sm">
+              <span class="text-xs text-sage font-bold">#</span>
+              <input type="text" id="modalTagEditInput" value="${escapeHtml(tag)}"
+                onkeydown="if(event.key==='Enter'){event.preventDefault(); commitModalTagEdit(${idx}, this.value);} else if(event.key==='Escape'){event.preventDefault(); cancelModalTagEdit();}"
+                onblur="commitModalTagEdit(${idx}, this.value)"
+                class="w-24 text-xs text-ink font-medium focus:outline-none bg-transparent" />
+            </span>
+          `;
+        }
+        return `
+          <span class="tag-pill-wrap text-xs font-medium px-2.5 py-1 rounded-xl bg-sageSoft text-ink border border-sage/25"
+                data-tag-drag-scope="modal"
+                data-tag="${escapeHtml(tag)}"
+                data-tag-index="${idx}"
+                draggable="true"
+                ondragstart="handleTagDragStart(event, 'modal', this.dataset.tag, ${idx})"
+                ondragover="handleTagDragOver(event, 'modal', this.dataset.tag, ${idx})"
+                ondragleave="handleTagDragLeave(event)"
+                ondrop="handleTagDrop(event, 'modal', this.dataset.tag, ${idx})"
+                ondragend="handleTagDragEnd()"
+                onclick="if(window.matchMedia('(hover: none), (pointer: coarse)').matches) startModalTagEdit(${idx})">
+            <span class="tag-pill-label pointer-events-none">#${escapeHtml(tag)}</span>
+            <!-- 桌機零位移 Hover 覆蓋遮罩 -->
+            <span class="tag-pill-overlay">
+              <button type="button" data-no-drag="true" onclick="event.stopPropagation(); startModalTagEdit(${idx})" class="px-1 py-0.5 rounded-md hover:bg-white text-[11px] leading-none" title="原地編輯標籤">✏️</button>
+              <span class="text-[10px] text-sandBorder">|</span>
+              <button type="button" data-no-drag="true" onclick="event.stopPropagation(); removeModalTag(${idx})" class="px-1 py-0.5 rounded-md hover:bg-berrySoft text-[11px] leading-none" title="刪除此標籤">🗑️</button>
+            </span>
+            <!-- 手機版常駐微小 × 刪除鈕（點擊文字即可改名） -->
+            <button type="button" data-no-drag="true" onclick="event.stopPropagation(); removeModalTag(${idx})" class="modal-tag-touch-del ml-1.5 w-4 h-4 rounded-full bg-white/80 text-inkLight hover:text-berry text-[11px] font-bold inline-flex items-center justify-center leading-none" title="刪除此標籤">×</button>
+          </span>
+        `;
+      }).join('');
+    }
+
+    function startModalTagEdit(idx) {
+      state.editingModalTagIdx = idx;
+      renderModalTags();
+      setTimeout(() => {
+        const inp = document.getElementById('modalTagEditInput');
+        if (inp) { inp.focus(); inp.select(); }
+      }, 20);
+    }
+
+    function cancelModalTagEdit() {
+      state.editingModalTagIdx = -1;
+      renderModalTags();
+    }
+
+    function commitModalTagEdit(idx, rawVal) {
+      if (state.editingModalTagIdx !== idx) return;
+      state.editingModalTagIdx = -1;
+      const cleaned = cleanSingleTag(rawVal);
+      if (!cleaned) {
+        state.modalTags.splice(idx, 1);
+      } else {
+        const dupIdx = state.modalTags.findIndex((t, i) => i !== idx && t.toLowerCase() === cleaned.toLowerCase());
+        if (dupIdx !== -1) {
+          state.modalTags.splice(idx, 1);
+        } else {
+          state.modalTags[idx] = cleaned;
+        }
+      }
+      renderModalTags();
+    }
+
+    function reorderModalTag(fromIdx, toIdx, position = 'after') {
+      if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return false;
+      const [moved] = state.modalTags.splice(fromIdx, 1);
+      if (fromIdx < toIdx) toIdx -= 1;
+      if (position === 'after') toIdx += 1;
+      state.modalTags.splice(toIdx, 0, moved);
+      renderModalTags();
+      return true;
+    }
+
+    // 桌機版標籤拖曳排序（顯示垂直插入線 | 並暫時隱藏 Hover 遮罩）
+    function clearTagDragIndicators() {
+      document.body.classList.remove('is-dragging-tag');
+      document.querySelectorAll('.tag-insert-before, .tag-insert-after, .dragging-source').forEach(el => {
+        el.classList.remove('tag-insert-before', 'tag-insert-after', 'dragging-source');
+      });
+    }
+
+    function handleTagDragStart(e, scope, tag, index) {
+      if (e.target.closest('input')) { e.preventDefault(); return; }
+      draggedTagInfo = { scope, tag, index };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', tag);
+      document.body.classList.add('is-dragging-tag');
+      if (e.currentTarget) e.currentTarget.classList.add('dragging-source');
+    }
+
+    function handleTagDragOver(e, scope, targetTag, targetIndex) {
+      if (!draggedTagInfo || draggedTagInfo.scope !== scope) return;
+      if (scope === 'modal' && draggedTagInfo.index === targetIndex) return;
+      if (scope === 'global' && draggedTagInfo.tag === targetTag) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+
+      const rect = e.currentTarget.getBoundingClientRect();
+      const midX = rect.left + rect.width / 2;
+      dragTagInsertPos = e.clientX < midX ? 'before' : 'after';
+
+      e.currentTarget.classList.remove('tag-insert-before', 'tag-insert-after');
+      e.currentTarget.classList.add(dragTagInsertPos === 'before' ? 'tag-insert-before' : 'tag-insert-after');
+    }
+
+    function handleTagDragLeave(e) {
+      e.currentTarget.classList.remove('tag-insert-before', 'tag-insert-after');
+    }
+
+    function handleTagDrop(e, scope, targetTag, targetIndex) {
+      e.preventDefault();
+      const src = draggedTagInfo;
+      const pos = dragTagInsertPos;
+      draggedTagInfo = null;
+      clearTagDragIndicators();
+      if (!src || src.scope !== scope) return;
+
+      if (scope === 'modal') {
+        reorderModalTag(src.index, targetIndex, pos);
+      } else if (scope === 'global') {
+        const bar = document.getElementById('tagFilterBar');
+        let list = [];
+        try { list = JSON.parse(bar?.dataset.visibleTagOrder || '[]'); } catch {}
+        reorderGlobalTag(src.tag, targetTag, pos, list);
+      }
+    }
+
+    function handleTagDragEnd() {
+      draggedTagInfo = null;
+      clearTagDragIndicators();
+    }
+
+    // 手機版標籤長按 0.3 秒啟動浮起拖曳排序（顯示垂直插入線 |）
+    function initTouchTagDrag() {
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        if (e.target.closest('input, button[data-no-drag]')) return;
+        const pill = e.target.closest('[data-tag-drag-scope]');
+        if (!pill) return;
+
+        const touch = e.touches[0];
+        const scope = pill.getAttribute('data-tag-drag-scope');
+        const tag = pill.getAttribute('data-tag');
+        const index = Number(pill.getAttribute('data-tag-index') ?? -1);
+
+        touchTagDragState.startX = touch.clientX;
+        touchTagDragState.startY = touch.clientY;
+        touchTagDragState.scope = scope;
+        touchTagDragState.tag = tag;
+        touchTagDragState.index = index;
+
+        clearTimeout(touchTagDragState.timer);
+        touchTagDragState.timer = setTimeout(() => {
+          touchTagDragState.active = true;
+          document.body.classList.add('is-dragging-tag');
+          if (navigator.vibrate) navigator.vibrate(15);
+          pill.classList.add('dragging-source');
+
+          const ghost = document.createElement('div');
+          ghost.className = 'touch-drag-ghost px-3 py-1.5 text-xs font-bold bg-sageSoft text-ink border-2 border-sage rounded-xl';
+          ghost.style.left = `${touch.clientX - 36}px`;
+          ghost.style.top = `${touch.clientY - 22}px`;
+          ghost.textContent = `#${tag}`;
+          document.body.appendChild(ghost);
+          touchTagDragState.ghostEl = ghost;
+        }, 300);
+      }, { passive: true });
+
+      document.addEventListener('touchmove', (e) => {
+        if (!touchTagDragState.scope) return;
+        const touch = e.touches[0];
+
+        if (!touchTagDragState.active) {
+          if (Math.hypot(touch.clientX - touchTagDragState.startX, touch.clientY - touchTagDragState.startY) > 10) {
+            clearTimeout(touchTagDragState.timer);
+            touchTagDragState.scope = null;
+          }
+          return;
+        }
+
+        e.preventDefault();
+        if (touchTagDragState.ghostEl) {
+          touchTagDragState.ghostEl.style.left = `${touch.clientX - 36}px`;
+          touchTagDragState.ghostEl.style.top = `${touch.clientY - 22}px`;
+        }
+
+        const elUnder = document.elementFromPoint(touch.clientX, touch.clientY);
+        const targetPill = elUnder ? elUnder.closest('[data-tag-drag-scope]') : null;
+
+        document.querySelectorAll('.tag-insert-before, .tag-insert-after').forEach(el => {
+          el.classList.remove('tag-insert-before', 'tag-insert-after');
+        });
+        touchTagDragState.targetTag = null;
+        touchTagDragState.targetIndex = -1;
+
+        if (targetPill && targetPill.getAttribute('data-tag-drag-scope') === touchTagDragState.scope) {
+          const tTag = targetPill.getAttribute('data-tag');
+          const tIdx = Number(targetPill.getAttribute('data-tag-index') ?? -1);
+          const isSame = touchTagDragState.scope === 'modal'
+            ? tIdx === touchTagDragState.index
+            : tTag === touchTagDragState.tag;
+          if (!isSame) {
+            const rect = targetPill.getBoundingClientRect();
+            const pos = touch.clientX < (rect.left + rect.width / 2) ? 'before' : 'after';
+            targetPill.classList.add(pos === 'before' ? 'tag-insert-before' : 'tag-insert-after');
+            touchTagDragState.targetTag = tTag;
+            touchTagDragState.targetIndex = tIdx;
+            touchTagDragState.position = pos;
+          }
+        }
+      }, { passive: false });
+
+      const finishTouchTagDrag = () => {
+        clearTimeout(touchTagDragState.timer);
+        if (touchTagDragState.active) {
+          const { scope, tag, index, targetTag, targetIndex, position } = touchTagDragState;
+          if (touchTagDragState.ghostEl) touchTagDragState.ghostEl.remove();
+          clearTagDragIndicators();
+          if (scope === 'modal' && targetIndex !== -1) {
+            reorderModalTag(index, targetIndex, position);
+          } else if (scope === 'global' && targetTag) {
+            const bar = document.getElementById('tagFilterBar');
+            let list = [];
+            try { list = JSON.parse(bar?.dataset.visibleTagOrder || '[]'); } catch {}
+            reorderGlobalTag(tag, targetTag, position, list);
+          }
+        }
+        touchTagDragState = { timer: null, active: false, scope: null, tag: null, index: -1, startX: 0, startY: 0, ghostEl: null, targetTag: null, targetIndex: -1, position: 'after' };
+      };
+
+      document.addEventListener('touchend', finishTouchTagDrag);
+      document.addEventListener('touchcancel', finishTouchTagDrag);
     }
 
     function addModalTagFromInput() {
@@ -4248,263 +4685,124 @@
         }
       });
       input.value = '';
-      renderModalTags();
       const box = document.getElementById('bmTagSuggestions');
       if (box) box.classList.add('hidden');
+      state.editingModalTagIdx = -1;
+      renderModalTags();
     }
 
-    // 內建關鍵字對照表（用於自動預選資料夾）
-    const AUTO_CATEGORY_RULES = [
-      { folderNames: ['旅遊', '旅行', '景點'], keywords: ['京都', '東京', '大阪', '北海道', '沖繩', '日本', '韓國', '首爾', '釜山', '越南', '峴港', '香港', '泰國', '曼谷', '飯店', '住宿', '機票', '自由行', '攻略', '景點', '行程', '宜蘭', '花蓮', '台南', '台中', '溫泉', '民宿', '伴手禮'] },
-      { folderNames: ['設計', '靈感'], keywords: ['字體', '字型', 'canva', 'figma', '排版', '配色', '設計', '素材', '插畫', '繪圖', '剪輯', '票夾', '接案', '以拉', 'illustrator', 'photoshop', 'ui', 'ux', 'icon'] },
-      { folderNames: ['美食', '料理', '吃'], keywords: ['拉麵', '咖啡廳', '甜點', '布丁', '麵包', '早午餐', '酒吧', '調酒', '威士忌', '火鍋', '燒肉', '夜市', '食譜', '減脂', '料理', '餐廳', '美食', '小吃', '抹茶'] },
-      { folderNames: ['美妝', '保養'], keywords: ['美妝', '保養', '精華', '面膜', '防曬', '口紅', '唇彩', '眼影', '香水', '隱眼', '髮膜', '洗髮精', '護髮', 'olive young', '卸妝', '粉底', '腮紅'] },
-      { folderNames: ['影視', '電影', '動漫'], keywords: ['電影', '影集', 'netflix', '韓劇', '日劇', '美劇', '台劇', '動漫', '動畫', '綜藝', '影評', '片單', '導演', '追劇'] },
-      { folderNames: ['ai', 'ai 工具', '科技'], keywords: ['ai', '提示詞', 'prompt', 'chatgpt', 'gemini', 'claude', 'midjourney', '自動化', '工具', '外掛', '軟體', 'app', '網站', '開發', '程式'] },
-      { folderNames: ['健身', '運動'], keywords: ['健身', '重訓', '有氧', '拉伸', '瑜珈', '高蛋白', '練背', '臀腿', '菜單', '減脂', '增肌', '體脂'] },
-      { folderNames: ['閱讀', '書單', '學習'], keywords: ['書單', '推薦書', '閱讀', '小說', '漫畫', '英文', '日文', '韓文', '多益', '文法', '單字', '學習', '筆記', '課程'] },
-      { folderNames: ['音樂', '追星'], keywords: ['歌單', '音樂', '專輯', '演唱會', '視野圖', '搶票', '體育館', 'zepp', '小巨蛋', '大巨蛋', '應援', '偶像'] },
-      { folderNames: ['服飾', '穿搭', '購物', '💸'], keywords: ['穿搭', '服飾', '洋裝', '外套', '球鞋', '包包', '賣貨便', '選物店', '雜貨', '蝦皮', '淘寶', '必買', '好物', '開箱', '鍵盤'] },
-      { folderNames: ['財經', '理財'], keywords: ['理財', '投資', '股票', 'etf', '基金', '保險', '記帳', '存錢', '加密貨幣', '信用卡', '回饋', '報稅'] },
-      { folderNames: ['行銷', '職場'], keywords: ['行銷', 'seo', '社群', '文案', '廣告', '流量', '經營', '職場', '面試', '履歷', '工作', '效率'] },
-      { folderNames: ['攝影'], keywords: ['攝影', '調色', '相機', '底片', '鏡頭', '構圖', 'lightroom', '拍照'] }
+    function removeModalTag(idx) {
+      if (idx < 0 || idx >= state.modalTags.length) return;
+      state.modalTags.splice(idx, 1);
+      state.editingModalTagIdx = -1;
+      renderModalTags();
+    }
+
+    // 貼上網址自動抓標題、拆出 @發文者 與關鍵字智慧預選資料夾
+    let lastFetchedMetaUrl = '';
+    let metaFetchTimer = null;
+    const FOLDER_KEYWORD_RULES = [
+      { folder: '旅遊', keywords: ['京都', '東京', '大阪', '北海道', '沖繩', '日本', '韓國', '首爾', '釜山', '越南', '峴港', '泰國', '曼谷', '飯店', '住宿', '機票', '自由行', '景點', '行程', '宜蘭', '花蓮', '台南', '台中'] },
+      { folder: '設計', keywords: ['字體', '字型', 'canva', 'figma', '排版', '配色', '靈感', '插畫', '素材', 'ui', 'ux', 'icon', '票夾', '剪輯'] },
+      { folder: 'AI', keywords: ['ai', 'chatgpt', 'gemini', 'claude', 'midjourney', '提示詞', 'prompt', '自動化', 'agent', 'llm'] },
+      { folder: '美食', keywords: ['拉麵', '咖啡廳', '甜點', '布丁', '抹茶', '酒吧', '調酒', '餐廳', '小吃', '宵夜', '早午餐', '火鍋', '燒肉'] },
+      { folder: '美妝', keywords: ['髮膜', '洗髮精', '保養', '精華', '面膜', '香水', '眼影', '唇彩', '防曬', 'olive young', '隱眼', '化妝'] },
+      { folder: '影視', keywords: ['電影', '影集', 'netflix', '動漫', '動畫', '韓劇', '日劇', '美劇', '綜藝', '影評'] },
+      { folder: '閱讀', keywords: ['書單', '好書', '閱讀', '小說', '漫畫', '工具書', '筆記'] },
+      { folder: '健身', keywords: ['重訓', '深蹲', '硬舉', '減脂', '高蛋白', '有氧', '拉伸', '瑜珈', '菜單'] },
+      { folder: '行銷', keywords: ['seo', '文案', '社群', '行銷', '廣告', '流量', '經營'] },
+      { folder: '財經', keywords: ['etf', '股票', '投資', '理財', '存股', '信用卡', '記帳', '加密貨幣', '保險'] }
     ];
 
-    let metaFetchTimer = null;
-    let lastFetchedMetaUrl = '';
-
-    function setAutoDetectStatus(message, type = 'info') {
+    function setAutoDetectStatus(msg, isError = false) {
       const el = document.getElementById('bmAutoDetectStatus');
       if (!el) return;
-      if (!message) {
+      if (!msg) {
         el.classList.add('hidden');
         el.textContent = '';
         return;
       }
+      el.className = isError
+        ? 'mt-1.5 text-[11px] px-2.5 py-1.5 rounded-xl bg-berrySoft text-berry border border-berry/25 leading-relaxed'
+        : 'mt-1.5 text-[11px] px-2.5 py-1.5 rounded-xl bg-sageSoft/70 text-ink border border-sage/20 leading-relaxed';
+      el.textContent = msg;
       el.classList.remove('hidden');
-      el.className = type === 'error'
-        ? 'mt-1.5 text-[11px] px-2.5 py-1.5 rounded-xl bg-berrySoft/80 text-berry border border-berry/25 leading-relaxed'
-        : type === 'loading'
-          ? 'mt-1.5 text-[11px] px-2.5 py-1.5 rounded-xl bg-apricotSoft/70 text-ink border border-apricot/30 leading-relaxed'
-          : 'mt-1.5 text-[11px] px-2.5 py-1.5 rounded-xl bg-sageSoft/75 text-ink border border-sage/25 leading-relaxed';
-      el.textContent = message;
     }
 
-    // 從網址自動拆出 @發文者（支援 Threads、IG、YouTube、X/Twitter、TikTok）
-    function extractAuthorFromUrl(rawUrl) {
-      const urlStr = normalizeUrl(rawUrl);
-      if (!urlStr) return '';
-      try {
-        const u = new URL(urlStr);
-        const host = u.hostname.replace(/^www\./i, '').toLowerCase();
-        const segs = u.pathname.split('/').filter(Boolean);
-
-        // Threads / YouTube / TikTok：/@handle
-        const atSeg = segs.find(s => s.startsWith('@') && s.length > 1);
-        if (atSeg) return decodeURIComponent(atSeg.slice(1));
-
-        // X / Twitter：/username/status/...
-        if ((host === 'x.com' || host === 'twitter.com') && segs.length >= 2 && segs[1] === 'status') {
-          if (!['i', 'home', 'explore', 'search', 'hashtag'].includes(segs[0].toLowerCase())) {
-            return decodeURIComponent(segs[0]);
-          }
-        }
-
-        // Instagram：/username/...（排除系統保留路徑）
-        if (host === 'instagram.com' && segs.length >= 1) {
-          const reserved = new Set(['p', 'reel', 'reels', 'stories', 'explore', 'tv', 'accounts', 'direct', 'share']);
-          if (!reserved.has(segs[0].toLowerCase())) {
-            return decodeURIComponent(segs[0]);
-          }
-        }
-      } catch {
-        return '';
-      }
-      return '';
-    }
-
-    // 依標題、內文與網址關鍵字自動比對最適合的資料夾（優先比對最精確的子資料夾名稱）
-    function predictFolderByKeywords(text) {
-      const hay = String(text || '').toLowerCase();
-      if (!hay.trim() || state.folders.length === 0) return null;
-
-      // 1. 優先比對使用者現有資料夾名稱（名稱越長越精準，例如優先命中「京都」「拉麵」「字體」）
-      const sortedFolders = [...state.folders].sort((a, b) => b.name.length - a.name.length);
-      for (const f of sortedFolders) {
-        const fname = f.name.trim().toLowerCase();
-        if (fname.length >= 2 && hay.includes(fname)) {
-          return f;
-        }
-      }
-
-      // 2. 比對內建關鍵字對照表（計算各分類命中次數，取最高分）
-      let bestRule = null;
-      let bestScore = 0;
-      for (const rule of AUTO_CATEGORY_RULES) {
-        let score = 0;
-        for (const kw of rule.keywords) {
-          if (hay.includes(kw.toLowerCase())) score++;
-        }
-        if (score > bestScore) {
-          bestScore = score;
-          bestRule = rule;
-        }
-      }
-
-      if (bestRule && bestScore > 0) {
-        for (const candidateName of bestRule.folderNames) {
-          const lowerCand = candidateName.toLowerCase();
-          const matched = state.folders.find(f =>
-            f.name.trim().toLowerCase() === lowerCand ||
-            f.name.trim().toLowerCase().includes(lowerCand)
-          );
-          if (matched) return matched;
-        }
-      }
-      return null;
-    }
-
-    // 當使用者手動輸入標題或內文時，若資料夾尚未選取則自動預選
     function tryAutoSelectFolderFromText() {
       const folderSel = document.getElementById('bmFolder');
-      if (!folderSel || folderSel.value) return;
-      const combined = [
-        document.getElementById('bmTitle').value,
-        document.getElementById('bmContent').value,
-        document.getElementById('bmUrl').value
-      ].join(' ');
-      const predicted = predictFolderByKeywords(combined);
-      if (predicted) {
-        folderSel.value = predicted.id;
-        setAutoDetectStatus(`✨ 已依關鍵字自動預選資料夾「${predicted.emoji} ${getFolderPathLabel(predicted.id)}」`);
+      if (!folderSel || folderSel.value) return; // 僅在尚未選擇資料夾時預選
+      const hay = [
+        document.getElementById('bmTitle')?.value || '',
+        document.getElementById('bmContent')?.value || '',
+        document.getElementById('bmUrl')?.value || ''
+      ].join(' ').toLowerCase();
+      if (!hay.trim()) return;
+
+      for (const rule of FOLDER_KEYWORD_RULES) {
+        if (rule.keywords.some(kw => hay.includes(kw.toLowerCase()))) {
+          const matchedFolder = state.folders.find(f => f.name.toLowerCase().includes(rule.folder.toLowerCase()));
+          if (matchedFolder) {
+            folderSel.value = matchedFolder.id;
+            setAutoDetectStatus(`✨ 已依關鍵字自動預選資料夾「${matchedFolder.emoji} ${matchedFolder.name}」`);
+            return;
+          }
+        }
       }
     }
 
-    // 貼上網址或點擊「智慧抓取」時：拆出 @發文者 → 呼叫 Apps Script 抓標題 → 關鍵字預選資料夾
     function autoDetectBookmarkMeta(rawUrl, forceFetch = false) {
-      const trimmed = String(rawUrl || '').trim();
-      if (!trimmed || trimmed.length < 8) {
-        if (!trimmed) setAutoDetectStatus('');
-        return;
-      }
-      const url = normalizeUrl(trimmed);
-      let isValidUrl = false;
-      try {
-        const parsed = new URL(url);
-        isValidUrl = parsed.hostname.includes('.');
-      } catch {
-        isValidUrl = false;
-      }
-      if (!isValidUrl) return;
+      const url = normalizeUrl(rawUrl);
+      if (!url || !/^https?:\/\/[^.]+\.[^.]+/i.test(url)) return;
 
-      const actionsTaken = [];
-
-      // 步驟 1：立即從網址拆出 @發文者
+      // 1. 立即從網址拆出 @發文者（支援 Threads / X / YouTube / TikTok）
       const authorInput = document.getElementById('bmAuthor');
-      const extractedAuthor = extractAuthorFromUrl(url);
-      if (extractedAuthor && (forceFetch || !authorInput.value.trim())) {
-        authorInput.value = extractedAuthor;
-        actionsTaken.push(`@${extractedAuthor}`);
+      const handleMatch = url.match(/\/@([a-zA-Z0-9._-]+)/);
+      if (handleMatch && authorInput && !authorInput.value.trim()) {
+        authorInput.value = handleMatch[1];
       }
 
-      // 步驟 2：先用目前已知文字嘗試關鍵字預選資料夾
-      const folderSel = document.getElementById('bmFolder');
-      const applyFolderPrediction = () => {
-        if (forceFetch || !folderSel.value) {
-          const combined = [
-            document.getElementById('bmTitle').value,
-            document.getElementById('bmContent').value,
-            url
-          ].join(' ');
-          const predicted = predictFolderByKeywords(combined);
-          if (predicted) {
-            folderSel.value = predicted.id;
-            return `${predicted.emoji} ${getFolderPathLabel(predicted.id)}`;
-          }
-        }
-        return '';
-      };
+      // 2. 依網址關鍵字嘗試預選資料夾
+      tryAutoSelectFolderFromText();
 
-      // 若尚未綁定 Apps Script，仍提供 @發文者與關鍵字分類提示
+      // 3. 若已綁定 Google Apps Script，自動抓取標題與摘要
       if (!isSyncConfigured()) {
-        const folderLabel = applyFolderPrediction();
-        if (folderLabel) actionsTaken.push(`預選「${folderLabel}」`);
-        if (actionsTaken.length > 0) {
-          setAutoDetectStatus(`✨ 已自動辨識：${actionsTaken.join('、')}（綁定雲端同步後即可自動抓取網頁標題）`);
-        } else if (forceFetch) {
-          setAutoDetectStatus('💡 請先在左下角「雲端同步設定」綁定 Apps Script，即可自動抓取網頁標題', 'info');
-        }
+        if (forceFetch) setAutoDetectStatus('💡 尚未綁定 Google 試算表同步，無法自動抓取外部網頁標題（仍已自動辨識 @發文者）');
         return;
       }
-
-      // 編輯舊收藏時除非使用者主動按「智慧抓取」，否則不覆蓋原本資料
-      const isEditing = Boolean(document.getElementById('bmId').value);
-      if (isEditing && !forceFetch) return;
       if (!forceFetch && url === lastFetchedMetaUrl) return;
 
-      if (metaFetchTimer) clearTimeout(metaFetchTimer);
+      clearTimeout(metaFetchTimer);
       metaFetchTimer = setTimeout(async () => {
         lastFetchedMetaUrl = url;
-        const btn = document.getElementById('bmFetchMetaBtn');
-        if (btn) btn.disabled = true;
-        setAutoDetectStatus('⏳ 正在透過 Apps Script 抓取網頁標題與摘要…', 'loading');
-
+        setAutoDetectStatus('⏳ 正在透過 Apps Script 抓取網頁標題與摘要...');
         try {
           const sep = state.syncConfig.scriptUrl.includes('?') ? '&' : '?';
-          const endpoint = `${state.syncConfig.scriptUrl}${sep}action=meta&key=${encodeURIComponent(state.syncConfig.secretKey)}&url=${encodeURIComponent(url)}&_t=${Date.now()}`;
+          const endpoint = `${state.syncConfig.scriptUrl}${sep}action=meta&key=${encodeURIComponent(state.syncConfig.secretKey)}&url=${encodeURIComponent(url)}`;
           const res = await fetch(endpoint);
           const json = await res.json();
-
-          if (json.status === 'error') {
-            throw new Error(json.message || '抓取失敗');
+          if (json.status !== 'ok') {
+            setAutoDetectStatus(`⚠️ 無法自動抓取標題：${json.message || '請確認 Apps Script 設定'}`, true);
+            return;
           }
-
           const titleInput = document.getElementById('bmTitle');
           const contentInput = document.getElementById('bmContent');
-          const fetchedTitle = String(json.title || '').trim();
-          const fetchedDesc = String(json.description || '').trim();
-
-          if (fetchedTitle && (forceFetch || !titleInput.value.trim())) {
-            titleInput.value = fetchedTitle;
-            actionsTaken.push('標題');
+          if (json.title && titleInput && !titleInput.value.trim()) {
+            titleInput.value = json.title;
           }
-          if (fetchedDesc && (forceFetch || !contentInput.value.trim())) {
-            contentInput.value = fetchedDesc;
-            actionsTaken.push('摘要');
-            // 若沒有抓到標題，自動從剛填入的摘要第一行擷取（不覆蓋已有標題）
-            if (!titleInput.value.trim()) {
-              autoFillTitleFromContent();
-              if (titleInput.value.trim()) actionsTaken.push('標題');
-            }
+          if (json.description && contentInput && !contentInput.value.trim()) {
+            contentInput.value = json.description;
+            autoFillTitleFromContent();
           }
-          if (json.author && !authorInput.value.trim()) {
-            authorInput.value = String(json.author).replace(/^@/, '');
-            actionsTaken.push(`@${authorInput.value}`);
+          if (json.author && authorInput && !authorInput.value.trim()) {
+            authorInput.value = json.author;
           }
-
-          const folderLabel = applyFolderPrediction();
-          if (folderLabel) actionsTaken.push(`預選「${folderLabel}」`);
-
-          if (actionsTaken.length > 0) {
-            setAutoDetectStatus(`✨ 已自動填入：${[...new Set(actionsTaken)].join('、')}，確認後按儲存即可！`);
-          } else {
-            setAutoDetectStatus('💡 網站未提供公開標題（部分社群貼文受登入限制），請手動補上標題或內文。');
-          }
+          tryAutoSelectFolderFromText();
+          setAutoDetectStatus('✅ 已自動抓取標題並完成智慧分類判斷！');
         } catch (err) {
-          const folderLabel = applyFolderPrediction();
-          const fallbackMsg = actionsTaken.length > 0 || folderLabel
-            ? `（已先辨識：${[...actionsTaken, folderLabel ? `預選「${folderLabel}」` : ''].filter(Boolean).join('、')}）`
-            : '';
-          setAutoDetectStatus(`⚠️ 無法自動抓取標題：${err.message || '請確認 Apps Script 已更新至支援抓標題版本'}${fallbackMsg}`, 'error');
-        } finally {
-          if (btn) btn.disabled = false;
+          setAutoDetectStatus(`⚠️ 自動抓取失敗：${err.message || '連線異常'}`, true);
         }
       }, forceFetch ? 0 : 450);
-    }
-
-    function removeModalTag(idx) {
-      state.modalTags.splice(idx, 1);
-      renderModalTags();
     }
 
     function handleBookmarkModalDelete() {
@@ -4801,7 +5099,7 @@
 
     // JSON 備份與還原（絕不包含同步金鑰）
     function exportJsonBackup() {
-      const payload = { app: '拾光書籤', version: 4, exportedAt: new Date().toISOString(), folders: state.folders, bookmarks: state.bookmarks, trash: state.trash };
+      const payload = { app: '拾光書籤', version: 5, exportedAt: new Date().toISOString(), folders: state.folders, bookmarks: state.bookmarks, trash: state.trash, customTagOrder: state.customTagOrder };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -4824,6 +5122,7 @@
           const incF = migrateFolders(p.folders || []);
           const incB = migrateBookmarks(p.bookmarks || []);
           const incT = Array.isArray(p.trash) ? p.trash : [];
+          const incTagOrder = Array.isArray(p.customTagOrder) ? p.customTagOrder.map(cleanSingleTag).filter(Boolean) : [];
           showConfirmModal({
             title: '還原 JSON 備份',
             message: `偵測到 ${incF.length} 個資料夾與 ${incB.length} 筆收藏，要合併還是覆蓋？`,
@@ -4838,6 +5137,7 @@
                   const urls = new Set(state.bookmarks.map(b => canonicalUrl(b.url)).filter(Boolean));
                   let added = 0;
                   incB.forEach(b => { const u = canonicalUrl(b.url); if (!u || !urls.has(u)) { state.bookmarks.push(b); if (u) urls.add(u); added++; } });
+                  incTagOrder.forEach(t => { if (!state.customTagOrder.includes(t)) state.customTagOrder.push(t); });
                   saveData(); renderAll(); closeModal('confirmModal'); showToast(`已合併 ${added} 筆收藏！`);
                 }
               },
@@ -4845,7 +5145,7 @@
                 label: '完全覆蓋',
                 className: 'px-3 py-2 rounded-xl text-xs font-semibold bg-berry text-white',
                 onClick: () => {
-                  state.folders = incF; state.bookmarks = incB; state.trash = incT; state.activeView = 'all';
+                  state.folders = incF; state.bookmarks = incB; state.trash = incT; state.customTagOrder = incTagOrder; state.activeView = 'all';
                   saveData(); renderAll(); closeModal('confirmModal'); showToast('已完整還原備份！');
                 }
               }
@@ -4997,16 +5297,15 @@
     window.addEventListener('DOMContentLoaded', () => {
       initFolderModalPickers();
       initTouchFolderDrag();
+      initTouchTagDrag();
       loadData();
       renderAll();
 
-      // 手機版點擊卡片外部自動收合已展開的觸控工具列
+      // 手機版點擊卡片外部自動收合已展開的水平膠囊工具列
       document.addEventListener('click', (e) => {
         if (!e.target.closest('.bm-card-wrap')) {
           document.querySelectorAll('.bm-card-wrap.touch-toolbar-open').forEach(c => {
             c.classList.remove('touch-toolbar-open');
-            const t = c.querySelector('.card-touch-toggle');
-            if (t) t.textContent = '＋';
           });
         }
       });
