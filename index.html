@@ -760,12 +760,18 @@
 
         <div>
           <label class="block text-xs font-semibold text-ink mb-1">網址 URL <span class="text-berry">*</span></label>
-          <input type="url" id="bmUrl" required placeholder="https://www.threads.net/..." oninput="autoDetectBookmarkMeta(this.value)" class="w-full px-3.5 py-2.5 bg-white border border-sandBorder rounded-xl text-sm focus:outline-none focus:border-sage" />
+          <div class="flex items-center gap-2">
+            <input type="url" id="bmUrl" required placeholder="貼上 Threads / IG / 網頁連結，自動抓標題與分類..." oninput="autoDetectBookmarkMeta(this.value)" onpaste="setTimeout(() => autoDetectBookmarkMeta(document.getElementById('bmUrl').value, false), 30)" class="flex-1 px-3.5 py-2.5 bg-white border border-sandBorder rounded-xl text-sm focus:outline-none focus:border-sage" />
+            <button type="button" id="bmFetchMetaBtn" onclick="autoDetectBookmarkMeta(document.getElementById('bmUrl').value, true)" class="sketch-btn bg-apricotSoft text-ink text-xs font-semibold px-3 py-2.5 rounded-xl shrink-0 flex items-center gap-1" title="透過 Apps Script 重新抓取標題並智慧分類">
+              <span>✨</span><span>智慧抓取</span>
+            </button>
+          </div>
+          <div id="bmAutoDetectStatus" class="hidden mt-1.5 text-[11px] px-2.5 py-1.5 rounded-xl bg-sageSoft/70 text-ink border border-sage/20 leading-relaxed"></div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-ink mb-1">標題 <span class="text-inkLight font-normal">（留空將從內文或網域自動產生）</span></label>
-          <input type="text" id="bmTitle" placeholder="例如：京都宇治抹茶散步地圖" class="w-full px-3.5 py-2.5 bg-white border border-sandBorder rounded-xl text-sm focus:outline-none focus:border-sage" />
+          <label class="block text-xs font-semibold text-ink mb-1">標題 <span class="text-inkLight font-normal">（貼上網址會自動抓取，也可手動微調）</span></label>
+          <input type="text" id="bmTitle" placeholder="例如：京都宇治抹茶散步地圖" oninput="tryAutoSelectFolderFromText()" class="w-full px-3.5 py-2.5 bg-white border border-sandBorder rounded-xl text-sm focus:outline-none focus:border-sage" />
         </div>
 
         <div>
@@ -798,7 +804,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-ink mb-1">貼文完整內文</label>
-          <textarea id="bmContent" rows="3" placeholder="貼上 Threads / IG / 文章全文..." class="w-full px-3.5 py-2 bg-white border border-sandBorder rounded-xl text-sm focus:outline-none focus:border-sage resize-y"></textarea>
+          <textarea id="bmContent" rows="3" placeholder="貼上 Threads / IG / 文章全文..." oninput="tryAutoSelectFolderFromText()" class="w-full px-3.5 py-2 bg-white border border-sandBorder rounded-xl text-sm focus:outline-none focus:border-sage resize-y"></textarea>
         </div>
 
         <div>
@@ -3743,6 +3749,250 @@
       renderModalTags();
     }
 
+    // 內建關鍵字對照表（用於自動預選資料夾）
+    const AUTO_CATEGORY_RULES = [
+      { folderNames: ['旅遊', '旅行', '景點'], keywords: ['京都', '東京', '大阪', '北海道', '沖繩', '日本', '韓國', '首爾', '釜山', '越南', '峴港', '香港', '泰國', '曼谷', '飯店', '住宿', '機票', '自由行', '攻略', '景點', '行程', '宜蘭', '花蓮', '台南', '台中', '溫泉', '民宿', '伴手禮'] },
+      { folderNames: ['設計', '靈感'], keywords: ['字體', '字型', 'canva', 'figma', '排版', '配色', '設計', '素材', '插畫', '繪圖', '剪輯', '票夾', '接案', '以拉', 'illustrator', 'photoshop', 'ui', 'ux', 'icon'] },
+      { folderNames: ['美食', '料理', '吃'], keywords: ['拉麵', '咖啡廳', '甜點', '布丁', '麵包', '早午餐', '酒吧', '調酒', '威士忌', '火鍋', '燒肉', '夜市', '食譜', '減脂', '料理', '餐廳', '美食', '小吃', '抹茶'] },
+      { folderNames: ['美妝', '保養'], keywords: ['美妝', '保養', '精華', '面膜', '防曬', '口紅', '唇彩', '眼影', '香水', '隱眼', '髮膜', '洗髮精', '護髮', 'olive young', '卸妝', '粉底', '腮紅'] },
+      { folderNames: ['影視', '電影', '動漫'], keywords: ['電影', '影集', 'netflix', '韓劇', '日劇', '美劇', '台劇', '動漫', '動畫', '綜藝', '影評', '片單', '導演', '追劇'] },
+      { folderNames: ['ai', 'ai 工具', '科技'], keywords: ['ai', '提示詞', 'prompt', 'chatgpt', 'gemini', 'claude', 'midjourney', '自動化', '工具', '外掛', '軟體', 'app', '網站', '開發', '程式'] },
+      { folderNames: ['健身', '運動'], keywords: ['健身', '重訓', '有氧', '拉伸', '瑜珈', '高蛋白', '練背', '臀腿', '菜單', '減脂', '增肌', '體脂'] },
+      { folderNames: ['閱讀', '書單', '學習'], keywords: ['書單', '推薦書', '閱讀', '小說', '漫畫', '英文', '日文', '韓文', '多益', '文法', '單字', '學習', '筆記', '課程'] },
+      { folderNames: ['音樂', '追星'], keywords: ['歌單', '音樂', '專輯', '演唱會', '視野圖', '搶票', '體育館', 'zepp', '小巨蛋', '大巨蛋', '應援', '偶像'] },
+      { folderNames: ['服飾', '穿搭', '購物', '💸'], keywords: ['穿搭', '服飾', '洋裝', '外套', '球鞋', '包包', '賣貨便', '選物店', '雜貨', '蝦皮', '淘寶', '必買', '好物', '開箱', '鍵盤'] },
+      { folderNames: ['財經', '理財'], keywords: ['理財', '投資', '股票', 'etf', '基金', '保險', '記帳', '存錢', '加密貨幣', '信用卡', '回饋', '報稅'] },
+      { folderNames: ['行銷', '職場'], keywords: ['行銷', 'seo', '社群', '文案', '廣告', '流量', '經營', '職場', '面試', '履歷', '工作', '效率'] },
+      { folderNames: ['攝影'], keywords: ['攝影', '調色', '相機', '底片', '鏡頭', '構圖', 'lightroom', '拍照'] }
+    ];
+
+    let metaFetchTimer = null;
+    let lastFetchedMetaUrl = '';
+
+    function setAutoDetectStatus(message, type = 'info') {
+      const el = document.getElementById('bmAutoDetectStatus');
+      if (!el) return;
+      if (!message) {
+        el.classList.add('hidden');
+        el.textContent = '';
+        return;
+      }
+      el.classList.remove('hidden');
+      el.className = type === 'error'
+        ? 'mt-1.5 text-[11px] px-2.5 py-1.5 rounded-xl bg-berrySoft/80 text-berry border border-berry/25 leading-relaxed'
+        : type === 'loading'
+          ? 'mt-1.5 text-[11px] px-2.5 py-1.5 rounded-xl bg-apricotSoft/70 text-ink border border-apricot/30 leading-relaxed'
+          : 'mt-1.5 text-[11px] px-2.5 py-1.5 rounded-xl bg-sageSoft/75 text-ink border border-sage/25 leading-relaxed';
+      el.textContent = message;
+    }
+
+    // 從網址自動拆出 @發文者（支援 Threads、IG、YouTube、X/Twitter、TikTok）
+    function extractAuthorFromUrl(rawUrl) {
+      const urlStr = normalizeUrl(rawUrl);
+      if (!urlStr) return '';
+      try {
+        const u = new URL(urlStr);
+        const host = u.hostname.replace(/^www\./i, '').toLowerCase();
+        const segs = u.pathname.split('/').filter(Boolean);
+
+        // Threads / YouTube / TikTok：/@handle
+        const atSeg = segs.find(s => s.startsWith('@') && s.length > 1);
+        if (atSeg) return decodeURIComponent(atSeg.slice(1));
+
+        // X / Twitter：/username/status/...
+        if ((host === 'x.com' || host === 'twitter.com') && segs.length >= 2 && segs[1] === 'status') {
+          if (!['i', 'home', 'explore', 'search', 'hashtag'].includes(segs[0].toLowerCase())) {
+            return decodeURIComponent(segs[0]);
+          }
+        }
+
+        // Instagram：/username/...（排除系統保留路徑）
+        if (host === 'instagram.com' && segs.length >= 1) {
+          const reserved = new Set(['p', 'reel', 'reels', 'stories', 'explore', 'tv', 'accounts', 'direct', 'share']);
+          if (!reserved.has(segs[0].toLowerCase())) {
+            return decodeURIComponent(segs[0]);
+          }
+        }
+      } catch {
+        return '';
+      }
+      return '';
+    }
+
+    // 依標題、內文與網址關鍵字自動比對最適合的資料夾（優先比對最精確的子資料夾名稱）
+    function predictFolderByKeywords(text) {
+      const hay = String(text || '').toLowerCase();
+      if (!hay.trim() || state.folders.length === 0) return null;
+
+      // 1. 優先比對使用者現有資料夾名稱（名稱越長越精準，例如優先命中「京都」「拉麵」「字體」）
+      const sortedFolders = [...state.folders].sort((a, b) => b.name.length - a.name.length);
+      for (const f of sortedFolders) {
+        const fname = f.name.trim().toLowerCase();
+        if (fname.length >= 2 && hay.includes(fname)) {
+          return f;
+        }
+      }
+
+      // 2. 比對內建關鍵字對照表（計算各分類命中次數，取最高分）
+      let bestRule = null;
+      let bestScore = 0;
+      for (const rule of AUTO_CATEGORY_RULES) {
+        let score = 0;
+        for (const kw of rule.keywords) {
+          if (hay.includes(kw.toLowerCase())) score++;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestRule = rule;
+        }
+      }
+
+      if (bestRule && bestScore > 0) {
+        for (const candidateName of bestRule.folderNames) {
+          const lowerCand = candidateName.toLowerCase();
+          const matched = state.folders.find(f =>
+            f.name.trim().toLowerCase() === lowerCand ||
+            f.name.trim().toLowerCase().includes(lowerCand)
+          );
+          if (matched) return matched;
+        }
+      }
+      return null;
+    }
+
+    // 當使用者手動輸入標題或內文時，若資料夾尚未選取則自動預選
+    function tryAutoSelectFolderFromText() {
+      const folderSel = document.getElementById('bmFolder');
+      if (!folderSel || folderSel.value) return;
+      const combined = [
+        document.getElementById('bmTitle').value,
+        document.getElementById('bmContent').value,
+        document.getElementById('bmUrl').value
+      ].join(' ');
+      const predicted = predictFolderByKeywords(combined);
+      if (predicted) {
+        folderSel.value = predicted.id;
+        setAutoDetectStatus(`✨ 已依關鍵字自動預選資料夾「${predicted.emoji} ${getFolderPathLabel(predicted.id)}」`);
+      }
+    }
+
+    // 貼上網址或點擊「智慧抓取」時：拆出 @發文者 → 呼叫 Apps Script 抓標題 → 關鍵字預選資料夾
+    function autoDetectBookmarkMeta(rawUrl, forceFetch = false) {
+      const trimmed = String(rawUrl || '').trim();
+      if (!trimmed || trimmed.length < 8) {
+        if (!trimmed) setAutoDetectStatus('');
+        return;
+      }
+      const url = normalizeUrl(trimmed);
+      let isValidUrl = false;
+      try {
+        const parsed = new URL(url);
+        isValidUrl = parsed.hostname.includes('.');
+      } catch {
+        isValidUrl = false;
+      }
+      if (!isValidUrl) return;
+
+      const actionsTaken = [];
+
+      // 步驟 1：立即從網址拆出 @發文者
+      const authorInput = document.getElementById('bmAuthor');
+      const extractedAuthor = extractAuthorFromUrl(url);
+      if (extractedAuthor && (forceFetch || !authorInput.value.trim())) {
+        authorInput.value = extractedAuthor;
+        actionsTaken.push(`@${extractedAuthor}`);
+      }
+
+      // 步驟 2：先用目前已知文字嘗試關鍵字預選資料夾
+      const folderSel = document.getElementById('bmFolder');
+      const applyFolderPrediction = () => {
+        if (forceFetch || !folderSel.value) {
+          const combined = [
+            document.getElementById('bmTitle').value,
+            document.getElementById('bmContent').value,
+            url
+          ].join(' ');
+          const predicted = predictFolderByKeywords(combined);
+          if (predicted) {
+            folderSel.value = predicted.id;
+            return `${predicted.emoji} ${getFolderPathLabel(predicted.id)}`;
+          }
+        }
+        return '';
+      };
+
+      // 若尚未綁定 Apps Script，仍提供 @發文者與關鍵字分類提示
+      if (!isSyncConfigured()) {
+        const folderLabel = applyFolderPrediction();
+        if (folderLabel) actionsTaken.push(`預選「${folderLabel}」`);
+        if (actionsTaken.length > 0) {
+          setAutoDetectStatus(`✨ 已自動辨識：${actionsTaken.join('、')}（綁定雲端同步後即可自動抓取網頁標題）`);
+        } else if (forceFetch) {
+          setAutoDetectStatus('💡 請先在左下角「雲端同步設定」綁定 Apps Script，即可自動抓取網頁標題', 'info');
+        }
+        return;
+      }
+
+      // 編輯舊收藏時除非使用者主動按「智慧抓取」，否則不覆蓋原本資料
+      const isEditing = Boolean(document.getElementById('bmId').value);
+      if (isEditing && !forceFetch) return;
+      if (!forceFetch && url === lastFetchedMetaUrl) return;
+
+      if (metaFetchTimer) clearTimeout(metaFetchTimer);
+      metaFetchTimer = setTimeout(async () => {
+        lastFetchedMetaUrl = url;
+        const btn = document.getElementById('bmFetchMetaBtn');
+        if (btn) btn.disabled = true;
+        setAutoDetectStatus('⏳ 正在透過 Apps Script 抓取網頁標題與摘要…', 'loading');
+
+        try {
+          const sep = state.syncConfig.scriptUrl.includes('?') ? '&' : '?';
+          const endpoint = `${state.syncConfig.scriptUrl}${sep}action=meta&key=${encodeURIComponent(state.syncConfig.secretKey)}&url=${encodeURIComponent(url)}&_t=${Date.now()}`;
+          const res = await fetch(endpoint);
+          const json = await res.json();
+
+          if (json.status === 'error') {
+            throw new Error(json.message || '抓取失敗');
+          }
+
+          const titleInput = document.getElementById('bmTitle');
+          const contentInput = document.getElementById('bmContent');
+          const fetchedTitle = String(json.title || '').trim();
+          const fetchedDesc = String(json.description || '').trim();
+
+          if (fetchedTitle && (forceFetch || !titleInput.value.trim())) {
+            titleInput.value = fetchedTitle;
+            actionsTaken.push('標題');
+          }
+          if (fetchedDesc && (forceFetch || !contentInput.value.trim())) {
+            contentInput.value = fetchedDesc;
+            actionsTaken.push('摘要');
+          }
+          if (json.author && !authorInput.value.trim()) {
+            authorInput.value = String(json.author).replace(/^@/, '');
+            actionsTaken.push(`@${authorInput.value}`);
+          }
+
+          const folderLabel = applyFolderPrediction();
+          if (folderLabel) actionsTaken.push(`預選「${folderLabel}」`);
+
+          if (actionsTaken.length > 0) {
+            setAutoDetectStatus(`✨ 已自動填入：${[...new Set(actionsTaken)].join('、')}，確認後按儲存即可！`);
+          } else {
+            setAutoDetectStatus('💡 網站未提供公開標題（部分社群貼文受登入限制），請手動補上標題或內文。');
+          }
+        } catch (err) {
+          const folderLabel = applyFolderPrediction();
+          const fallbackMsg = actionsTaken.length > 0 || folderLabel
+            ? `（已先辨識：${[...actionsTaken, folderLabel ? `預選「${folderLabel}」` : ''].filter(Boolean).join('、')}）`
+            : '';
+          setAutoDetectStatus(`⚠️ 無法自動抓取標題：${err.message || '請確認 Apps Script 已更新至支援抓標題版本'}${fallbackMsg}`, 'error');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }, forceFetch ? 0 : 450);
+    }
+
     function removeModalTag(idx) {
       state.modalTags.splice(idx, 1);
       renderModalTags();
@@ -3789,11 +4039,9 @@
         delText.textContent = '清空表單';
       }
       renderModalTags();
+      setAutoDetectStatus('');
+      lastFetchedMetaUrl = '';
       openModal('bookmarkModal');
-    }
-
-    function autoDetectBookmarkMeta(url) {
-      // 保留擴充點（已移除媒體類型下拉選單，儲存時自動依網址判斷）
     }
 
     function handleBookmarkSubmit(e) {
