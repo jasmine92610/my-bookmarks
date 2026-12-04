@@ -61,7 +61,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="style.css?v=20261204b" />
+  <link rel="stylesheet" href="style.css?v=20261204c" />
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sageSoft selection:text-ink">
 
@@ -296,7 +296,7 @@
         <!-- 批次管理浮動工具列（開啟批次選取模式時顯示） -->
         <div id="batchSelectBar" class="hidden sticky top-[76px] z-20 bg-ink text-paper rounded-2xl px-4 py-3 shadow-lg flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3 text-sm">
-            <span class="font-bold">☑️ 已選取 <span id="batchSelectedCount" class="text-apricot">0</span> 筆</span>
+            <span class="font-bold inline-flex items-center gap-1.5"><i class="ti ti-checks text-base text-apricot leading-none"></i> 已選取 <span id="batchSelectedCount" class="text-apricot">0</span> 筆</span>
             <button onclick="toggleSelectAllVisible()" id="batchSelectAllBtn" class="text-xs px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition-colors">全選目前項目</button>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -312,7 +312,7 @@
           <!-- 當前視圖標題 + 工具列 -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span id="currentViewEmoji" class="text-2xl shrink-0">🗂️</span>
+              <span id="currentViewEmoji" class="w-9 h-9 rounded-2xl bg-sageSoft/80 border border-sage/20 flex items-center justify-center text-xl text-sage shrink-0"><i class="ti ti-home text-[20px] leading-none"></i></span>
               <div class="min-w-0">
                 <h2 id="currentViewTitle" class="font-display font-bold text-xl text-ink truncate">全部收藏</h2>
                 <p id="currentViewMeta" class="text-xs text-inkLight">共 0 筆收藏</p>
@@ -321,13 +321,13 @@
 
             <div class="flex items-center gap-2 flex-wrap self-end sm:self-auto">
               <!-- 流浪收藏專用：切換回快速整理模式 -->
-              <button id="switchToTriageBtn" onclick="setStrayDisplayMode('triage')" class="hidden sketch-btn-apricot text-xs font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1">
-                <span>⚡</span> 快速整理模式
+              <button id="switchToTriageBtn" onclick="setStrayDisplayMode('triage')" class="hidden sketch-btn-apricot text-xs font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                <i class="ti ti-bolt text-sm leading-none"></i><span>快速整理模式</span>
               </button>
 
               <!-- 批次選取開關 -->
-              <button id="batchToggleBtn" onclick="toggleBatchSelectMode()" class="sketch-btn bg-white text-ink text-xs font-medium px-3 py-1.5 rounded-xl flex items-center gap-1">
-                <span>☑️</span> 批次選取
+              <button id="batchToggleBtn" onclick="toggleBatchSelectMode()" class="sketch-btn bg-white text-ink text-xs font-medium px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                <i class="ti ti-checkbox text-sm text-sage leading-none"></i><span>批次選取</span>
               </button>
 
               <!-- 排序選單 -->
@@ -341,20 +341,28 @@
 
               <!-- 卡片／清單切換 -->
               <div class="flex items-center bg-sand p-1 rounded-xl border border-sandBorder">
-                <button onclick="setViewMode('card')" id="viewBtn-card" class="p-1.5 rounded-lg transition-colors" title="卡片檢視">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                <button onclick="setViewMode('card')" id="viewBtn-card" class="p-1.5 rounded-lg transition-colors flex items-center justify-center" title="卡片檢視" aria-label="卡片檢視">
+                  <i class="ti ti-layout-grid text-[16px] leading-none"></i>
                 </button>
-                <button onclick="setViewMode('list')" id="viewBtn-list" class="p-1.5 rounded-lg transition-colors" title="清單檢視">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <button onclick="setViewMode('list')" id="viewBtn-list" class="p-1.5 rounded-lg transition-colors flex items-center justify-center" title="清單檢視" aria-label="清單檢視">
+                  <i class="ti ti-list text-[16px] leading-none"></i>
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- 來源平台篩選列 -->
-          <div id="platformFilters" class="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1"></div>
+          <!-- 來源平台篩選列（隱藏原生捲軸＋左右淡出漸層＋微箭頭控制） -->
+          <div class="platform-bar-wrap">
+            <button id="platformScrollLeft" type="button" onclick="scrollPlatformFilters(-220)" class="platform-scroll-btn platform-scroll-btn--left is-hidden" aria-label="向左捲動平台列">
+              <i class="ti ti-chevron-left text-sm leading-none"></i>
+            </button>
+            <div id="platformFilters" class="platform-scroll-track" onscroll="updatePlatformScrollUI()"></div>
+            <button id="platformScrollRight" type="button" onclick="scrollPlatformFilters(220)" class="platform-scroll-btn platform-scroll-btn--right is-hidden" aria-label="向右捲動平台列">
+              <i class="ti ti-chevron-right text-sm leading-none"></i>
+            </button>
+          </div>
 
-          <!-- 前 5 大主資料夾顯眼方塊（全部收藏頁） / 子資料夾與麵包屑（點進主資料夾後顯示） -->
+          <!-- 前 5 大主資料夾顯眼方塊（全部收藏頁，可收合） / 子資料夾與麵包屑（點進主資料夾後顯示） -->
           <div id="folderShowcaseSection" class="hidden space-y-2.5"></div>
 
           <!-- 標籤篩選列（支援多選重複點選、超過 10 個自動折疊） -->
@@ -368,12 +376,14 @@
 
           <!-- 空狀態 -->
           <div id="emptyState" class="hidden py-14 px-4 text-center">
-            <div class="w-20 h-20 mx-auto mb-4 rounded-3xl bg-sand border border-dashed border-sandBorder flex items-center justify-center text-3xl">🌿</div>
+            <div class="w-20 h-20 mx-auto mb-4 rounded-3xl bg-sand border border-dashed border-sandBorder flex items-center justify-center text-3xl text-sage">
+              <i class="ti ti-bookmarks text-3xl leading-none"></i>
+            </div>
             <h3 id="emptyStateTitle" class="font-display font-bold text-lg text-ink mb-1">這裡還空空的喔</h3>
             <p id="emptyStateDesc" class="text-sm text-inkLight max-w-md mx-auto mb-5">你可以直接匯入 Excel / CSV 收藏檔、批次貼上網址，或新增單筆收藏！</p>
             <div class="flex items-center justify-center gap-2.5 flex-wrap">
-              <button onclick="openExcelModal()" class="sketch-btn-apricot text-sm font-semibold px-4 py-2.5 rounded-2xl inline-flex items-center gap-1.5"><span>📊</span> 匯入 Excel / CSV</button>
-              <button onclick="openBookmarkModal()" class="sketch-btn-primary text-sm font-medium px-4 py-2.5 rounded-2xl inline-flex items-center gap-1.5"><span>＋</span> 新增收藏</button>
+              <button onclick="openExcelModal()" class="sketch-btn-apricot text-sm font-semibold px-4 py-2.5 rounded-2xl inline-flex items-center gap-1.5"><i class="ti ti-file-spreadsheet text-base leading-none"></i><span>匯入 Excel / CSV</span></button>
+              <button onclick="openBookmarkModal()" class="sketch-btn-primary text-sm font-medium px-4 py-2.5 rounded-2xl inline-flex items-center gap-1.5"><i class="ti ti-plus text-base leading-none"></i><span>新增收藏</span></button>
             </div>
           </div>
         </section>
@@ -382,7 +392,7 @@
         <section id="foldersOverviewSection" class="hidden space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-2xl shrink-0">📁</span>
+              <span class="w-9 h-9 rounded-2xl bg-sageSoft/80 border border-sage/20 flex items-center justify-center text-sage shrink-0"><i class="ti ti-layout-grid text-[20px] leading-none"></i></span>
               <div class="min-w-0">
                 <h2 class="font-display font-bold text-xl text-ink truncate">主資料夾總覽</h2>
                 <p id="foldersOverviewMeta" class="text-xs text-inkLight">滑鼠移入卡片平滑展開預覽，點擊直接進入資料夾</p>
@@ -390,7 +400,7 @@
             </div>
             <div class="flex items-center gap-2 self-end sm:self-auto">
               <button type="button" onclick="openFolderModal()" class="sketch-btn-primary text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-                <span>＋</span><span>新增主資料夾</span>
+                <i class="ti ti-plus text-sm leading-none"></i><span>新增主資料夾</span>
               </button>
             </div>
           </div>
@@ -402,14 +412,14 @@
         <section id="strayTriageSection" class="hidden space-y-5 max-w-4xl mx-auto">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-              <span class="text-2xl">🍃</span>
+              <span class="w-9 h-9 rounded-2xl bg-apricotSoft border border-apricot/30 flex items-center justify-center text-apricotDark shrink-0"><i class="ti ti-leaf text-[20px] leading-none"></i></span>
               <div>
                 <h2 class="font-display font-bold text-xl text-ink">流浪收藏・快速整理模式</h2>
                 <p id="triageProgressText" class="text-xs text-inkLight">點選下方資料夾即可秒速歸類並自動跳下一則</p>
               </div>
             </div>
             <button onclick="setStrayDisplayMode('list')" class="sketch-btn bg-white text-ink text-xs font-medium px-3.5 py-2 rounded-xl self-end sm:self-auto flex items-center gap-1.5">
-              <span>📋</span> 切換為一般清單
+              <i class="ti ti-list text-sm leading-none"></i><span>切換為一般清單</span>
             </button>
           </div>
 
@@ -422,18 +432,18 @@
         <section id="trashSection" class="hidden space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-              <span class="text-2xl">🗑️</span>
+              <span class="w-9 h-9 rounded-2xl bg-berrySoft border border-berry/25 flex items-center justify-center text-berry shrink-0"><i class="ti ti-trash text-[20px] leading-none"></i></span>
               <div>
                 <h2 class="font-display font-bold text-xl text-ink">垃圾桶</h2>
                 <p id="trashMetaText" class="text-xs text-inkLight">刪除的收藏會保留 7 天，到期後自動永久清除</p>
               </div>
             </div>
             <div id="trashHeaderActions" class="flex items-center gap-2 self-end sm:self-auto">
-              <button onclick="restoreAllTrash()" class="sketch-btn bg-sageSoft text-ink text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1">
-                <span>↩️</span> 全部復原
+              <button onclick="restoreAllTrash()" class="sketch-btn bg-sageSoft text-ink text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                <i class="ti ti-restore text-sm leading-none"></i><span>全部復原</span>
               </button>
-              <button onclick="confirmEmptyTrash()" class="sketch-btn bg-berrySoft text-berry text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1">
-                <span>🔥</span> 清空垃圾桶
+              <button onclick="confirmEmptyTrash()" class="sketch-btn bg-berrySoft text-berry text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                <i class="ti ti-trash-x text-sm leading-none"></i><span>清空垃圾桶</span>
               </button>
             </div>
           </div>
@@ -450,7 +460,7 @@
         <section id="statsSection" class="hidden space-y-5">
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-              <span class="text-2xl">📊</span>
+              <span class="w-9 h-9 rounded-2xl bg-sageSoft/80 border border-sage/20 flex items-center justify-center text-sage shrink-0"><i class="ti ti-chart-donut-3 text-[20px] leading-none"></i></span>
               <div>
                 <h2 class="font-display font-bold text-xl text-ink">收藏統計儀表板</h2>
                 <p class="text-xs text-inkLight">追蹤你的收藏成長趨勢、資料夾占比、來源平台與媒體類型</p>
@@ -465,7 +475,7 @@
           <div class="sketch-card rounded-3xl p-5 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h3 class="font-display font-bold text-base text-ink flex items-center gap-1.5"><span>📈</span> 收藏新增量趨勢</h3>
+                <h3 class="font-display font-bold text-base text-ink flex items-center gap-1.5"><i class="ti ti-trending-up text-base text-sage leading-none"></i><span>收藏新增量趨勢</span></h3>
                 <p id="statsTrendSubtitle" class="text-[11px] text-inkLight">統計近 7 週每週新增的收藏筆數</p>
               </div>
               <div class="flex items-center bg-sand p-1 rounded-xl border border-sandBorder self-start sm:self-auto">
@@ -1169,6 +1179,8 @@
       pageSize: 30,               // 每頁顯示筆數（30 或 50）
       expandedFolders: new Set(['f_travel', 'f_design']),
       expandedCards: new Set(),
+      expandedCardTags: new Set(),
+      showcaseCollapsed: (() => { try { return localStorage.getItem('shiguang_showcase_collapsed') === 'true'; } catch { return false; } })(),
       batchSelectMode: false,
       selectedIds: new Set(),
       tagSuggestIndex: -1,        // 標籤自動補全鍵盤選取索引
@@ -1521,6 +1533,20 @@
     function extractDomain(url) {
       try { return new URL(normalizeUrl(url)).hostname.replace(/^www\./i, ''); }
       catch { return url; }
+    }
+
+    function formatCompactUrl(rawUrl) {
+      const normalized = normalizeUrl(rawUrl || '');
+      if (!normalized) return '';
+      try {
+        const u = new URL(normalized);
+        const host = u.hostname.replace(/^www\./i, '');
+        let path = (u.pathname || '').replace(/\/+$/, '');
+        if (path.length > 28) path = path.slice(0, 28) + '…';
+        return host + path;
+      } catch {
+        return normalized.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '');
+      }
     }
 
     function detectPlatform(url) {
@@ -2057,9 +2083,9 @@
                   ${subCount > 0 ? `<span class="text-[10px] opacity-75 shrink-0">${subCount}子夾</span>` : ''}
                 </div>
                 <div class="sidebar-folder-hover-actions hidden group-hover:flex items-center gap-0.5 absolute top-1.5 right-1.5 bg-white/95 rounded-lg p-0.5 shadow-sm">
-                  <button type="button" onclick="event.stopPropagation(); openFolderModal(null, '${folder.id}')" class="p-0.5 rounded hover:bg-sageSoft text-ink text-[10px]" title="新增子資料夾">＋</button>
-                  <button type="button" onclick="event.stopPropagation(); openFolderModal('${folder.id}')" class="p-0.5 rounded hover:bg-sand text-ink text-[10px]" title="編輯資料夾">✏️</button>
-                  <button type="button" onclick="event.stopPropagation(); confirmDeleteFolder('${folder.id}')" class="p-0.5 rounded hover:bg-berrySoft text-berry text-[10px]" title="刪除">🗑️</button>
+                  <button type="button" onclick="event.stopPropagation(); openFolderModal(null, '${folder.id}')" class="p-1 rounded hover:bg-sageSoft text-ink inline-flex items-center justify-center" title="新增子資料夾"><i class="ti ti-plus text-xs leading-none"></i></button>
+                  <button type="button" onclick="event.stopPropagation(); openFolderModal('${folder.id}')" class="p-1 rounded hover:bg-sand text-ink inline-flex items-center justify-center" title="編輯資料夾"><i class="ti ti-pencil text-xs leading-none"></i></button>
+                  <button type="button" onclick="event.stopPropagation(); confirmDeleteFolder('${folder.id}')" class="p-1 rounded hover:bg-berrySoft text-berry inline-flex items-center justify-center" title="刪除"><i class="ti ti-trash text-xs leading-none"></i></button>
                 </div>
               </div>
             `;
@@ -2090,9 +2116,9 @@
                 </div>
                 <div class="sidebar-folder-row-right flex items-center gap-1 shrink-0">
                   <div class="hidden group-hover:flex items-center gap-0.5 mr-0.5">
-                    <button type="button" onclick="event.stopPropagation(); openFolderModal(null, '${folder.id}')" class="p-1 rounded hover:bg-white text-inkLight hover:text-sage text-[11px]" title="新增子資料夾">＋</button>
-                    <button type="button" onclick="event.stopPropagation(); openFolderModal('${folder.id}')" class="p-1 rounded hover:bg-white text-inkLight hover:text-ink text-[11px]" title="編輯資料夾">✏️</button>
-                    <button type="button" onclick="event.stopPropagation(); confirmDeleteFolder('${folder.id}')" class="p-1 rounded hover:bg-berrySoft text-inkLight hover:text-berry text-[11px]" title="刪除">🗑️</button>
+                    <button type="button" onclick="event.stopPropagation(); openFolderModal(null, '${folder.id}')" class="p-1 rounded hover:bg-white text-inkLight hover:text-sage inline-flex items-center justify-center" title="新增子資料夾"><i class="ti ti-plus text-xs leading-none"></i></button>
+                    <button type="button" onclick="event.stopPropagation(); openFolderModal('${folder.id}')" class="p-1 rounded hover:bg-white text-inkLight hover:text-ink inline-flex items-center justify-center" title="編輯資料夾"><i class="ti ti-pencil text-xs leading-none"></i></button>
+                    <button type="button" onclick="event.stopPropagation(); confirmDeleteFolder('${folder.id}')" class="p-1 rounded hover:bg-berrySoft text-inkLight hover:text-berry inline-flex items-center justify-center" title="刪除"><i class="ti ti-trash text-xs leading-none"></i></button>
                   </div>
                   <span class="text-[11px] px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/80 text-ink' : 'bg-sand text-inkLight'}">${totalCount}</span>
                 </div>
@@ -2389,11 +2415,32 @@
 
       const addBtnHtml = `
         <button type="button" onclick="openPlatformModal()" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold border border-dashed border-sage/60 text-sage hover:bg-sageSoft hover:border-sage transition-all" title="新增或管理自訂平台">
-          <span>＋</span><span>新增平台</span>
+          <i class="ti ti-plus text-xs leading-none"></i><span>新增平台</span>
         </button>
       `;
 
       container.innerHTML = pillsHtml + addBtnHtml;
+      requestAnimationFrame(updatePlatformScrollUI);
+    }
+
+    function updatePlatformScrollUI() {
+      const track = document.getElementById('platformFilters');
+      const leftBtn = document.getElementById('platformScrollLeft');
+      const rightBtn = document.getElementById('platformScrollRight');
+      if (!track) return;
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      const hasLeft = track.scrollLeft > 4;
+      const hasRight = maxScroll - track.scrollLeft > 4;
+      track.classList.toggle('has-fade-left', hasLeft);
+      track.classList.toggle('has-fade-right', hasRight);
+      if (leftBtn) leftBtn.classList.toggle('is-hidden', !hasLeft);
+      if (rightBtn) rightBtn.classList.toggle('is-hidden', !hasRight);
+    }
+
+    function scrollPlatformFilters(delta) {
+      const track = document.getElementById('platformFilters');
+      if (!track) return;
+      track.scrollBy({ left: delta, behavior: 'smooth' });
     }
 
     function reorderPlatformOrder(srcKey, targetKey, position = 'after') {
@@ -2670,7 +2717,7 @@
         bar.innerHTML = `
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="text-[11px] font-semibold text-inkLight flex items-center gap-1">
-              <span>🕒</span><span>最近期點選過的標籤</span>
+              <i class="ti ti-clock text-xs leading-none"></i><span>最近期點選過的標籤</span>
               ${state.activeTags.length > 0 ? `<span class="text-apricotDark">（已選 ${state.activeTags.length} 項）</span>` : ''}
             </span>
             <div class="flex items-center gap-2">
@@ -2713,7 +2760,7 @@
         bar.innerHTML = `
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="text-[11px] font-semibold text-inkLight flex items-center gap-1">
-              <span>🏷️</span><span>此資料夾標籤篩選</span>
+              <i class="ti ti-tag text-xs leading-none"></i><span>此資料夾標籤篩選</span>
               ${state.activeTags.length > 0 ? `<span class="text-apricotDark">· 已選 ${state.activeTags.length} 項</span>` : ''}
             </span>
             <div class="flex items-center gap-2">
@@ -2724,8 +2771,9 @@
               ` : ''}
               ${!allActive ? `<button type="button" onclick="toggleTagFilter('all')" class="text-[11px] text-apricotDark hover:underline font-medium">清除已選</button>` : ''}
               ${needFold ? `
-                <button type="button" onclick="toggleTagsExpanded()" class="text-[11px] font-semibold text-sage hover:text-ink px-2 py-0.5 rounded-lg bg-white border border-sandBorder">
-                  ${state.tagsExpanded ? '收合標籤 ▴' : `展開全部 (${sortedTags.length}) ▾`}
+                <button type="button" onclick="toggleTagsExpanded()" class="text-[11px] font-semibold text-sage hover:text-ink px-2 py-0.5 rounded-lg bg-white border border-sandBorder inline-flex items-center gap-1">
+                  <span>${state.tagsExpanded ? '收合標籤' : `展開全部 (${sortedTags.length})`}</span>
+                  <i class="ti ${state.tagsExpanded ? 'ti-chevron-up' : 'ti-chevron-down'} text-xs leading-none"></i>
                 </button>
               ` : ''}
             </div>
@@ -2734,8 +2782,8 @@
             <button type="button" onclick="toggleTagFilter('all')" class="text-xs px-2.5 py-1 rounded-xl border transition-all font-medium ${allActive ? 'bg-sage text-white border-sage shadow-sm' : 'bg-white text-inkLight border-sandBorder hover:border-sage hover:text-ink'}">全部 (${items.length})</button>
             ${visibleTags.map(([tag, cnt]) => renderGlobalTagPill(tag, cnt, state.activeTags.includes(tag))).join('')}
             ${needFold && !state.tagsExpanded ? `
-              <button type="button" onclick="toggleTagsExpanded()" class="text-xs px-2.5 py-1 rounded-xl border border-dashed border-sage/50 text-sage hover:bg-sageSoft font-medium">
-                ＋還有 ${sortedTags.length - TAG_FOLD_LIMIT} 個標籤…
+              <button type="button" onclick="toggleTagsExpanded()" class="text-xs px-2.5 py-1 rounded-xl border border-dashed border-sage/50 text-sage hover:bg-sageSoft font-medium inline-flex items-center gap-1">
+                <i class="ti ti-plus text-xs leading-none"></i><span>還有 ${sortedTags.length - TAG_FOLD_LIMIT} 個標籤…</span>
               </button>
             ` : ''}
           </div>
@@ -2749,13 +2797,21 @@
     /* =========================================================
        5.2 前 5 大主資料夾方塊 / 子資料夾階層麵包屑與篩選渲染
     ========================================================= */
+    function toggleFolderShowcase() {
+      state.showcaseCollapsed = !state.showcaseCollapsed;
+      try {
+        localStorage.setItem('shiguang_showcase_collapsed', state.showcaseCollapsed ? 'true' : 'false');
+      } catch (e) {}
+      renderFolderShowcaseAndSubfolders();
+    }
+
     function renderFolderShowcaseAndSubfolders() {
       const sec = document.getElementById('folderShowcaseSection');
       if (!sec) return;
 
       const isFolderView = state.folders.some(f => f.id === state.activeView);
 
-      // 1. 「全部收藏」頁（無搜尋字串時）：顯示前 5 大主資料夾顯眼方塊
+      // 1. 「全部收藏」頁（無搜尋字串時）：顯示前 5 大主資料夾顯眼方塊（支援收合並記住狀態）
       if (state.activeView === 'all' && !state.searchQuery.trim()) {
         const roots = getChildFolders(null).slice(0, 5);
         if (roots.length === 0) {
@@ -2763,37 +2819,53 @@
           return;
         }
         sec.classList.remove('hidden');
+        const collapsed = !!state.showcaseCollapsed;
         sec.innerHTML = `
-          <div class="flex items-center justify-between text-[11px] font-semibold text-inkLight px-0.5">
-            <span>📌 常用主資料夾快捷入口（可拖曳調整排序）</span>
-            <button type="button" onclick="openFolderModal()" class="text-sage hover:underline">＋ 新增資料夾</button>
+          <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-inkLight px-0.5">
+            <button type="button" onclick="toggleFolderShowcase()" class="inline-flex items-center gap-1.5 hover:text-ink transition-colors" aria-expanded="${!collapsed}">
+              <i class="ti ti-pin text-xs text-sage leading-none"></i>
+              <span>常用主資料夾快捷入口</span>
+              <span class="font-normal opacity-75 hidden sm:inline">${collapsed ? `（已收合 · ${roots.length} 個）` : '（可拖曳調整排序）'}</span>
+              <i class="ti ${collapsed ? 'ti-chevron-down' : 'ti-chevron-up'} text-xs leading-none ml-0.5"></i>
+            </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="toggleFolderShowcase()" class="text-inkLight hover:text-ink transition-colors inline-flex items-center gap-0.5">
+                <span>${collapsed ? '展開' : '收合'}</span>
+              </button>
+              <span class="text-sandBorder">|</span>
+              <button type="button" onclick="openFolderModal()" class="text-sage hover:underline inline-flex items-center gap-0.5">
+                <i class="ti ti-plus text-xs leading-none"></i><span>新增資料夾</span>
+              </button>
+            </div>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-            ${roots.map(f => {
-              const descIds = getDescendantFolderIds(f.id);
-              const cnt = state.bookmarks.filter(b => descIds.has(b.folderId)).length;
-              const subCnt = getChildFolders(f.id).length;
-              return `
-                <div data-folder-drag-id="${f.id}"
-                     draggable="true"
-                     ondragstart="handleFolderDragStart(event, '${f.id}')"
-                     ondragover="handleFolderDragOver(event, '${f.id}')"
-                     ondragleave="handleFolderDragLeave(event)"
-                     ondrop="handleFolderDrop(event, '${f.id}')"
-                     ondragend="handleFolderDragEnd(event)"
-                     onclick="selectView('${f.id}')"
-                     style="background-color:${escapeHtml(f.bgColor)};color:${escapeHtml(f.textColor)};"
-                     class="group relative rounded-2xl p-3 cursor-pointer border border-black/5 shadow-xs hover:scale-[1.02] transition-all select-none">
-                  <div class="flex items-center justify-between gap-1">
-                    <span class="text-xl leading-none">${escapeHtml(f.emoji)}</span>
-                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/80 text-ink">${cnt}</span>
+          ${collapsed ? '' : `
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+              ${roots.map(f => {
+                const descIds = getDescendantFolderIds(f.id);
+                const cnt = state.bookmarks.filter(b => descIds.has(b.folderId)).length;
+                const subCnt = getChildFolders(f.id).length;
+                return `
+                  <div data-folder-drag-id="${f.id}"
+                       draggable="true"
+                       ondragstart="handleFolderDragStart(event, '${f.id}')"
+                       ondragover="handleFolderDragOver(event, '${f.id}')"
+                       ondragleave="handleFolderDragLeave(event)"
+                       ondrop="handleFolderDrop(event, '${f.id}')"
+                       ondragend="handleFolderDragEnd(event)"
+                       onclick="selectView('${f.id}')"
+                       style="background-color:${escapeHtml(f.bgColor)};color:${escapeHtml(f.textColor)};"
+                       class="group relative rounded-2xl p-3 cursor-pointer border border-black/5 shadow-xs hover:scale-[1.02] transition-all select-none">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-xl leading-none">${escapeHtml(f.emoji)}</span>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/80 text-ink">${cnt}</span>
+                    </div>
+                    <div class="mt-2 font-bold text-sm truncate">${escapeHtml(f.name)}</div>
+                    <div class="text-[10px] opacity-75 mt-0.5">${subCnt > 0 ? `含 ${subCnt} 個子資料夾` : '點擊瀏覽'}</div>
                   </div>
-                  <div class="mt-2 font-bold text-sm truncate">${escapeHtml(f.name)}</div>
-                  <div class="text-[10px] opacity-75 mt-0.5">${subCnt > 0 ? `含 ${subCnt} 個子資料夾` : '點擊瀏覽'}</div>
-                </div>
-              `;
-            }).join('')}
-          </div>
+                `;
+              }).join('')}
+            </div>
+          `}
         `;
         return;
       }
@@ -2816,7 +2888,7 @@
         const breadcrumbHtml = `
           <div class="flex items-center justify-between gap-2 flex-wrap bg-sand/50 border border-sandBorder rounded-2xl px-3.5 py-2 text-xs">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <button type="button" onclick="selectView('all')" class="text-inkLight hover:text-ink font-medium">🗂️ 全部收藏</button>
+              <button type="button" onclick="selectView('all')" class="text-inkLight hover:text-ink font-medium inline-flex items-center gap-1"><i class="ti ti-home text-xs leading-none"></i><span>全部收藏</span></button>
               ${chain.map((node, idx) => {
                 const isLast = idx === chain.length - 1;
                 return `
@@ -2829,8 +2901,8 @@
               }).join('')}
             </div>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="openFolderModal(null, '${curr.id}')" class="text-[11px] font-semibold text-sage hover:bg-sageSoft px-2.5 py-1 rounded-xl transition-colors">＋ 新增子資料夾</button>
-              <button type="button" onclick="openFolderModal('${curr.id}')" class="text-[11px] font-medium text-inkLight hover:text-ink hover:bg-white px-2 py-1 rounded-xl transition-colors">✏️ 編輯此夾</button>
+              <button type="button" onclick="openFolderModal(null, '${curr.id}')" class="text-[11px] font-semibold text-sage hover:bg-sageSoft px-2.5 py-1 rounded-xl transition-colors inline-flex items-center gap-1"><i class="ti ti-plus text-xs leading-none"></i><span>新增子資料夾</span></button>
+              <button type="button" onclick="openFolderModal('${curr.id}')" class="text-[11px] font-medium text-inkLight hover:text-ink hover:bg-white px-2 py-1 rounded-xl transition-colors inline-flex items-center gap-1"><i class="ti ti-pencil text-xs leading-none"></i><span>編輯此夾</span></button>
             </div>
           </div>
         `;
@@ -2858,8 +2930,8 @@
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
                     <div class="hidden group-hover:flex items-center gap-0.5 bg-white/90 rounded-lg p-0.5">
-                      <button type="button" onclick="event.stopPropagation(); openFolderModal('${sub.id}')" class="p-0.5 rounded hover:bg-sand text-ink text-[10px]" title="編輯">✏️</button>
-                      <button type="button" onclick="event.stopPropagation(); confirmDeleteFolder('${sub.id}')" class="p-0.5 rounded hover:bg-berrySoft text-berry text-[10px]" title="刪除">🗑️</button>
+                      <button type="button" onclick="event.stopPropagation(); openFolderModal('${sub.id}')" class="p-1 rounded hover:bg-sand text-ink inline-flex items-center justify-center" title="編輯"><i class="ti ti-pencil text-xs leading-none"></i></button>
+                      <button type="button" onclick="event.stopPropagation(); confirmDeleteFolder('${sub.id}')" class="p-1 rounded hover:bg-berrySoft text-berry inline-flex items-center justify-center" title="刪除"><i class="ti ti-trash text-xs leading-none"></i></button>
                     </div>
                     <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/80 text-ink">${cnt}</span>
                   </div>
@@ -2903,23 +2975,41 @@
     }
 
     function renderBookmarksView() {
-      let viewEmoji = '🗂️';
+      const emojiBox = document.getElementById('currentViewEmoji');
       let viewTitle = '全部收藏';
       if (state.activeView === 'starred') {
-        viewEmoji = '⭐';
         viewTitle = '精選星號';
+        if (emojiBox) {
+          emojiBox.className = 'w-9 h-9 rounded-2xl bg-apricotSoft border border-apricot/30 flex items-center justify-center text-apricotDark shrink-0';
+          emojiBox.innerHTML = '<i class="ti ti-star-filled text-[20px] leading-none"></i>';
+        }
       } else if (state.activeView === 'stray') {
-        viewEmoji = '🍃';
         viewTitle = '流浪收藏（未分類）';
+        if (emojiBox) {
+          emojiBox.className = 'w-9 h-9 rounded-2xl bg-apricotSoft border border-apricot/30 flex items-center justify-center text-apricotDark shrink-0';
+          emojiBox.innerHTML = '<i class="ti ti-leaf text-[20px] leading-none"></i>';
+        }
       } else if (state.activeView !== 'all') {
         const found = state.folders.find(f => f.id === state.activeView);
         if (found) {
-          viewEmoji = found.emoji || '📁';
           viewTitle = found.name;
+          if (emojiBox) {
+            emojiBox.className = 'w-9 h-9 rounded-2xl border border-black/5 flex items-center justify-center text-xl shrink-0';
+            emojiBox.style.backgroundColor = found.bgColor || '';
+            emojiBox.textContent = found.emoji || '📁';
+          }
+        }
+      } else {
+        if (emojiBox) {
+          emojiBox.style.backgroundColor = '';
+          emojiBox.className = 'w-9 h-9 rounded-2xl bg-sageSoft/80 border border-sage/20 flex items-center justify-center text-sage shrink-0';
+          emojiBox.innerHTML = '<i class="ti ti-home text-[20px] leading-none"></i>';
         }
       }
+      if (state.activeView === 'starred' || state.activeView === 'stray') {
+        if (emojiBox) emojiBox.style.backgroundColor = '';
+      }
 
-      document.getElementById('currentViewEmoji').textContent = viewEmoji;
       document.getElementById('currentViewTitle').textContent = viewTitle;
 
       const switchTriageBtn = document.getElementById('switchToTriageBtn');
@@ -2960,7 +3050,7 @@
       const pageItems = items.slice(startIdx, startIdx + state.pageSize);
 
       if (state.viewMode === 'card') {
-        container.className = 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start';
+        container.className = 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch';
         container.innerHTML = pageItems.map(renderBookmarkCard).join('');
       } else {
         container.className = 'flex flex-col gap-2.5';
@@ -3002,12 +3092,12 @@
         </div>
 
         <div class="flex items-center gap-1 flex-wrap">
-          <button type="button" onclick="goToPage(${state.currentPage - 1})" ${state.currentPage <= 1 ? 'disabled' : ''} class="sketch-btn bg-white text-ink text-xs font-medium px-2.5 py-1.5 rounded-xl disabled:opacity-40">← 上一頁</button>
+          <button type="button" onclick="goToPage(${state.currentPage - 1})" ${state.currentPage <= 1 ? 'disabled' : ''} class="sketch-btn bg-white text-ink text-xs font-medium px-2.5 py-1.5 rounded-xl disabled:opacity-40 inline-flex items-center gap-1"><i class="ti ti-chevron-left text-xs leading-none"></i><span>上一頁</span></button>
           ${pages.map(p => p === '...'
             ? `<span class="px-1.5 text-xs text-inkLight">…</span>`
             : `<button type="button" onclick="goToPage(${p})" class="w-8 h-8 rounded-xl text-xs font-semibold border transition-colors ${p === state.currentPage ? 'bg-sage text-white border-sage shadow-xs' : 'bg-white text-ink border-sandBorder hover:border-sage'}">${p}</button>`
           ).join('')}
-          <button type="button" onclick="goToPage(${state.currentPage + 1})" ${state.currentPage >= totalPages ? 'disabled' : ''} class="sketch-btn bg-white text-ink text-xs font-medium px-2.5 py-1.5 rounded-xl disabled:opacity-40">下一頁 →</button>
+          <button type="button" onclick="goToPage(${state.currentPage + 1})" ${state.currentPage >= totalPages ? 'disabled' : ''} class="sketch-btn bg-white text-ink text-xs font-medium px-2.5 py-1.5 rounded-xl disabled:opacity-40 inline-flex items-center gap-1"><span>下一頁</span><i class="ti ti-chevron-right text-xs leading-none"></i></button>
         </div>
       `;
     }
@@ -3021,6 +3111,12 @@
     function changePageSize(size) {
       state.pageSize = size || 30;
       state.currentPage = 1;
+      renderBookmarksView();
+    }
+
+    function toggleCardTags(id) {
+      if (state.expandedCardTags.has(id)) state.expandedCardTags.delete(id);
+      else state.expandedCardTags.add(id);
       renderBookmarksView();
     }
 
@@ -3042,54 +3138,77 @@
       const safeUrl = bm.url ? escapeHtml(normalizeUrl(bm.url)) : '';
       const isExpanded = state.expandedCards.has(bm.id);
       const fullContent = (bm.content || '').trim();
-      const isLong = fullContent.length > 100;
-      // 精簡長文渲染：預設只載入前 100 字摘要，展開時才渲染完整內文
-      const displayContent = (!isExpanded && isLong) ? (fullContent.slice(0, 100) + '…') : fullContent;
+      const isLong = fullContent.length > 72 || fullContent.includes('\n');
       const isChecked = state.selectedIds.has(bm.id);
 
+      // 備註／網址列收斂為輕量單行（優先顯示備註中的純網址，其次顯示原連結的精簡網域）
+      const rawNote = (bm.note || '').trim();
+      const noteIsUrl = /^https?:\/\/\S+$/i.test(rawNote);
+      let compactLinkUrl = '';
+      let compactLinkLabel = '';
+      let plainNoteText = '';
+      if (noteIsUrl) {
+        compactLinkUrl = escapeHtml(normalizeUrl(rawNote));
+        compactLinkLabel = formatCompactUrl(rawNote);
+      } else {
+        plainNoteText = rawNote;
+        if (safeUrl) {
+          compactLinkUrl = safeUrl;
+          compactLinkLabel = formatCompactUrl(bm.url);
+        }
+      }
+
+      // 底部資訊列標籤：預設最多顯示 3 個，超過以 +N 折疊
+      const tags = bm.tags || [];
+      const tagsExpanded = state.expandedCardTags.has(bm.id);
+      const maxVisibleTags = 3;
+      const visibleTags = tagsExpanded ? tags : tags.slice(0, maxVisibleTags);
+      const hiddenTagCount = Math.max(0, tags.length - maxVisibleTags);
+
       return `
-        <article class="bm-card-wrap sketch-card rounded-2xl p-4 flex flex-col justify-between relative group overflow-hidden ${isChecked ? 'ring-2 ring-sage bg-sageSoft/20' : ''}" ${state.batchSelectMode ? `onclick="toggleSelectItem('${bm.id}')"` : ''}>
-          <!-- 已精選的常駐靜態小黃星提示（桌機 Hover 或手機展開遮罩時自動淡出） -->
-          ${bm.starred ? `<span class="card-static-star pointer-events-none absolute top-3 right-3 text-amber-400 text-sm leading-none" title="已精選">★</span>` : ''}
+        <article class="bm-card-wrap sketch-card rounded-2xl p-4 flex flex-col justify-between relative group overflow-hidden h-full ${isChecked ? 'ring-2 ring-sage bg-sageSoft/20' : ''}" ${state.batchSelectMode ? `onclick="toggleSelectItem('${bm.id}')"` : ''}>
+          <!-- 已精選的常駐靜態星號提示（桌機 Hover 或手機展開遮罩時自動淡出） -->
+          ${bm.starred ? `<span class="card-static-star pointer-events-none absolute top-3 right-3 text-apricotDark text-sm leading-none" title="已精選"><i class="ti ti-star-filled"></i></span>` : ''}
 
           <!-- 手機觸控裝置專用：右上角極簡 ⋯ 按鈕（不佔空間也不超框，點擊展開毛玻璃遮罩） -->
-          <button type="button" onclick="event.stopPropagation(); toggleCardTouchToolbar(this)" class="card-touch-toggle absolute top-2.5 right-2.5 z-20 w-7 h-7 rounded-full bg-sand/90 border border-sandBorder text-ink text-sm font-bold flex items-center justify-center shadow-xs active:scale-95 transition-opacity" aria-label="展開操作工具列">⋯</button>
+          <button type="button" onclick="event.stopPropagation(); toggleCardTouchToolbar(this)" class="card-touch-toggle absolute top-2.5 right-2.5 z-20 w-7 h-7 rounded-full bg-sand/90 border border-sandBorder text-ink flex items-center justify-center shadow-xs active:scale-95 transition-opacity" aria-label="展開操作工具列"><i class="ti ti-dots text-sm leading-none"></i></button>
 
           <!-- 全卡片毛玻璃遮罩 + 中央水平工具列（點擊空白處可直接開啟原網址，手機版點空白處亦可收合） -->
           <div class="card-frosted-overlay absolute inset-0 z-30 rounded-2xl flex items-center justify-center p-3 ${safeUrl ? 'cursor-pointer' : ''}"
                onclick="event.stopPropagation(); ${safeUrl ? `window.open('${safeUrl}', '_blank', 'noopener,noreferrer');` : ''} toggleCardTouchToolbar(this, true)">
             <div class="card-frosted-pill flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-paper/95 border-[1.5px] border-sandBorder shadow-lg" onclick="event.stopPropagation()">
               ${safeUrl ? `
-                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full flex items-center justify-center text-sm text-ink hover:text-sage hover:bg-sageSoft transition-colors" title="開啟原貼文">
-                  ↗️
+                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full flex items-center justify-center text-ink hover:text-sage hover:bg-sageSoft transition-colors" title="開啟原貼文">
+                  <i class="ti ti-external-link text-[16px] leading-none"></i>
                 </a>
                 <span class="text-xs text-sandBorder select-none">|</span>
               ` : ''}
-              <button type="button" onclick="toggleStar('${bm.id}')" class="w-8 h-8 rounded-full flex items-center justify-center text-base transition-colors ${bm.starred ? 'text-amber-500 bg-amber-500/15' : 'text-inkLight hover:text-amber-500 hover:bg-sand'}" title="${bm.starred ? '取消精選' : '加入精選'}">
-                ${bm.starred ? '★' : '☆'}
+              <button type="button" onclick="toggleStar('${bm.id}')" class="w-8 h-8 rounded-full flex items-center justify-center transition-colors ${bm.starred ? 'text-apricotDark bg-apricotSoft' : 'text-inkLight hover:text-apricotDark hover:bg-sand'}" title="${bm.starred ? '取消精選' : '加入精選'}">
+                <i class="ti ${bm.starred ? 'ti-star-filled' : 'ti-star'} text-[16px] leading-none"></i>
               </button>
               ${safeUrl ? `
                 <span class="text-xs text-sandBorder select-none">|</span>
-                <button type="button" onclick="copyTextToClipboard('${safeUrl}')" class="w-8 h-8 rounded-full flex items-center justify-center text-sm text-inkLight hover:text-sage hover:bg-sageSoft transition-colors" title="複製分享連結">
-                  🔗
+                <button type="button" onclick="copyTextToClipboard('${safeUrl}')" class="w-8 h-8 rounded-full flex items-center justify-center text-inkLight hover:text-sage hover:bg-sageSoft transition-colors" title="複製分享連結">
+                  <i class="ti ti-link text-[16px] leading-none"></i>
                 </button>
               ` : ''}
               <span class="text-xs text-sandBorder select-none">|</span>
-              <button type="button" onclick="openBookmarkModal('${bm.id}')" class="w-8 h-8 rounded-full flex items-center justify-center text-sm text-inkLight hover:text-ink hover:bg-sand transition-colors" title="編輯收藏">
-                ✏️
+              <button type="button" onclick="openBookmarkModal('${bm.id}')" class="w-8 h-8 rounded-full flex items-center justify-center text-inkLight hover:text-ink hover:bg-sand transition-colors" title="編輯收藏">
+                <i class="ti ti-pencil text-[16px] leading-none"></i>
               </button>
               <span class="text-xs text-sandBorder select-none">|</span>
-              <button type="button" onclick="moveBookmarkToTrash('${bm.id}')" class="w-8 h-8 rounded-full flex items-center justify-center text-sm text-inkLight hover:text-berry hover:bg-berrySoft transition-colors" title="移至垃圾桶">
-                🗑️
+              <button type="button" onclick="moveBookmarkToTrash('${bm.id}')" class="w-8 h-8 rounded-full flex items-center justify-center text-inkLight hover:text-berry hover:bg-berrySoft transition-colors" title="移至垃圾桶">
+                <i class="ti ti-trash text-[16px] leading-none"></i>
               </button>
-              <button type="button" onclick="toggleCardTouchToolbar(this, true)" class="card-touch-close w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold text-inkLight hover:text-ink hover:bg-sand ml-0.5 border-l border-sandBorder/70 pl-0.5" aria-label="收合工具列">
-                ×
+              <button type="button" onclick="toggleCardTouchToolbar(this, true)" class="card-touch-close w-7 h-7 rounded-full flex items-center justify-center text-inkLight hover:text-ink hover:bg-sand ml-0.5 border-l border-sandBorder/70 pl-0.5" aria-label="收合工具列">
+                <i class="ti ti-x text-sm leading-none"></i>
               </button>
             </div>
           </div>
 
-          <div>
-            <div class="flex items-start justify-between gap-2 mb-2 pr-8">
+          <div class="flex flex-col flex-1 min-w-0">
+            <!-- 頂部來源／作者／資料夾膠囊（保留平台與資料夾彩色 Emoji） -->
+            <div class="flex items-start justify-between gap-2 mb-2 pr-7">
               <div class="flex items-center gap-1.5 flex-wrap">
                 ${state.batchSelectMode ? `<input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelectItem('${bm.id}')" class="w-4 h-4 accent-[#6B8E78] cursor-pointer mr-1" />` : ''}
                 <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${pInfo.badgeClass}">${escapeHtml(pInfo.icon)} ${escapeHtml(pInfo.label)}</span>
@@ -3098,30 +3217,55 @@
               </div>
             </div>
 
+            <!-- 標題（主要視覺焦點） -->
             ${safeUrl
               ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="block font-bold text-[15px] text-ink hover:text-sage transition-colors line-clamp-2 leading-snug mb-1.5">${escapeHtml(bm.title || extractDomain(bm.url))}</a>`
               : `<h3 class="font-bold text-[15px] text-ink line-clamp-2 leading-snug mb-1.5">${escapeHtml(bm.title)}</h3>`
             }
 
-            ${displayContent ? `
-              <div class="mb-2.5">
-                <p class="text-xs text-ink/85 leading-relaxed whitespace-pre-line break-words">${escapeHtml(displayContent)}</p>
-                ${isLong ? `<button type="button" onclick="event.stopPropagation(); toggleExpandCard('${bm.id}')" class="mt-1 text-[11px] font-semibold text-sage hover:text-ink">${isExpanded ? '收合全文 ▴' : '展開全文 ▾'}</button>` : ''}
+            <!-- 摘要（預設固定兩行高度，保持整齊；長文可展開） -->
+            ${fullContent ? `
+              <div class="mb-2">
+                <p class="text-xs text-ink/80 leading-relaxed break-words ${isExpanded ? 'whitespace-pre-line' : 'line-clamp-2'}">${escapeHtml(fullContent)}</p>
+                ${isLong ? `<button type="button" onclick="event.stopPropagation(); toggleExpandCard('${bm.id}')" class="mt-0.5 text-[11px] font-semibold text-sage hover:text-ink inline-flex items-center gap-0.5"><span>${isExpanded ? '收合全文' : '展開全文'}</span><i class="ti ${isExpanded ? 'ti-chevron-up' : 'ti-chevron-down'} text-[11px] leading-none"></i></button>` : ''}
               </div>
             ` : ''}
 
-            ${bm.note ? `<p class="text-xs text-ink/80 bg-apricotSoft/60 rounded-xl px-3 py-2 mb-2.5 border border-apricot/25">📝 ${escapeHtml(bm.note)}</p>` : ''}
-
-            ${(bm.tags || []).length > 0 ? `
-              <div class="flex flex-wrap gap-1 mb-2.5">
-                ${bm.tags.map(t => `<button type="button" onclick="event.stopPropagation(); toggleTagFilter('${escapeHtml(t)}')" class="text-[11px] px-2 py-0.5 rounded-lg transition-colors ${state.activeTags.includes(t) ? 'bg-apricot text-ink font-bold' : 'bg-sageSoft/85 text-sage hover:bg-sage hover:text-white'}">#${escapeHtml(t)}</button>`).join('')}
+            <!-- 輕量單行網址列（小圖標＋精簡網域路徑，不再佔厚底色盒） -->
+            ${compactLinkUrl ? `
+              <div class="mb-2">
+                <a href="${compactLinkUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="bm-compact-link" title="${compactLinkUrl}">
+                  <i class="ti ti-link text-xs shrink-0 leading-none"></i>
+                  <span class="truncate">${escapeHtml(compactLinkLabel)}</span>
+                </a>
               </div>
+            ` : ''}
+
+            <!-- 純文字備註（輕量呈現） -->
+            ${plainNoteText ? `
+              <p class="text-[11px] text-inkLight flex items-start gap-1.5 mb-2 line-clamp-2 leading-relaxed">
+                <i class="ti ti-note text-xs text-apricotDark shrink-0 mt-0.5 leading-none"></i>
+                <span class="min-w-0 break-words">${escapeHtml(plainNoteText)}</span>
+              </p>
             ` : ''}
           </div>
 
-          <div class="pt-2 border-t border-dashed border-sandBorder flex items-center justify-between text-[11px] text-inkLight">
-            <span>${formatDate(bm.postDate || bm.createdAt)}</span>
-            ${bm.likes > 0 ? `<span class="text-berry font-medium">❤️ ${formatLikes(bm.likes)}</span>` : '<span></span>'}
+          <!-- 極簡底部資訊列：日期靠左、標籤最多顯示 3 個＋ +N 折疊 -->
+          <div class="bm-card-footer">
+            <div class="flex items-center gap-2 shrink-0">
+              <span>${formatDate(bm.postDate || bm.createdAt)}</span>
+              ${bm.likes > 0 ? `<span class="text-berry font-medium inline-flex items-center gap-0.5"><i class="ti ti-heart-filled text-[11px] leading-none"></i>${formatLikes(bm.likes)}</span>` : ''}
+            </div>
+            ${tags.length > 0 ? `
+              <div class="flex items-center justify-end gap-1 flex-wrap min-w-0">
+                ${visibleTags.map(t => `<button type="button" onclick="event.stopPropagation(); toggleTagFilter('${escapeHtml(t)}')" class="text-[10px] px-1.5 py-0.5 rounded-md transition-colors max-w-[96px] truncate ${state.activeTags.includes(t) ? 'bg-apricot text-ink font-bold' : 'bg-sageSoft/85 text-sage hover:bg-sage hover:text-white'}" title="#${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join('')}
+                ${hiddenTagCount > 0 ? `
+                  <button type="button" onclick="event.stopPropagation(); toggleCardTags('${bm.id}')" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-sand text-inkLight hover:text-ink hover:bg-sandBorder/60 transition-colors shrink-0" title="${tagsExpanded ? '收合標籤' : '顯示其餘 ' + hiddenTagCount + ' 個標籤'}">
+                    ${tagsExpanded ? '收合' : `+${hiddenTagCount}`}
+                  </button>
+                ` : ''}
+              </div>
+            ` : ''}
           </div>
         </article>
       `;
@@ -3148,9 +3292,9 @@
           </div>
           <div class="flex items-center gap-2 shrink-0 text-xs text-inkLight self-end sm:self-auto">
             <span>${formatDate(bm.postDate || bm.createdAt)}</span>
-            ${bm.likes > 0 ? `<span class="text-berry">❤️ ${formatLikes(bm.likes)}</span>` : ''}
-            <button type="button" onclick="event.stopPropagation(); openBookmarkModal('${bm.id}')" class="p-1 rounded-lg hover:bg-sand">✏️</button>
-            <button type="button" onclick="event.stopPropagation(); moveBookmarkToTrash('${bm.id}')" class="p-1 rounded-lg hover:bg-berrySoft">🗑️</button>
+            ${bm.likes > 0 ? `<span class="text-berry inline-flex items-center gap-0.5"><i class="ti ti-heart-filled text-xs leading-none"></i>${formatLikes(bm.likes)}</span>` : ''}
+            <button type="button" onclick="event.stopPropagation(); openBookmarkModal('${bm.id}')" class="p-1.5 rounded-lg text-inkLight hover:text-ink hover:bg-sand inline-flex items-center justify-center" title="編輯"><i class="ti ti-pencil text-sm leading-none"></i></button>
+            <button type="button" onclick="event.stopPropagation(); moveBookmarkToTrash('${bm.id}')" class="p-1.5 rounded-lg text-inkLight hover:text-berry hover:bg-berrySoft inline-flex items-center justify-center" title="移至垃圾桶"><i class="ti ti-trash text-sm leading-none"></i></button>
           </div>
         </article>
       `;
@@ -6340,12 +6484,19 @@
       loadData();
       initAuthGate();
 
-      // 視窗尺寸變動時同步更新主資料夾 Bento 總覽格局
+      // 視窗尺寸或側欄寬度變動時，同步更新平台列漸層捲軸與 Bento 格局
       window.addEventListener('resize', () => {
+        updatePlatformScrollUI();
         if (state.activeView !== 'foldersOverview') return;
         clearTimeout(bentoResizeTimer);
         bentoResizeTimer = setTimeout(() => renderFoldersOverview(), 150);
       });
+      const sidebarEl = document.getElementById('sidebar');
+      if (sidebarEl) {
+        sidebarEl.addEventListener('transitionend', (e) => {
+          if (e.propertyName === 'width') updatePlatformScrollUI();
+        });
+      }
 
       // 點擊外部自動關閉右上角雲端選單與手機版卡片毛玻璃工具列
       document.addEventListener('click', (e) => {
