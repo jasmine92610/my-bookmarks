@@ -842,3 +842,424 @@ html.dark .fab-backdrop {
   background-color: rgb(var(--c-sage-soft));
   color: rgb(var(--c-ink));
 }
+
+/* =========================================================
+   可收合側邊欄（Collapsible Sidebar）與 Tabler 圖標樣式
+========================================================= */
+#sidebar {
+  width: 18rem; /* 288px，對齊原 w-72 */
+  flex-shrink: 0;
+  overflow-x: hidden;
+  transition: transform 0.2s ease-out;
+}
+
+/* 導覽項目共用樣式：沿用既有手帳色票，不額外指定新色 */
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgb(var(--c-ink-light));
+  background-color: transparent;
+  border: 1px solid transparent;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.nav-item:hover {
+  background-color: rgb(var(--c-sand) / 0.7);
+  color: rgb(var(--c-ink));
+}
+
+.nav-item.is-active {
+  background-color: rgb(var(--c-sage-soft));
+  color: rgb(var(--c-ink));
+  font-weight: 600;
+  border-color: rgb(var(--c-sage) / 0.3);
+}
+
+.nav-item.is-active .nav-icon {
+  color: rgb(var(--c-sage));
+}
+
+.nav-item[data-nav-btn="starred"].is-active .nav-icon {
+  color: rgb(var(--c-apricot-dark));
+}
+
+.nav-item[data-nav-btn="stray"].is-active .nav-icon {
+  color: rgb(var(--c-apricot-dark));
+}
+
+/* 清理工具列按鈕（重複掃描 & 垃圾桶） */
+.sidebar-tool-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.42rem 0.5rem;
+  border-radius: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgb(var(--c-ink-light));
+  background-color: transparent;
+  border: 1px solid transparent;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.sidebar-tool-btn:hover {
+  background-color: rgb(var(--c-sand) / 0.8);
+  color: rgb(var(--c-ink));
+  border-color: rgb(var(--c-sand-border));
+}
+
+.sidebar-tool-btn--trash:hover {
+  background-color: rgb(var(--c-berry-soft) / 0.6);
+  color: rgb(var(--c-berry));
+  border-color: transparent;
+}
+
+.sidebar-tool-btn--trash.is-active {
+  background-color: rgb(var(--c-berry-soft));
+  color: rgb(var(--c-berry));
+  font-weight: 600;
+  border-color: rgb(var(--c-berry) / 0.3);
+}
+
+/* 固定寬度圖標槽（確保收合過程零水平位移） */
+.nav-icon {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  line-height: 1;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.nav-icon--sm {
+  width: 18px;
+  height: 18px;
+  font-size: 1.05rem;
+}
+
+/* 項目文字與徽章容器：負責向左淡出與平滑淡入 */
+.nav-label-group {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 0.26s ease 0.08s, transform 0.36s cubic-bezier(0.6, 0, 0.2, 1) 0.04s;
+}
+
+.sidebar-fade-text {
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 0.24s ease 0.08s, transform 0.34s cubic-bezier(0.6, 0, 0.2, 1) 0.04s, max-width 0.45s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+/* 流浪收藏在收合態的暖杏提示點（預設隱藏，僅收合且有未分類項目時顯示） */
+.stray-collapsed-dot {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: rgb(var(--c-apricot-dark));
+  border: 1.5px solid rgb(var(--c-paper));
+  opacity: 0;
+  transform: scale(0.5);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+/* 收合專用雲端圖示（展開時隱藏） */
+.sidebar-sync-collapsed-icon {
+  display: none;
+}
+
+/* 桌機版（lg 以上）啟用平滑寬度收合效果；手機抽屜不受影響 */
+@media (min-width: 1024px) {
+  #sidebar {
+    transition: width 0.45s cubic-bezier(0.6, 0, 0.2, 1), transform 0.2s ease-out;
+  }
+
+  .sidebar-brand-header {
+    transition: padding 0.45s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+
+  .sidebar-brand-lockup {
+    max-width: 210px;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 1;
+    transform: translateX(0);
+    transition: max-width 0.45s cubic-bezier(0.6, 0, 0.2, 1),
+                opacity 0.24s ease 0.08s,
+                transform 0.34s cubic-bezier(0.6, 0, 0.2, 1) 0.04s;
+  }
+
+  /* ---- 收合狀態 ---- */
+  html.sidebar-collapsed #sidebar {
+    width: 76px;
+  }
+
+  /* 頂部品牌區收斂，收合按鈕平滑置中 */
+  html.sidebar-collapsed .sidebar-brand-header {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    justify-content: center;
+    gap: 0;
+  }
+
+  html.sidebar-collapsed .sidebar-brand-lockup {
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(-12px);
+    pointer-events: none;
+    transition: max-width 0.45s cubic-bezier(0.6, 0, 0.2, 1),
+                opacity 0.16s ease,
+                transform 0.26s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+
+  html.sidebar-collapsed #sidebarCollapseBtn {
+    width: 100%;
+    height: 40px;
+  }
+
+  /* 導覽項目文字往左淡出 */
+  html.sidebar-collapsed .nav-label-group {
+    opacity: 0;
+    transform: translateX(-12px);
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.26s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+
+  html.sidebar-collapsed .sidebar-fade-text {
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(-10px);
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.26s cubic-bezier(0.6, 0, 0.2, 1), max-width 0.38s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+
+  /* 流浪收藏有未分類項目時顯示小提示點 */
+  html.sidebar-collapsed .nav-item.has-stray-dot .stray-collapsed-dot {
+    opacity: 1;
+    transform: scale(1);
+    transition-delay: 0.18s;
+  }
+
+  /* 主資料夾區標題列：文字隱藏，＋按鈕置中 */
+  html.sidebar-collapsed .sidebar-folder-header {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    justify-content: center;
+  }
+
+  html.sidebar-collapsed .sidebar-folder-header-title {
+    display: none;
+  }
+
+  html.sidebar-collapsed .sidebar-add-folder-btn {
+    width: 100%;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  /* 主資料夾列表：收合為單欄彩色 Emoji 小方塊 */
+  html.sidebar-collapsed #folderTreeList {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  html.sidebar-collapsed .sidebar-folder-top5 {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 0.375rem;
+    padding-bottom: 0.375rem;
+  }
+
+  html.sidebar-collapsed .sidebar-folder-card {
+    grid-column: auto !important;
+    width: 44px;
+    height: 44px;
+    padding: 0 !important;
+    border-radius: 0.875rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  html.sidebar-collapsed .sidebar-folder-card .sidebar-folder-top-row {
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  html.sidebar-collapsed .sidebar-folder-card .sidebar-folder-emoji {
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+
+  html.sidebar-collapsed .sidebar-folder-drag-handle,
+  html.sidebar-collapsed .sidebar-folder-count,
+  html.sidebar-collapsed .sidebar-folder-meta,
+  html.sidebar-collapsed .sidebar-folder-hover-actions,
+  html.sidebar-collapsed .sidebar-folder-rest-heading {
+    display: none !important;
+  }
+
+  html.sidebar-collapsed .sidebar-folder-rest {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    padding-top: 0.375rem;
+  }
+
+  html.sidebar-collapsed .sidebar-folder-row {
+    width: 44px;
+    height: 44px;
+    padding: 0 !important;
+    justify-content: center;
+    border-radius: 0.875rem;
+    background-color: var(--folder-bg, rgb(var(--c-sand))) !important;
+    color: var(--folder-text, rgb(var(--c-ink))) !important;
+    border: 2px solid rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+  }
+
+  html.sidebar-collapsed .sidebar-folder-row.is-active-folder {
+    border-color: rgb(var(--c-ink));
+    box-shadow: 0 0 0 2px rgb(var(--c-sage) / 0.3);
+  }
+
+  html.sidebar-collapsed .sidebar-folder-row .sidebar-folder-row-left {
+    padding-right: 0;
+    gap: 0;
+    justify-content: center;
+  }
+
+  html.sidebar-collapsed .sidebar-folder-row .sidebar-folder-emoji-box {
+    width: auto;
+    height: auto;
+    background-color: transparent !important;
+    font-size: 1.2rem;
+  }
+
+  html.sidebar-collapsed .sidebar-folder-row-right {
+    display: none !important;
+  }
+
+  html.sidebar-collapsed .sidebar-folder-empty {
+    display: none;
+  }
+
+  /* 清理工具區：2 欄轉單欄垂直圖標按鈕 */
+  html.sidebar-collapsed .sidebar-cleanup-label {
+    display: none;
+  }
+
+  html.sidebar-collapsed .sidebar-cleanup-grid {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  html.sidebar-collapsed .sidebar-tool-btn {
+    width: 100%;
+    height: 38px;
+    padding: 0;
+    gap: 0;
+  }
+
+  html.sidebar-collapsed .sidebar-tool-btn .nav-icon--sm {
+    width: 24px;
+    height: 24px;
+    font-size: 1.15rem;
+  }
+
+  html.sidebar-collapsed .sidebar-tool-btn .sidebar-tool-label,
+  html.sidebar-collapsed .sidebar-tool-btn #count-trash {
+    display: none;
+  }
+
+  /* 底部雲端同步區：收斂為單顆帶連線指示點的圖示按鈕 */
+  html.sidebar-collapsed .sidebar-footer-section {
+    padding: 0.625rem 0.75rem;
+  }
+
+  html.sidebar-collapsed .sidebar-sync-card {
+    padding: 0;
+    border-radius: 0.875rem;
+    box-shadow: none;
+  }
+
+  html.sidebar-collapsed .sidebar-sync-trigger {
+    width: 100%;
+    height: 42px;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    gap: 0;
+  }
+
+  html.sidebar-collapsed .sidebar-sync-trigger-inner {
+    position: relative;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+  }
+
+  html.sidebar-collapsed .sidebar-sync-collapsed-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: rgb(var(--c-ink-light));
+    transition: color 0.2s ease;
+  }
+
+  html.sidebar-collapsed .sidebar-sync-trigger:hover .sidebar-sync-collapsed-icon {
+    color: rgb(var(--c-sage));
+  }
+
+  html.sidebar-collapsed .sidebar-sync-dot-wrap {
+    position: absolute;
+    top: -3px;
+    right: -5px;
+  }
+
+  html.sidebar-collapsed .sidebar-sync-text,
+  html.sidebar-collapsed .sidebar-sync-chevron,
+  html.sidebar-collapsed #quickSyncActions,
+  html.sidebar-collapsed #quickLoginAction,
+  html.sidebar-collapsed .sidebar-json-actions {
+    display: none !important;
+  }
+}
+

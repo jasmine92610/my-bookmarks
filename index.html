@@ -14,15 +14,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet" />
+  <!-- 載入 Tabler Icons Webfont -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
 
   <script>
-    // 優先套用深色模式避免載入閃爍（讀取 shiguang_theme 或偵測作業系統偏好）
+    // 優先套用深色模式與桌機側欄收合狀態，避免載入閃爍
     (function () {
       try {
         var saved = localStorage.getItem('shiguang_theme');
         var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         if (saved === 'dark' || (!saved && prefersDark)) {
           document.documentElement.classList.add('dark');
+        }
+        if (localStorage.getItem('shiguang_sidebar_collapsed') === 'true') {
+          document.documentElement.classList.add('sidebar-collapsed');
         }
       } catch (e) {}
     })();
@@ -69,66 +74,96 @@
   <div id="appShell" class="hidden flex-1 min-h-screen max-w-[1520px] w-full mx-auto">
 
     <!-- ==========================================
-         左側導覽欄（桌機固定、手機抽屜）
+         左側導覽欄（桌機可收合固定、手機抽屜）
     =========================================== -->
-    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-paper/95 backdrop-blur-md border-r border-sandBorder flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
-      <!-- 品牌標題區 -->
-      <div class="px-5 pt-5 pb-3.5 flex items-center justify-between border-b border-dashed border-sandBorder">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-2xl bg-sageSoft border border-sage/30 flex items-center justify-center text-xl shadow-sm">
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen bg-paper/95 backdrop-blur-md border-r border-sandBorder flex flex-col transform -translate-x-full lg:translate-x-0">
+      <!-- 品牌標題區 + 桌機收合鈕 -->
+      <div class="sidebar-brand-header px-4 pt-4 pb-3.5 flex items-center justify-between gap-2 border-b border-dashed border-sandBorder">
+        <div class="sidebar-brand-lockup flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-sageSoft border border-sage/30 flex items-center justify-center text-xl shadow-sm shrink-0">
             📑
           </div>
-          <div>
-            <h1 class="font-display font-bold text-lg tracking-wide text-ink leading-tight">拾光書籤</h1>
-            <p class="text-[11px] text-inkLight">本機手帳・雲端同步</p>
+          <div class="min-w-0">
+            <h1 class="font-display font-bold text-lg tracking-wide text-ink leading-tight truncate">拾光書籤</h1>
+            <p class="text-[11px] text-inkLight truncate">本機手帳・雲端同步</p>
           </div>
         </div>
-        <button onclick="closeMobileSidebar()" class="lg:hidden p-2 rounded-xl text-inkLight hover:bg-sand" aria-label="關閉選單">
+        <!-- 桌機側欄收合／展開按鈕 -->
+        <button id="sidebarCollapseBtn" type="button" onclick="toggleSidebarCollapse()" class="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-xl text-inkLight hover:text-ink hover:bg-sand/80 border border-transparent hover:border-sandBorder transition-colors shrink-0" title="收合側邊欄（快捷鍵 [ ）" aria-label="收合側邊欄" aria-expanded="true">
+          <i id="sidebarCollapseIcon" class="ti ti-layout-sidebar-left-collapse text-[20px] leading-none"></i>
+        </button>
+        <!-- 手機抽屜關閉按鈕 -->
+        <button type="button" onclick="closeMobileSidebar()" class="lg:hidden p-2 rounded-xl text-inkLight hover:bg-sand shrink-0" aria-label="關閉選單">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
       <!-- 系統導覽視圖 -->
       <div class="px-3 py-3 space-y-1 border-b border-dashed border-sandBorder/70">
-        <button onclick="selectView('all')" data-nav-btn="all" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-          <span class="flex items-center gap-2.5"><span>🗂️</span><span>全部收藏</span></span>
-          <span id="count-all" class="text-xs px-2 py-0.5 rounded-full bg-sand text-inkLight font-medium">0</span>
+        <button type="button" onclick="selectView('all')" data-nav-btn="all" class="nav-item" title="全部收藏">
+          <span class="nav-icon"><i class="ti ti-home"></i></span>
+          <span class="nav-label-group">
+            <span class="truncate">全部收藏</span>
+            <span id="count-all" class="text-xs px-2 py-0.5 rounded-full bg-sand text-inkLight font-medium shrink-0">0</span>
+          </span>
         </button>
 
-        <button onclick="selectView('foldersOverview')" data-nav-btn="foldersOverview" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-          <span class="flex items-center gap-2.5"><span>📁</span><span>資料夾總覽</span></span>
-          <span id="count-folders" class="text-xs px-2 py-0.5 rounded-full bg-sand text-inkLight font-medium">0</span>
+        <button type="button" onclick="selectView('starred')" data-nav-btn="starred" class="nav-item" title="精選星號">
+          <span class="nav-icon"><i id="navIconStarred" class="ti ti-star"></i></span>
+          <span class="nav-label-group">
+            <span class="truncate">精選星號</span>
+            <span id="count-starred" class="text-xs px-2 py-0.5 rounded-full bg-sand text-inkLight font-medium shrink-0">0</span>
+          </span>
         </button>
 
-        <button onclick="selectView('starred')" data-nav-btn="starred" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-          <span class="flex items-center gap-2.5"><span>⭐</span><span>精選星號</span></span>
-          <span id="count-starred" class="text-xs px-2 py-0.5 rounded-full bg-sand text-inkLight font-medium">0</span>
+        <button type="button" onclick="selectView('stray')" data-nav-btn="stray" class="nav-item" title="流浪收藏">
+          <span class="nav-icon">
+            <i class="ti ti-leaf"></i>
+            <span class="stray-collapsed-dot" aria-hidden="true"></span>
+          </span>
+          <span class="nav-label-group">
+            <span class="truncate">流浪收藏</span>
+            <span id="count-stray" class="text-xs px-2 py-0.5 rounded-full bg-apricotSoft text-apricotDark font-bold shrink-0">0</span>
+          </span>
         </button>
 
-        <button onclick="selectView('stray')" data-nav-btn="stray" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-          <span class="flex items-center gap-2.5"><span>🍃</span><span>流浪收藏</span></span>
-          <span id="count-stray" class="text-xs px-2 py-0.5 rounded-full bg-apricotSoft text-apricotDark font-bold">0</span>
+        <button type="button" onclick="selectView('declutter')" data-nav-btn="declutter" class="nav-item" title="斷捨離.ᐟ（滑卡清倉）">
+          <span class="nav-icon"><i class="ti ti-cards"></i></span>
+          <span class="nav-label-group">
+            <span class="truncate">斷捨離.ᐟ</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-apricotSoft text-apricotDark font-bold shrink-0">滑卡清倉</span>
+          </span>
         </button>
 
-        <button onclick="selectView('declutter')" data-nav-btn="declutter" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-          <span class="flex items-center gap-2.5"><span>✨</span><span>斷捨離.ᐟ</span></span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-apricotSoft text-apricotDark font-bold">滑卡清倉</span>
-        </button>
-
-        <button onclick="selectView('stats')" data-nav-btn="stats" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-          <span class="flex items-center gap-2.5"><span>📊</span><span>收藏統計</span></span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-sageSoft text-sage font-semibold">分析</span>
+        <button type="button" onclick="selectView('stats')" data-nav-btn="stats" class="nav-item" title="收藏統計">
+          <span class="nav-icon"><i class="ti ti-chart-donut-3"></i></span>
+          <span class="nav-label-group">
+            <span class="truncate">收藏統計</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-sageSoft text-sage font-semibold shrink-0">分析</span>
+          </span>
         </button>
       </div>
 
       <!-- 主資料夾標題與工具列（純拖曳排序） -->
-      <div class="px-4 pt-3 pb-1.5 flex items-center justify-between">
-        <span class="text-xs font-semibold tracking-wider text-inkLight" title="桌機可拖曳、手機可長按拖曳調整順序">主資料夾 <span class="font-normal opacity-75">· 拖曳排序</span></span>
+      <div class="sidebar-folder-header px-4 pt-3 pb-1.5 flex items-center justify-between gap-1">
+        <span class="sidebar-folder-header-title sidebar-fade-text text-xs font-semibold tracking-wider text-inkLight" title="桌機可拖曳、手機可長按拖曳調整順序">主資料夾 <span class="font-normal opacity-75">· 拖曳排序</span></span>
         <div class="flex items-center gap-1">
-          <button onclick="openFolderModal()" class="text-xs font-medium text-sage hover:text-ink flex items-center gap-0.5 px-2 py-1 rounded-lg hover:bg-sageSoft transition-colors" title="新增資料夾">
-            <span>＋</span>新增
+          <button type="button" onclick="openFolderModal()" class="sidebar-add-folder-btn text-xs font-medium text-sage hover:text-ink flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-sageSoft transition-colors" title="新增資料夾" aria-label="新增資料夾">
+            <i class="ti ti-plus text-[15px] leading-none shrink-0"></i>
+            <span class="sidebar-fade-text">新增</span>
           </button>
         </div>
+      </div>
+
+      <!-- 主資料夾總覽（方案 A：置於主資料夾區最上方獨立導覽項） -->
+      <div class="px-3 pb-1.5">
+        <button type="button" onclick="selectView('foldersOverview')" data-nav-btn="foldersOverview" class="nav-item" title="主資料夾總覽">
+          <span class="nav-icon"><i class="ti ti-layout-grid"></i></span>
+          <span class="nav-label-group">
+            <span class="truncate">主資料夾總覽</span>
+            <span id="count-folders" class="text-xs px-2 py-0.5 rounded-full bg-sand text-inkLight font-medium shrink-0">0</span>
+          </span>
+        </button>
       </div>
 
       <!-- 主資料夾列表（前 5 個顯眼方塊、子資料夾點進主資料夾才顯示） -->
@@ -138,36 +173,39 @@
 
       <!-- 清理工具區（重複掃描 & 7 天垃圾桶） -->
       <div class="px-3 py-2 border-t border-dashed border-sandBorder/80 space-y-1">
-        <div class="px-2 text-[10px] font-semibold tracking-wider text-inkLight uppercase">清理工具</div>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button onclick="openDuplicateScannerModal()" class="flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl text-xs font-medium text-inkLight hover:text-ink hover:bg-sand/80 border border-transparent hover:border-sandBorder transition-colors">
-            <span>🔍</span><span>重複掃描</span>
+        <div class="sidebar-cleanup-label sidebar-fade-text px-2 text-[10px] font-semibold tracking-wider text-inkLight uppercase">清理工具</div>
+        <div class="sidebar-cleanup-grid grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="openDuplicateScannerModal()" class="sidebar-tool-btn" title="重複掃描" aria-label="重複掃描">
+            <span class="nav-icon nav-icon--sm"><i class="ti ti-copy-check"></i></span>
+            <span class="sidebar-tool-label truncate">重複掃描</span>
           </button>
-          <button onclick="selectView('trash')" data-nav-btn="trash" class="nav-item flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl text-xs font-medium text-inkLight hover:text-berry hover:bg-berrySoft/60 border border-transparent transition-colors">
-            <span>🗑️</span><span>垃圾桶</span>
-            <span id="count-trash" class="text-[10px] px-1.5 py-0.2 rounded-full bg-sand text-inkLight">0</span>
+          <button type="button" onclick="selectView('trash')" data-nav-btn="trash" class="sidebar-tool-btn sidebar-tool-btn--trash" title="垃圾桶" aria-label="垃圾桶">
+            <span class="nav-icon nav-icon--sm"><i class="ti ti-trash"></i></span>
+            <span class="sidebar-tool-label truncate">垃圾桶</span>
+            <span id="count-trash" class="text-[10px] px-1.5 py-0.2 rounded-full bg-sand text-inkLight shrink-0">0</span>
           </button>
         </div>
       </div>
 
       <!-- 底部雲端同步與本機備份區 -->
-      <div class="p-3 border-t border-dashed border-sandBorder bg-sand/45 space-y-2">
+      <div class="sidebar-footer-section p-3 border-t border-dashed border-sandBorder bg-sand/45 space-y-2">
         <!-- 雲端空間連線狀態卡（登入後完全隱藏網址與密碼） -->
-        <div class="bg-paper border border-sandBorder rounded-2xl p-2.5 space-y-2 shadow-sm">
-          <button onclick="openSyncModal()" class="w-full flex items-center justify-between gap-2 text-left group">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="relative flex h-2.5 w-2.5 shrink-0">
+        <div class="sidebar-sync-card bg-paper border border-sandBorder rounded-2xl p-2.5 space-y-2 shadow-sm">
+          <button id="sidebarSyncTrigger" type="button" onclick="openSyncModal()" class="sidebar-sync-trigger w-full flex items-center justify-between gap-2 text-left group" title="雲端同步狀態">
+            <div class="sidebar-sync-trigger-inner flex items-center gap-2 min-w-0">
+              <span class="sidebar-sync-collapsed-icon"><i id="syncCollapsedIcon" class="ti ti-cloud"></i></span>
+              <span class="sidebar-sync-dot-wrap relative flex h-2.5 w-2.5 shrink-0">
                 <span id="syncDotPing" class="hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-sage opacity-75"></span>
                 <span id="syncDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-sandBorder"></span>
               </span>
-              <div class="min-w-0">
-                <div id="syncStatusTitle" class="text-xs font-bold text-ink group-hover:text-sage transition-colors flex items-center gap-1">
+              <div class="sidebar-sync-text min-w-0">
+                <div id="syncStatusTitle" class="text-xs font-bold text-ink group-hover:text-sage transition-colors flex items-center gap-1 whitespace-nowrap">
                   <span>💻</span><span>本機離線模式</span>
                 </div>
                 <div id="syncStatusSubtext" class="text-[10px] text-inkLight truncate">尚未登入雲端同步</div>
               </div>
             </div>
-            <svg class="w-4 h-4 text-inkLight group-hover:text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            <svg class="sidebar-sync-chevron w-4 h-4 text-inkLight group-hover:text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
 
           <div id="quickSyncActions" class="hidden grid-cols-2 gap-1.5 pt-1 border-t border-dashed border-sandBorder">
@@ -187,7 +225,7 @@
         </div>
 
         <!-- 本機 JSON 備份 -->
-        <div class="grid grid-cols-2 gap-1.5">
+        <div class="sidebar-json-actions grid grid-cols-2 gap-1.5">
           <button onclick="exportJsonBackup()" class="sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1">
             <span class="text-sage">↓</span> 匯出 JSON
           </button>
@@ -1917,27 +1955,46 @@
     }
 
     function renderSidebarCounts() {
-      document.getElementById('count-all').textContent = state.bookmarks.length;
-      document.getElementById('count-starred').textContent = state.bookmarks.filter(b => b.starred).length;
-      document.getElementById('count-stray').textContent = state.bookmarks.filter(isUncategorized).length;
+      const allCount = state.bookmarks.length;
+      const starredCount = state.bookmarks.filter(b => b.starred).length;
+      const strayCount = state.bookmarks.filter(isUncategorized).length;
+      const rootFolderCount = getChildFolders(null).length;
+      const trashCount = state.trash.length;
+
+      document.getElementById('count-all').textContent = allCount;
+      document.getElementById('count-starred').textContent = starredCount;
+      document.getElementById('count-stray').textContent = strayCount;
       const countFoldersEl = document.getElementById('count-folders');
-      if (countFoldersEl) countFoldersEl.textContent = getChildFolders(null).length;
-      document.getElementById('count-trash').textContent = state.trash.length;
+      if (countFoldersEl) countFoldersEl.textContent = rootFolderCount;
+      document.getElementById('count-trash').textContent = trashCount;
+
+      const tooltipMap = {
+        all: `全部收藏（${allCount}）`,
+        starred: `精選星號（${starredCount}）`,
+        stray: `流浪收藏（${strayCount}）`,
+        declutter: '斷捨離.ᐟ（滑卡清倉）',
+        stats: '收藏統計（分析）',
+        foldersOverview: `主資料夾總覽（${rootFolderCount}）`,
+        trash: `垃圾桶（${trashCount}）`
+      };
 
       ['all', 'foldersOverview', 'starred', 'stray', 'declutter', 'stats', 'trash'].forEach(key => {
         const btn = document.querySelector(`[data-nav-btn="${key}"]`);
         if (!btn) return;
         const isActive = state.activeView === key;
-        if (key === 'trash') {
-          btn.className = isActive
-            ? 'nav-item flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl text-xs font-semibold bg-berrySoft text-berry border border-berry/30'
-            : 'nav-item flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl text-xs font-medium text-inkLight hover:text-berry hover:bg-berrySoft/50 border border-transparent';
-        } else {
-          btn.className = isActive
-            ? 'nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-semibold bg-sageSoft text-ink border border-sage/30'
-            : 'nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-inkLight hover:bg-sand/70 hover:text-ink border border-transparent';
+        btn.classList.toggle('is-active', isActive);
+        if (isActive) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
+        if (tooltipMap[key]) btn.setAttribute('title', tooltipMap[key]);
+        if (key === 'stray') {
+          btn.classList.toggle('has-stray-dot', strayCount > 0);
         }
       });
+
+      const starredIcon = document.getElementById('navIconStarred');
+      if (starredIcon) {
+        starredIcon.className = state.activeView === 'starred' ? 'ti ti-star-filled' : 'ti ti-star';
+      }
     }
 
     // 側邊欄只顯示主資料夾（子資料夾點進主資料夾才顯示）；前 5 名顯眼方塊＋純拖曳排序（附六點手把）
@@ -1945,7 +2002,7 @@
       const container = document.getElementById('folderTreeList');
       const roots = getChildFolders(null);
       if (roots.length === 0) {
-        container.innerHTML = `<div class="text-xs text-inkLight text-center py-6 px-3">尚未建立資料夾，點上方「＋新增」建立</div>`;
+        container.innerHTML = `<div class="sidebar-folder-empty text-xs text-inkLight text-center py-6 px-3">尚未建立資料夾，點上方「＋新增」建立</div>`;
         return;
       }
 
@@ -1959,7 +2016,7 @@
       const renderDragAttrs = (id) => `data-folder-drag-id="${id}" draggable="true" ondragstart="handleFolderDragStart(event, '${id}')" ondragover="handleFolderDragOver(event, '${id}')" ondragleave="handleFolderDragLeave(event)" ondrop="handleFolderDrop(event, '${id}')" ondragend="handleFolderDragEnd(event)"`;
 
       const top5Html = `
-        <div class="grid grid-cols-2 gap-1.5 pb-2">
+        <div class="sidebar-folder-top5 grid grid-cols-2 gap-1.5 pb-2">
           ${top5.map((folder, idx) => {
             const isActive = activeRootId === folder.id;
             const descIds = getDescendantFolderIds(folder.id);
@@ -1970,20 +2027,21 @@
             return `
               <div ${renderDragAttrs(folder.id)}
                    onclick="selectView('${folder.id}')"
+                   title="${escapeHtml(folder.name)}（${totalCount} 筆）"
                    style="background-color:${escapeHtml(folder.bgColor)};color:${escapeHtml(folder.textColor)};"
-                   class="${isFullWidth ? 'col-span-2' : ''} group relative rounded-2xl p-2.5 cursor-grab active:cursor-grabbing border-2 transition-all hover:scale-[1.02] select-none ${isActive ? 'border-ink shadow-md ring-2 ring-sage/30' : 'border-black/5 shadow-xs'}">
-                <div class="flex items-start justify-between gap-1">
+                   class="sidebar-folder-card ${isFullWidth ? 'col-span-2' : ''} group relative rounded-2xl p-2.5 cursor-grab active:cursor-grabbing border-2 transition-all hover:scale-[1.02] select-none ${isActive ? 'border-ink shadow-md ring-2 ring-sage/30' : 'border-black/5 shadow-xs'}">
+                <div class="sidebar-folder-top-row flex items-start justify-between gap-1">
                   <div class="flex items-center gap-1">
-                    <span class="text-xs opacity-25 group-hover:opacity-80 transition-opacity leading-none" title="拖曳調整排序">⠿</span>
-                    <span class="text-xl leading-none">${escapeHtml(folder.emoji)}</span>
+                    <span class="sidebar-folder-drag-handle text-xs opacity-25 group-hover:opacity-80 transition-opacity leading-none" title="拖曳調整排序">⠿</span>
+                    <span class="sidebar-folder-emoji text-xl leading-none">${escapeHtml(folder.emoji)}</span>
                   </div>
-                  <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-white/75 text-ink">${totalCount}</span>
+                  <span class="sidebar-folder-count text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-white/75 text-ink">${totalCount}</span>
                 </div>
-                <div class="mt-2 flex items-center justify-between gap-1">
+                <div class="sidebar-folder-meta mt-2 flex items-center justify-between gap-1">
                   <span class="font-bold text-xs truncate">${escapeHtml(folder.name)}</span>
                   ${subCount > 0 ? `<span class="text-[10px] opacity-75 shrink-0">${subCount}子夾</span>` : ''}
                 </div>
-                <div class="hidden group-hover:flex items-center gap-0.5 absolute top-1.5 right-1.5 bg-white/95 rounded-lg p-0.5 shadow-sm">
+                <div class="sidebar-folder-hover-actions hidden group-hover:flex items-center gap-0.5 absolute top-1.5 right-1.5 bg-white/95 rounded-lg p-0.5 shadow-sm">
                   <button type="button" onclick="event.stopPropagation(); openFolderModal(null, '${folder.id}')" class="p-0.5 rounded hover:bg-sageSoft text-ink text-[10px]" title="新增子資料夾">＋</button>
                   <button type="button" onclick="event.stopPropagation(); openFolderModal('${folder.id}')" class="p-0.5 rounded hover:bg-sand text-ink text-[10px]" title="編輯資料夾">✏️</button>
                   <button type="button" onclick="event.stopPropagation(); confirmDeleteFolder('${folder.id}')" class="p-0.5 rounded hover:bg-berrySoft text-berry text-[10px]" title="刪除">🗑️</button>
@@ -1995,8 +2053,8 @@
       `;
 
       const restHtml = rest.length > 0 ? `
-        <div class="pt-1.5 border-t border-dashed border-sandBorder/80 space-y-0.5">
-          <div class="px-2 pb-1 text-[10px] font-semibold text-inkLight">更多主資料夾（拖至上方可置頂前 5）</div>
+        <div class="sidebar-folder-rest pt-1.5 border-t border-dashed border-sandBorder/80 space-y-0.5">
+          <div class="sidebar-folder-rest-heading px-2 pb-1 text-[10px] font-semibold text-inkLight">更多主資料夾（拖至上方可置頂前 5）</div>
           ${rest.map((folder) => {
             const isActive = activeRootId === folder.id;
             const descIds = getDescendantFolderIds(folder.id);
@@ -2006,14 +2064,16 @@
             return `
               <div ${renderDragAttrs(folder.id)}
                    onclick="selectView('${folder.id}')"
-                   class="group flex items-center justify-between px-2.5 py-1.5 rounded-xl text-sm border cursor-grab active:cursor-grabbing select-none transition-colors ${isActive ? 'bg-sageSoft text-ink font-semibold border-sage/30' : 'text-inkLight hover:bg-sand/70 hover:text-ink border-transparent font-medium'}">
-                <div class="flex items-center gap-2 min-w-0 pr-1">
-                  <span class="text-xs opacity-25 group-hover:opacity-80 transition-opacity shrink-0" title="拖曳調整排序">⠿</span>
-                  <span style="background-color:${escapeHtml(folder.bgColor)};color:${escapeHtml(folder.textColor)};" class="w-6 h-6 rounded-lg flex items-center justify-center text-xs shrink-0">${escapeHtml(folder.emoji)}</span>
-                  <span class="truncate text-[13px]">${escapeHtml(folder.name)}</span>
-                  ${subCount > 0 ? `<span class="text-[10px] text-inkLight/70 shrink-0">(${subCount})</span>` : ''}
+                   title="${escapeHtml(folder.name)}（${totalCount} 筆）"
+                   style="--folder-bg:${escapeHtml(folder.bgColor)};--folder-text:${escapeHtml(folder.textColor)};"
+                   class="sidebar-folder-row ${isActive ? 'is-active-folder' : ''} group flex items-center justify-between px-2.5 py-1.5 rounded-xl text-sm border cursor-grab active:cursor-grabbing select-none transition-colors ${isActive ? 'bg-sageSoft text-ink font-semibold border-sage/30' : 'text-inkLight hover:bg-sand/70 hover:text-ink border-transparent font-medium'}">
+                <div class="sidebar-folder-row-left flex items-center gap-2 min-w-0 pr-1">
+                  <span class="sidebar-folder-drag-handle text-xs opacity-25 group-hover:opacity-80 transition-opacity shrink-0" title="拖曳調整排序">⠿</span>
+                  <span style="background-color:${escapeHtml(folder.bgColor)};color:${escapeHtml(folder.textColor)};" class="sidebar-folder-emoji-box w-6 h-6 rounded-lg flex items-center justify-center text-xs shrink-0">${escapeHtml(folder.emoji)}</span>
+                  <span class="sidebar-folder-meta truncate text-[13px]">${escapeHtml(folder.name)}</span>
+                  ${subCount > 0 ? `<span class="sidebar-folder-meta text-[10px] text-inkLight/70 shrink-0">(${subCount})</span>` : ''}
                 </div>
-                <div class="flex items-center gap-1 shrink-0">
+                <div class="sidebar-folder-row-right flex items-center gap-1 shrink-0">
                   <div class="hidden group-hover:flex items-center gap-0.5 mr-0.5">
                     <button type="button" onclick="event.stopPropagation(); openFolderModal(null, '${folder.id}')" class="p-1 rounded hover:bg-white text-inkLight hover:text-sage text-[11px]" title="新增子資料夾">＋</button>
                     <button type="button" onclick="event.stopPropagation(); openFolderModal('${folder.id}')" class="p-1 rounded hover:bg-white text-inkLight hover:text-ink text-[11px]" title="編輯資料夾">✏️</button>
@@ -4789,22 +4849,28 @@
       const sub = document.getElementById('syncStatusSubtext');
       const quick = document.getElementById('quickSyncActions');
       const quickLogin = document.getElementById('quickLoginAction');
+      const syncTrigger = document.getElementById('sidebarSyncTrigger');
+      const syncCollapsedIcon = document.getElementById('syncCollapsedIcon');
 
       if (syncDot) syncDot.className = `relative inline-flex rounded-full h-2.5 w-2.5 ${configured ? 'bg-sage' : 'bg-sandBorder'}`;
       if (syncDotPing) syncDotPing.classList.toggle('hidden', !(configured && state.isSyncing));
+      if (syncCollapsedIcon) {
+        syncCollapsedIcon.className = configured ? 'ti ti-cloud-check' : 'ti ti-cloud-off';
+      }
 
       if (configured) {
         if (statusTitle) statusTitle.innerHTML = '<span>☁️</span><span>雲端空間已連線</span>';
-        if (sub) {
-          sub.textContent = state.syncConfig.lastSyncAt
-            ? `上次${state.syncConfig.lastSyncAction === 'download' ? '下載' : '上傳'}：${formatDateTime(state.syncConfig.lastSyncAt)}`
-            : '已完成驗證・隨時可雙向同步';
-        }
+        const subText = state.syncConfig.lastSyncAt
+          ? `上次${state.syncConfig.lastSyncAction === 'download' ? '下載' : '上傳'}：${formatDateTime(state.syncConfig.lastSyncAt)}`
+          : '已完成驗證・隨時可雙向同步';
+        if (sub) sub.textContent = subText;
+        if (syncTrigger) syncTrigger.setAttribute('title', `雲端空間已連線（${subText}）`);
         if (quick) { quick.classList.remove('hidden'); quick.classList.add('grid'); }
         if (quickLogin) quickLogin.classList.add('hidden');
       } else {
         if (statusTitle) statusTitle.innerHTML = '<span>💻</span><span>本機離線模式</span>';
         if (sub) sub.textContent = '尚未登入雲端同步';
+        if (syncTrigger) syncTrigger.setAttribute('title', '本機離線模式（點擊設定雲端同步）');
         if (quick) { quick.classList.add('hidden'); quick.classList.remove('grid'); }
         if (quickLogin) quickLogin.classList.remove('hidden');
       }
@@ -6051,6 +6117,39 @@
       if (typeof actionFn === 'function') actionFn();
     }
 
+    function updateSidebarCollapseUI(collapsed) {
+      const btn = document.getElementById('sidebarCollapseBtn');
+      const icon = document.getElementById('sidebarCollapseIcon');
+      if (btn) {
+        btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        btn.setAttribute('aria-label', collapsed ? '展開側邊欄' : '收合側邊欄');
+        btn.setAttribute('title', collapsed ? '展開側邊欄（快捷鍵 [ ）' : '收合側邊欄（快捷鍵 [ ）');
+      }
+      if (icon) {
+        icon.className = collapsed
+          ? 'ti ti-layout-sidebar-left-expand text-[20px] leading-none'
+          : 'ti ti-layout-sidebar-left-collapse text-[20px] leading-none';
+      }
+    }
+
+    function setSidebarCollapsed(collapsed) {
+      document.documentElement.classList.toggle('sidebar-collapsed', collapsed);
+      try {
+        localStorage.setItem('shiguang_sidebar_collapsed', collapsed ? 'true' : 'false');
+      } catch (e) {}
+      updateSidebarCollapseUI(collapsed);
+    }
+
+    function toggleSidebarCollapse() {
+      const next = !document.documentElement.classList.contains('sidebar-collapsed');
+      setSidebarCollapsed(next);
+    }
+
+    function initSidebarCollapse() {
+      const collapsed = document.documentElement.classList.contains('sidebar-collapsed');
+      updateSidebarCollapseUI(collapsed);
+    }
+
     function openMobileSidebar() {
       closeSpeedDial();
       document.getElementById('sidebar').classList.remove('-translate-x-full');
@@ -6112,7 +6211,7 @@
       openModal('confirmModal');
     }
 
-    // 鍵盤快捷鍵（含 斷捨離.ᐟ 方向鍵與 Z / Backspace 復原）
+    // 鍵盤快捷鍵（含 斷捨離.ᐟ 方向鍵、Z / Backspace 復原與 [ 切換側欄收合）
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeSpeedDial();
@@ -6129,9 +6228,15 @@
         return;
       }
 
-      // 斷捨離.ᐟ 滑卡模式快捷鍵
       const anyModalOpen = ['folderModal', 'duplicateModal', 'syncModal', 'bookmarkModal', 'excelModal', 'batchModal', 'confirmModal', 'platformModal']
         .some(id => !document.getElementById(id).classList.contains('hidden'));
+      if (e.key === '[' && !inInput && !anyModalOpen && !e.ctrlKey && !e.metaKey && !e.altKey && window.innerWidth >= 1024) {
+        e.preventDefault();
+        toggleSidebarCollapse();
+        return;
+      }
+
+      // 斷捨離.ᐟ 滑卡模式快捷鍵
       if (!inInput && !anyModalOpen && state.activeView === 'declutter' && state.declutter.phase === 'playing') {
         if (e.key === 'ArrowLeft') { e.preventDefault(); triggerDeclutterAction('trash'); }
         else if (e.key === 'ArrowRight') { e.preventDefault(); triggerDeclutterAction('keep'); }
@@ -6142,6 +6247,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       initTheme();
+      initSidebarCollapse();
       initFolderModalPickers();
       initTouchFolderDrag();
       initTouchPillDrag();
