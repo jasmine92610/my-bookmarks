@@ -56,219 +56,145 @@
     };
   </script>
 
-  <!-- 連結獨立樣式表 -->
+  <!-- 連結獨立樣式表（需與 index.html 放在同一層資料夾） -->
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sageSoft selection:text-ink">
 
-  <!-- =========================================================
-       獨立登入畫面（未綁定雲端且未選擇本機模式時顯示）
-  ========================================================== -->
-  <div id="loginScreen" class="hidden min-h-screen flex flex-col justify-between p-4 sm:p-6">
-    <!-- 右上角深淺色切換鈕 -->
-    <div class="flex justify-end max-w-5xl w-full mx-auto">
-      <button type="button" onclick="toggleTheme()" class="theme-toggle-btn sketch-btn bg-white text-ink w-10 h-10 rounded-2xl flex items-center justify-center text-base" title="切換深色／日間模式" aria-label="切換深色／日間模式">
-        🌙
-      </button>
-    </div>
+  <!-- 手機版側邊欄遮罩 -->
+  <div id="mobileOverlay" class="fixed inset-0 bg-ink/30 backdrop-blur-[2px] z-30 hidden lg:hidden transition-opacity" onclick="closeMobileSidebar()"></div>
 
-    <!-- 中央溫潤手帳風登入卡片 -->
-    <div class="w-full max-w-md mx-auto my-auto py-4">
-      <div class="sketch-card rounded-3xl p-6 sm:p-8 space-y-6">
-        <!-- 品牌標頭 -->
-        <div class="text-center space-y-2">
-          <div class="w-16 h-16 mx-auto rounded-3xl bg-sageSoft border-[1.5px] border-sage/30 flex items-center justify-center text-3xl shadow-sm">
+  <div class="flex flex-1 min-h-screen max-w-[1520px] w-full mx-auto">
+
+    <!-- ==========================================
+         左側導覽欄（桌機固定、手機抽屜）
+    =========================================== -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-paper/95 backdrop-blur-md border-r border-sandBorder flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <!-- 品牌標題區 -->
+      <div class="px-5 pt-5 pb-3.5 flex items-center justify-between border-b border-dashed border-sandBorder">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-sageSoft border border-sage/30 flex items-center justify-center text-xl shadow-sm">
             📑
           </div>
-          <h1 class="font-display font-bold text-2xl tracking-wide text-ink">拾光書籤</h1>
-          <p class="text-xs text-inkLight leading-relaxed">個人收藏手帳・Google 試算表雲端雙向同步</p>
+          <div>
+            <h1 class="font-display font-bold text-lg tracking-wide text-ink leading-tight">拾光書籤</h1>
+            <p class="text-[11px] text-inkLight">本機手帳・雲端同步</p>
+          </div>
         </div>
+        <button onclick="closeMobileSidebar()" class="lg:hidden p-2 rounded-xl text-inkLight hover:bg-sand" aria-label="關閉選單">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
 
-        <!-- 登入驗證表單（僅在未登入時顯示，驗證通過即清空並隱藏） -->
-        <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold text-ink mb-1.5">Apps Script 網頁應用程式網址 <span class="text-berry">*</span></label>
-            <input type="url" id="loginUrlInput" required autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 bg-white border border-sandBorder rounded-xl text-sm font-mono focus:outline-none focus:border-sage" />
-          </div>
+      <!-- 系統導覽視圖 -->
+      <div class="px-3 py-3 space-y-1 border-b border-dashed border-sandBorder/70">
+        <button onclick="selectView('all')" data-nav-btn="all" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
+          <span class="flex items-center gap-2.5"><span>🗂️</span><span>全部收藏</span></span>
+          <span id="count-all" class="text-xs px-2 py-0.5 rounded-full bg-sand text-inkLight font-medium">0</span>
+        </button>
 
-          <div>
-            <label class="block text-xs font-semibold text-ink mb-1.5">專屬通關密碼（SECRET_KEY） <span class="text-berry">*</span></label>
-            <div class="relative">
-              <input type="password" id="loginKeyInput" required autocomplete="off" placeholder="請輸入你在 Apps Script 設定的密碼" class="w-full pl-3.5 pr-11 py-2.5 bg-white border border-sandBorder rounded-xl text-sm focus:outline-none focus:border-sage" />
-              <button type="button" onclick="toggleLoginKeyVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-inkLight hover:bg-sand" title="顯示／隱藏密碼">
-                👁️
-              </button>
-            </div>
-          </div>
+        <button onclick="selectView('starred')" data-nav-btn="starred" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
+          <span class="flex items-center gap-2.5"><span>⭐</span><span>精選星號</span></span>
+          <span id="count-starred" class="text-xs px-2 py-0.5 rounded-full bg-sand text-inkLight font-medium">0</span>
+        </button>
 
-          <div id="loginErrorBox" class="hidden rounded-2xl p-3 bg-berrySoft border border-berry/30 text-xs text-berry leading-relaxed"></div>
+        <button onclick="selectView('stray')" data-nav-btn="stray" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
+          <span class="flex items-center gap-2.5"><span>🍃</span><span>流浪收藏</span></span>
+          <span id="count-stray" class="text-xs px-2 py-0.5 rounded-full bg-apricotSoft text-apricotDark font-bold">0</span>
+        </button>
 
-          <div class="space-y-2.5 pt-1">
-            <button type="submit" id="loginSubmitBtn" class="sketch-btn-primary w-full py-3 px-4 rounded-2xl text-sm font-bold flex items-center justify-center gap-2">
-              <span>☁️</span><span>登入並驗證同步</span>
-            </button>
-            <button type="button" onclick="enterLocalMode()" class="sketch-btn w-full bg-white text-inkLight hover:text-ink py-2.5 px-4 rounded-2xl text-xs font-semibold flex items-center justify-center gap-1.5">
-              <span>📖</span><span>先以本機模式進入</span>
-            </button>
-          </div>
-        </form>
+        <button onclick="selectView('declutter')" data-nav-btn="declutter" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
+          <span class="flex items-center gap-2.5"><span>✨</span><span>斷捨離.ᐟ</span></span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-apricotSoft text-apricotDark font-bold">滑卡清倉</span>
+        </button>
 
-        <div class="pt-3 border-t border-dashed border-sandBorder text-[11px] text-inkLight text-center leading-relaxed">
-          驗證通過後將自動隱藏連線網址與密碼，保護你的雲端資料庫隱私。
+        <button onclick="selectView('stats')" data-nav-btn="stats" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
+          <span class="flex items-center gap-2.5"><span>📊</span><span>收藏統計</span></span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-sageSoft text-sage font-semibold">分析</span>
+        </button>
+      </div>
+
+      <!-- 主資料夾標題與工具列 -->
+      <div class="px-4 pt-3 pb-1.5 flex items-center justify-between">
+        <span class="text-xs font-semibold tracking-wider text-inkLight" title="桌機可拖曳、手機可長按拖曳調整順序">主資料夾 <span class="font-normal opacity-75">· 拖曳排序</span></span>
+        <div class="flex items-center gap-1">
+          <button onclick="openFolderModal()" class="text-xs font-medium text-sage hover:text-ink flex items-center gap-0.5 px-2 py-1 rounded-lg hover:bg-sageSoft transition-colors" title="新增資料夾">
+            <span>＋</span>新增
+          </button>
         </div>
       </div>
-    </div>
 
-    <div class="text-center text-[11px] text-inkLight/75">
-      拾光書籤 ・ 私人手帳收藏管理系統
-    </div>
-  </div>
+      <!-- 主資料夾列表（前 5 大顯眼方塊 + 其餘資料夾） -->
+      <div id="folderTreeList" class="flex-1 overflow-y-auto px-2.5 pb-3 space-y-1.5">
+        <!-- 由 JS 動態渲染主資料夾 -->
+      </div>
 
-  <!-- =========================================================
-       主應用程式工作區（登入驗證通過或進入本機模式後顯示）
-  ========================================================== -->
-  <div id="appMainShell" class="hidden flex-1 flex-col min-h-screen">
-
-    <!-- 手機版側邊欄遮罩 -->
-    <div id="mobileOverlay" class="fixed inset-0 bg-ink/30 backdrop-blur-[2px] z-30 hidden lg:hidden transition-opacity" onclick="closeMobileSidebar()"></div>
-
-    <div class="flex flex-1 min-h-screen max-w-[1520px] w-full mx-auto">
-
-      <!-- ==========================================
-           左側導覽欄（桌機固定、手機抽屜）
-      =========================================== -->
-      <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-paper/95 backdrop-blur-md border-r border-sandBorder flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
-        <!-- 品牌標題區 -->
-        <div class="px-5 pt-5 pb-3.5 flex items-center justify-between border-b border-dashed border-sandBorder">
-          <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-2xl bg-sageSoft border border-sage/30 flex items-center justify-center text-xl shadow-sm">
-              📑
-            </div>
-            <div>
-              <h1 class="font-display font-bold text-lg tracking-wide text-ink leading-tight">拾光書籤</h1>
-              <p class="text-[11px] text-inkLight">本機手帳・雲端同步</p>
-            </div>
-          </div>
-          <button onclick="closeMobileSidebar()" class="lg:hidden p-2 rounded-xl text-inkLight hover:bg-sand" aria-label="關閉選單">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      <!-- 清理工具區（重複掃描 & 7 天垃圾桶） -->
+      <div class="px-3 py-2 border-t border-dashed border-sandBorder/80 space-y-1">
+        <div class="px-2 text-[10px] font-semibold tracking-wider text-inkLight uppercase">清理工具</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="openDuplicateScannerModal()" class="flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl text-xs font-medium text-inkLight hover:text-ink hover:bg-sand/80 border border-transparent hover:border-sandBorder transition-colors">
+            <span>🔍</span><span>重複掃描</span>
+          </button>
+          <button onclick="selectView('trash')" data-nav-btn="trash" class="nav-item flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl text-xs font-medium text-inkLight hover:text-berry hover:bg-berrySoft/60 border border-transparent transition-colors">
+            <span>🗑️</span><span>垃圾桶</span>
+            <span id="count-trash" class="text-[10px] px-1.5 py-0.2 rounded-full bg-sand text-inkLight">0</span>
           </button>
         </div>
+      </div>
 
-        <!-- 系統導覽視圖（新增「📁 資料夾總覽」置於「全部收藏」下方） -->
-        <div class="px-3 py-3 space-y-1 border-b border-dashed border-sandBorder/70">
-          <button onclick="selectView('all')" data-nav-btn="all" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-            <span class="flex items-center gap-2.5"><span>🗂️</span><span>全部收藏</span></span>
-            <span id="count-all" class="text-xs px-2 py-0.5 rounded-full bg-sand text-inkLight font-medium">0</span>
-          </button>
-
-          <button onclick="selectView('overview')" data-nav-btn="overview" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-            <span class="flex items-center gap-2.5"><span>📁</span><span>資料夾總覽</span></span>
-            <span id="count-folders" class="text-xs px-2 py-0.5 rounded-full bg-sand text-inkLight font-medium">0</span>
-          </button>
-
-          <button onclick="selectView('starred')" data-nav-btn="starred" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-            <span class="flex items-center gap-2.5"><span>⭐</span><span>精選星號</span></span>
-            <span id="count-starred" class="text-xs px-2 py-0.5 rounded-full bg-sand text-inkLight font-medium">0</span>
-          </button>
-
-          <button onclick="selectView('stray')" data-nav-btn="stray" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-            <span class="flex items-center gap-2.5"><span>🍃</span><span>流浪收藏</span></span>
-            <span id="count-stray" class="text-xs px-2 py-0.5 rounded-full bg-apricotSoft text-apricotDark font-bold">0</span>
-          </button>
-
-          <button onclick="selectView('declutter')" data-nav-btn="declutter" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-            <span class="flex items-center gap-2.5"><span>✨</span><span>斷捨離.ᐟ</span></span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-apricotSoft text-apricotDark font-bold">滑卡清倉</span>
-          </button>
-
-          <button onclick="selectView('stats')" data-nav-btn="stats" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-            <span class="flex items-center gap-2.5"><span>📊</span><span>收藏統計</span></span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-sageSoft text-sage font-semibold">分析</span>
-          </button>
-        </div>
-
-        <!-- 主資料夾標題與工具列（精簡清單快速跳轉 + 拖曳排序） -->
-        <div class="px-4 pt-3 pb-1.5 flex items-center justify-between">
-          <span class="text-xs font-semibold tracking-wider text-inkLight" title="桌機可拖曳、手機可長按拖曳調整順序">主資料夾 <span class="font-normal opacity-75">· 拖曳排序</span></span>
-          <div class="flex items-center gap-1">
-            <button onclick="openFolderModal()" class="text-xs font-medium text-sage hover:text-ink flex items-center gap-0.5 px-2 py-1 rounded-lg hover:bg-sageSoft transition-colors" title="新增資料夾">
-              <span>＋</span>新增
-            </button>
-          </div>
-        </div>
-
-        <!-- 精簡主資料夾快速跳轉清單 -->
-        <div id="folderTreeList" class="flex-1 overflow-y-auto px-2.5 pb-3 space-y-0.5">
-          <!-- 由 JS 動態渲染精簡主資料夾清單 -->
-        </div>
-
-        <!-- 清理工具區（重複掃描 & 7 天垃圾桶） -->
-        <div class="px-3 py-2 border-t border-dashed border-sandBorder/80 space-y-1">
-          <div class="px-2 text-[10px] font-semibold tracking-wider text-inkLight uppercase">清理工具</div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button onclick="openDuplicateScannerModal()" class="flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl text-xs font-medium text-inkLight hover:text-ink hover:bg-sand/80 border border-transparent hover:border-sandBorder transition-colors">
-              <span>🔍</span><span>重複掃描</span>
-            </button>
-            <button onclick="selectView('trash')" data-nav-btn="trash" class="nav-item flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl text-xs font-medium text-inkLight hover:text-berry hover:bg-berrySoft/60 border border-transparent transition-colors">
-              <span>🗑️</span><span>垃圾桶</span>
-              <span id="count-trash" class="text-[10px] px-1.5 py-0.2 rounded-full bg-sand text-inkLight">0</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 底部雲端連線狀態卡與本機備份區（已登入狀態下完全隱藏網址與密碼） -->
-        <div class="p-3 border-t border-dashed border-sandBorder bg-sand/45 space-y-2">
-          <div class="bg-paper border border-sandBorder rounded-2xl p-2.5 space-y-2 shadow-sm">
-            <button onclick="handleCloudStatusCardClick()" class="w-full flex items-center justify-between gap-2 text-left group">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="relative flex h-2.5 w-2.5 shrink-0">
-                  <span id="syncDotPing" class="hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-sage opacity-75"></span>
-                  <span id="syncDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-sage"></span>
-                </span>
-                <div class="min-w-0">
-                  <div id="syncStatusTitle" class="text-xs font-bold text-ink group-hover:text-sage transition-colors flex items-center gap-1">
-                    <span>☁️</span><span>雲端空間已連線</span>
-                  </div>
-                  <div id="syncStatusSubtext" class="text-[10px] text-inkLight truncate">點擊管理同步或登出</div>
-                </div>
+      <!-- 底部雲端同步與本機備份區 -->
+      <div class="p-3 border-t border-dashed border-sandBorder bg-sand/45 space-y-2">
+        <div class="bg-paper border border-sandBorder rounded-2xl p-2.5 space-y-2 shadow-sm">
+          <button onclick="openSyncModal()" class="w-full flex items-center justify-between gap-2 text-left group">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="relative flex h-2.5 w-2.5 shrink-0">
+                <span id="syncDotPing" class="hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-sage opacity-75"></span>
+                <span id="syncDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-apricot"></span>
+              </span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-ink group-hover:text-sage transition-colors">☁️ 雲端同步設定</div>
+                <div id="syncStatusSubtext" class="text-[10px] text-inkLight truncate">尚未設定試算表網址</div>
               </div>
-              <svg class="w-4 h-4 text-inkLight group-hover:text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-            </button>
-
-            <div id="quickSyncActions" class="grid grid-cols-2 gap-1.5 pt-1 border-t border-dashed border-sandBorder">
-              <button id="quickUploadBtn" onclick="syncUploadToCloud()" class="sketch-btn bg-sageSoft/85 hover:bg-sageSoft text-ink text-[11px] font-semibold py-1.5 px-2 rounded-xl flex items-center justify-center gap-1">
-                <span class="sync-btn-icon">⬆️</span><span>上傳</span>
-              </button>
-              <button id="quickDownloadBtn" onclick="syncDownloadFromCloud()" class="sketch-btn bg-apricotSoft/85 hover:bg-apricotSoft text-ink text-[11px] font-semibold py-1.5 px-2 rounded-xl flex items-center justify-center gap-1">
-                <span class="sync-btn-icon">⬇️</span><span>下載</span>
-              </button>
             </div>
-          </div>
+            <svg class="w-4 h-4 text-inkLight group-hover:text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
 
-          <!-- 本機 JSON 備份 -->
-          <div class="grid grid-cols-2 gap-1.5">
-            <button onclick="exportJsonBackup()" class="sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1">
-              <span class="text-sage">↓</span> 匯出 JSON
+          <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-dashed border-sandBorder">
+            <button id="quickUploadBtn" onclick="syncUploadToCloud()" class="sketch-btn bg-sageSoft/85 hover:bg-sageSoft text-ink text-[11px] font-semibold py-1.5 px-2 rounded-xl flex items-center justify-center gap-1">
+              <span class="sync-btn-icon">⬆️</span><span>上傳</span>
             </button>
-            <button onclick="triggerJsonImport()" class="sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1">
-              <span class="text-apricotDark">↑</span> 還原 JSON
+            <button id="quickDownloadBtn" onclick="syncDownloadFromCloud()" class="sketch-btn bg-apricotSoft/85 hover:bg-apricotSoft text-ink text-[11px] font-semibold py-1.5 px-2 rounded-xl flex items-center justify-center gap-1">
+              <span class="sync-btn-icon">⬇️</span><span>下載</span>
             </button>
           </div>
-
-          <!-- 隱藏的檔案選擇器 -->
-          <input type="file" id="jsonImportInput" accept=".json" class="hidden" onchange="handleJsonImportFile(event)" />
-          <input type="file" id="htmlBookmarkInput" accept=".html,.htm" class="hidden" onchange="handleHtmlBookmarkFile(event)" />
-          <input type="file" id="excelQuickInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelFileSelected(event)" />
         </div>
-      </aside>
 
-      <!-- ==========================================
-           右側主要工作區
-      =========================================== -->
-      <main class="flex-1 flex flex-col min-w-0">
+        <!-- 本機 JSON 備份 -->
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="exportJsonBackup()" class="sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1">
+            <span class="text-sage">↓</span> 匯出 JSON
+          </button>
+          <button onclick="triggerJsonImport()" class="sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1">
+            <span class="text-apricotDark">↑</span> 還原 JSON
+          </button>
+        </div>
 
-        <!-- 精簡頂部列（僅保留手機選單鈕、搜尋框與深淺色切換鈕） -->
-        <header class="sticky top-0 z-20 bg-paper/92 backdrop-blur-md border-b border-sandBorder px-4 sm:px-6 lg:px-8 py-3.5">
+        <!-- 隱藏的檔案選擇器 -->
+        <input type="file" id="jsonImportInput" accept=".json" class="hidden" onchange="handleJsonImportFile(event)" />
+        <input type="file" id="htmlBookmarkInput" accept=".html,.htm" class="hidden" onchange="handleHtmlBookmarkFile(event)" />
+        <input type="file" id="excelQuickInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelFileSelected(event)" />
+      </div>
+    </aside>
+
+    <!-- ==========================================
+         右側主要工作區
+    =========================================== -->
+    <main class="flex-1 flex flex-col min-w-0">
+
+      <!-- 頂部搜尋與操作列 -->
+      <header class="sticky top-0 z-20 bg-paper/92 backdrop-blur-md border-b border-sandBorder px-4 sm:px-6 lg:px-8 py-3.5">
+        <div class="flex flex-col gap-2.5">
           <div class="flex items-center gap-2.5">
             <button onclick="openMobileSidebar()" class="lg:hidden p-2.5 rounded-xl bg-white border border-sandBorder text-ink hover:bg-sand shrink-0" aria-label="開啟資料夾選單">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -289,287 +215,231 @@
               </button>
             </div>
 
-            <!-- 深色／日間模式切換鈕 -->
-            <button onclick="toggleTheme()" class="theme-toggle-btn sketch-btn bg-white text-ink w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0" title="切換深色／日間模式" aria-label="切換深色／日間模式">
-              🌙
+            <!-- 桌機操作按鈕群 -->
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="openExcelModal()" class="sketch-btn-apricot hidden sm:flex items-center gap-1.5 text-sm font-semibold px-3.5 py-2.5 rounded-2xl" title="匯入 Excel / CSV">
+                <span>📊</span><span>匯入 Excel</span>
+              </button>
+              <button onclick="openBatchModal()" class="sketch-btn hidden md:flex items-center gap-1.5 bg-white text-ink text-sm font-medium px-3 py-2.5 rounded-2xl" title="批次貼上網址">
+                <span>📋</span><span class="hidden xl:inline">批次貼上</span>
+              </button>
+              <button onclick="triggerHtmlBookmarkImport()" class="sketch-btn hidden md:flex items-center gap-1.5 bg-white text-ink text-sm font-medium px-3 py-2.5 rounded-2xl" title="匯入瀏覽器書籤">
+                <span>🔖</span><span class="hidden xl:inline">匯入書籤</span>
+              </button>
+              <button onclick="openBookmarkModal()" class="sketch-btn-primary flex items-center gap-1.5 text-sm font-medium px-4 py-2.5 rounded-2xl">
+                <span>＋</span><span>新增<span class="hidden sm:inline">收藏</span></span>
+              </button>
+              <!-- 深色／日間模式切換鈕 -->
+              <button onclick="toggleTheme()" class="theme-toggle-btn sketch-btn bg-white text-ink w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0" title="切換深色／日間模式" aria-label="切換深色／日間模式">
+                🌙
+              </button>
+            </div>
+          </div>
+
+          <!-- 手機快捷匯入列 -->
+          <div class="flex md:hidden items-center gap-2 overflow-x-auto pb-0.5">
+            <button onclick="openExcelModal()" class="shrink-0 sketch-btn-apricot text-xs font-semibold py-1.5 px-3 rounded-xl flex items-center gap-1">📊 匯入 Excel / CSV</button>
+            <button onclick="openBatchModal()" class="shrink-0 sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-3 rounded-xl flex items-center gap-1">📋 批次貼上</button>
+            <button onclick="triggerHtmlBookmarkImport()" class="shrink-0 sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-3 rounded-xl flex items-center gap-1">🔖 匯入書籤</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ==========================================
+           主內容區（動態切換：書籤列表 / 流浪整理 / 斷捨離 / 垃圾桶 / 統計）
+      =========================================== -->
+      <div class="flex-1 px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+        <!-- 批次管理浮動工具列（開啟批次選取模式時顯示） -->
+        <div id="batchSelectBar" class="hidden sticky top-[76px] z-20 bg-ink text-paper rounded-2xl px-4 py-3 shadow-lg flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 text-sm">
+            <span class="font-bold">☑️ 已選取 <span id="batchSelectedCount" class="text-apricot">0</span> 筆</span>
+            <button onclick="toggleSelectAllVisible()" id="batchSelectAllBtn" class="text-xs px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition-colors">全選目前項目</button>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="batchMoveFolderSelect" class="bg-white text-ink text-xs font-medium rounded-xl px-2.5 py-1.5 focus:outline-none"></select>
+            <button onclick="executeBatchMove()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-sage text-white hover:opacity-90 transition-opacity">移動至此資料夾</button>
+            <button onclick="executeBatchDelete()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-berry text-white hover:opacity-90 transition-opacity">移至垃圾桶</button>
+            <button onclick="toggleBatchSelectMode(false)" class="text-xs px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25">完成</button>
+          </div>
+        </div>
+
+        <!-- 視圖 A：一般收藏列表視圖（全部 / 星號 / 單一資料夾 / 流浪清單模式） -->
+        <section id="bookmarksViewSection" class="space-y-4">
+          <!-- 當前視圖標題 + 工具列 -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span id="currentViewEmoji" class="text-2xl shrink-0">🗂️</span>
+              <div class="min-w-0">
+                <h2 id="currentViewTitle" class="font-display font-bold text-xl text-ink truncate">全部收藏</h2>
+                <p id="currentViewMeta" class="text-xs text-inkLight">共 0 筆收藏</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap self-end sm:self-auto">
+              <!-- 流浪收藏專用：切換回快速整理模式 -->
+              <button id="switchToTriageBtn" onclick="setStrayDisplayMode('triage')" class="hidden sketch-btn-apricot text-xs font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1">
+                <span>⚡</span> 快速整理模式
+              </button>
+
+              <!-- 批次選取開關 -->
+              <button id="batchToggleBtn" onclick="toggleBatchSelectMode()" class="sketch-btn bg-white text-ink text-xs font-medium px-3 py-1.5 rounded-xl flex items-center gap-1">
+                <span>☑️</span> 批次選取
+              </button>
+
+              <!-- 排序選單 -->
+              <select id="sortSelect" onchange="handleSortChange(this.value)" class="bg-white border border-sandBorder rounded-xl px-2.5 py-1.5 text-xs font-medium text-ink focus:outline-none focus:border-sage cursor-pointer">
+                <option value="addedNewest">最新到最舊</option>
+                <option value="addedOldest">最舊到最新</option>
+                <option value="postNewest">發布時間：新到舊</option>
+                <option value="postOldest">發布時間：舊到新</option>
+                <option value="titleAsc">標題 A-Z</option>
+              </select>
+
+              <!-- 卡片／清單切換 -->
+              <div class="flex items-center bg-sand p-1 rounded-xl border border-sandBorder">
+                <button onclick="setViewMode('card')" id="viewBtn-card" class="p-1.5 rounded-lg transition-colors" title="卡片檢視">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                </button>
+                <button onclick="setViewMode('list')" id="viewBtn-list" class="p-1.5 rounded-lg transition-colors" title="清單檢視">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 來源平台篩選列 -->
+          <div id="platformFilters" class="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1"></div>
+
+          <!-- 前 5 大主資料夾方塊 / 子資料夾與麵包屑 -->
+          <div id="folderShowcaseSection" class="hidden space-y-2.5"></div>
+
+          <!-- 標籤篩選列（支援多選重複點選、超過 10 個自動折疊） -->
+          <div id="tagFilterBar" class="hidden bg-sand/55 border border-sandBorder rounded-2xl px-3.5 py-2.5 space-y-2"></div>
+
+          <!-- 收藏卡片／清單容器 -->
+          <div id="bookmarksContainer"></div>
+
+          <!-- 分頁控制列 -->
+          <div id="paginationBar" class="hidden pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-dashed border-sandBorder"></div>
+
+          <!-- 空狀態 -->
+          <div id="emptyState" class="hidden py-14 px-4 text-center">
+            <div class="w-20 h-20 mx-auto mb-4 rounded-3xl bg-sand border border-dashed border-sandBorder flex items-center justify-center text-3xl">🌿</div>
+            <h3 id="emptyStateTitle" class="font-display font-bold text-lg text-ink mb-1">這裡還空空的喔</h3>
+            <p id="emptyStateDesc" class="text-sm text-inkLight max-w-md mx-auto mb-5">你可以新增單筆收藏、批次貼上網址，或匯入 Excel / CSV 收藏清單！</p>
+            <div class="flex items-center justify-center gap-2.5 flex-wrap">
+              <button onclick="openExcelModal()" class="sketch-btn-apricot text-sm font-semibold px-4 py-2.5 rounded-2xl inline-flex items-center gap-1.5"><span>📊</span> 匯入 Excel / CSV</button>
+              <button onclick="openBookmarkModal()" class="sketch-btn-primary text-sm font-medium px-4 py-2.5 rounded-2xl inline-flex items-center gap-1.5"><span>＋</span> 新增收藏</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 視圖 B：流浪收藏快速整理模式 -->
+        <section id="strayTriageSection" class="hidden space-y-5 max-w-4xl mx-auto">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">🍃</span>
+              <div>
+                <h2 class="font-display font-bold text-xl text-ink">流浪收藏・快速整理模式</h2>
+                <p id="triageProgressText" class="text-xs text-inkLight">點選下方資料夾即可秒速歸類並自動跳下一則</p>
+              </div>
+            </div>
+            <button onclick="setStrayDisplayMode('list')" class="sketch-btn bg-white text-ink text-xs font-medium px-3.5 py-2 rounded-xl self-end sm:self-auto flex items-center gap-1.5">
+              <span>📋</span> 切換為一般清單
             </button>
           </div>
-        </header>
 
-        <!-- ==========================================
-             主內容區（動態切換：書籤列表 / 主資料夾總覽 Bento / 流浪整理 / 斷捨離 / 垃圾桶 / 統計）
-        =========================================== -->
-        <div class="flex-1 px-4 sm:px-6 lg:px-8 py-5 pb-28 space-y-5">
+          <div id="triageCardContainer"></div>
+        </section>
 
-          <!-- 批次管理浮動工具列（開啟批次選取模式時顯示） -->
-          <div id="batchSelectBar" class="hidden sticky top-[76px] z-20 bg-ink text-paper rounded-2xl px-4 py-3 shadow-lg flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 text-sm">
-              <span class="font-bold">☑️ 已選取 <span id="batchSelectedCount" class="text-apricot">0</span> 筆</span>
-              <button onclick="toggleSelectAllVisible()" id="batchSelectAllBtn" class="text-xs px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition-colors">全選目前項目</button>
+        <!-- 視圖 C：垃圾桶（保留 7 天） -->
+        <section id="trashSection" class="hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">🗑️</span>
+              <div>
+                <h2 class="font-display font-bold text-xl text-ink">垃圾桶</h2>
+                <p id="trashMetaText" class="text-xs text-inkLight">刪除的收藏會保留 7 天，到期後自動永久清除</p>
+              </div>
             </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <select id="batchMoveFolderSelect" class="bg-white text-ink text-xs font-medium rounded-xl px-2.5 py-1.5 focus:outline-none"></select>
-              <button onclick="executeBatchMove()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-sage text-white hover:opacity-90 transition-opacity">移動至此資料夾</button>
-              <button onclick="executeBatchDelete()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-berry text-white hover:opacity-90 transition-opacity">移至垃圾桶</button>
-              <button onclick="toggleBatchSelectMode(false)" class="text-xs px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25">完成</button>
+            <div id="trashHeaderActions" class="flex items-center gap-2 self-end sm:self-auto">
+              <button onclick="restoreAllTrash()" class="sketch-btn bg-sageSoft text-ink text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1">
+                <span>↩️</span> 全部復原
+              </button>
+              <button onclick="confirmEmptyTrash()" class="sketch-btn bg-berrySoft text-berry text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1">
+                <span>🔥</span> 清空垃圾桶
+              </button>
             </div>
           </div>
 
-          <!-- 視圖 A：一般收藏列表視圖（全部 / 星號 / 單一資料夾 / 流浪清單模式） -->
-          <section id="bookmarksViewSection" class="space-y-4">
-            <!-- 當前視圖標題 + 工具列 -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span id="currentViewEmoji" class="text-2xl shrink-0">🗂️</span>
-                <div class="min-w-0">
-                  <h2 id="currentViewTitle" class="font-display font-bold text-xl text-ink truncate">全部收藏</h2>
-                  <p id="currentViewMeta" class="text-xs text-inkLight">共 0 筆收藏</p>
-                </div>
-              </div>
+          <div id="trashListContainer" class="space-y-2.5"></div>
+        </section>
 
-              <div class="flex items-center gap-2 flex-wrap self-end sm:self-auto">
-                <!-- 流浪收藏專用：切換回快速整理模式 -->
-                <button id="switchToTriageBtn" onclick="setStrayDisplayMode('triage')" class="hidden sketch-btn-apricot text-xs font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1">
-                  <span>⚡</span> 快速整理模式
-                </button>
+        <!-- 視圖 D2：斷捨離.ᐟ（滑卡清倉模式） -->
+        <section id="declutterSection" class="hidden max-w-2xl mx-auto space-y-5 pb-8"></section>
 
-                <!-- 批次選取開關 -->
-                <button id="batchToggleBtn" onclick="toggleBatchSelectMode()" class="sketch-btn bg-white text-ink text-xs font-medium px-3 py-1.5 rounded-xl flex items-center gap-1">
-                  <span>☑️</span> 批次選取
-                </button>
-
-                <!-- 排序選單 -->
-                <select id="sortSelect" onchange="handleSortChange(this.value)" class="bg-white border border-sandBorder rounded-xl px-2.5 py-1.5 text-xs font-medium text-ink focus:outline-none focus:border-sage cursor-pointer">
-                  <option value="addedNewest">最新到最舊</option>
-                  <option value="addedOldest">最舊到最新</option>
-                  <option value="postNewest">發布時間：新到舊</option>
-                  <option value="postOldest">發布時間：舊到新</option>
-                  <option value="titleAsc">標題 A-Z</option>
-                </select>
-
-                <!-- 卡片／清單切換 -->
-                <div class="flex items-center bg-sand p-1 rounded-xl border border-sandBorder">
-                  <button onclick="setViewMode('card')" id="viewBtn-card" class="p-1.5 rounded-lg transition-colors" title="卡片檢視">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-                  </button>
-                  <button onclick="setViewMode('list')" id="viewBtn-list" class="p-1.5 rounded-lg transition-colors" title="清單檢視">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                  </button>
-                </div>
+        <!-- 視圖 D：收藏統計儀表板 -->
+        <section id="statsSection" class="hidden space-y-5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">📊</span>
+              <div>
+                <h2 class="font-display font-bold text-xl text-ink">收藏統計儀表板</h2>
+                <p class="text-xs text-inkLight">追蹤你的收藏成長趨勢、資料夾占比、來源平台與媒體類型</p>
               </div>
             </div>
+          </div>
 
-            <!-- 來源平台篩選列 -->
-            <div id="platformFilters" class="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1"></div>
+          <div id="statsKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
 
-            <!-- 子資料夾與麵包屑（僅在點進主資料夾後顯示；全部收藏頁不再顯示前 5 大方塊） -->
-            <div id="folderShowcaseSection" class="hidden space-y-2.5"></div>
-
-            <!-- 標籤篩選列（支援多選重複點選、超過 10 個自動折疊） -->
-            <div id="tagFilterBar" class="hidden bg-sand/55 border border-sandBorder rounded-2xl px-3.5 py-2.5 space-y-2"></div>
-
-            <!-- 收藏卡片／清單容器 -->
-            <div id="bookmarksContainer"></div>
-
-            <!-- 分頁控制列 -->
-            <div id="paginationBar" class="hidden pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-dashed border-sandBorder"></div>
-
-            <!-- 空狀態 -->
-            <div id="emptyState" class="hidden py-14 px-4 text-center">
-              <div class="w-20 h-20 mx-auto mb-4 rounded-3xl bg-sand border border-dashed border-sandBorder flex items-center justify-center text-3xl">🌿</div>
-              <h3 id="emptyStateTitle" class="font-display font-bold text-lg text-ink mb-1">這裡還空空的喔</h3>
-              <p id="emptyStateDesc" class="text-sm text-inkLight max-w-md mx-auto mb-5">點擊右下角的「＋」按鈕，即可新增收藏、批次貼上網址或匯入 Excel 清單！</p>
-              <div class="flex items-center justify-center gap-2.5 flex-wrap">
-                <button onclick="openExcelModal()" class="sketch-btn-apricot text-sm font-semibold px-4 py-2.5 rounded-2xl inline-flex items-center gap-1.5"><span>📊</span> 匯入 Excel / CSV</button>
-                <button onclick="openBookmarkModal()" class="sketch-btn-primary text-sm font-medium px-4 py-2.5 rounded-2xl inline-flex items-center gap-1.5"><span>＋</span> 新增收藏</button>
-              </div>
-            </div>
-          </section>
-
-          <!-- 視圖 A2：主資料夾總覽頁（Bento 便當盒格局展開） -->
-          <section id="overviewSection" class="hidden space-y-4">
+          <div class="sketch-card rounded-3xl p-5 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <span class="text-2xl">📁</span>
-                <div>
-                  <h2 class="font-display font-bold text-xl text-ink">主資料夾總覽</h2>
-                  <p id="overviewMetaText" class="text-xs text-inkLight">滑鼠移入任一便當盒自動展開子分類與最新收藏預覽</p>
-                </div>
+              <div>
+                <h3 class="font-display font-bold text-base text-ink flex items-center gap-1.5"><span>📈</span> 收藏新增量趨勢</h3>
+                <p id="statsTrendSubtitle" class="text-[11px] text-inkLight">統計近 7 週每週新增的收藏筆數</p>
               </div>
-              <button type="button" onclick="openFolderModal()" class="sketch-btn-primary text-xs font-semibold px-3.5 py-2 rounded-xl self-end sm:self-auto flex items-center gap-1">
-                <span>＋</span><span>新增主資料夾</span>
-              </button>
-            </div>
-
-            <!-- Bento Grid 容器 -->
-            <div id="bentoOverviewGrid" class="bento-grid"></div>
-          </section>
-
-          <!-- 視圖 B：流浪收藏快速整理模式 -->
-          <section id="strayTriageSection" class="hidden space-y-5 max-w-4xl mx-auto">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5">
-                <span class="text-2xl">🍃</span>
-                <div>
-                  <h2 class="font-display font-bold text-xl text-ink">流浪收藏・快速整理模式</h2>
-                  <p id="triageProgressText" class="text-xs text-inkLight">點選下方資料夾即可秒速歸類並自動跳下一則</p>
-                </div>
-              </div>
-              <button onclick="setStrayDisplayMode('list')" class="sketch-btn bg-white text-ink text-xs font-medium px-3.5 py-2 rounded-xl self-end sm:self-auto flex items-center gap-1.5">
-                <span>📋</span> 切換為一般清單
-              </button>
-            </div>
-
-            <div id="triageCardContainer"></div>
-          </section>
-
-          <!-- 視圖 C：垃圾桶（保留 7 天） -->
-          <section id="trashSection" class="hidden space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5">
-                <span class="text-2xl">🗑️</span>
-                <div>
-                  <h2 class="font-display font-bold text-xl text-ink">垃圾桶</h2>
-                  <p id="trashMetaText" class="text-xs text-inkLight">刪除的收藏會保留 7 天，到期後自動永久清除</p>
-                </div>
-              </div>
-              <div id="trashHeaderActions" class="flex items-center gap-2 self-end sm:self-auto">
-                <button onclick="restoreAllTrash()" class="sketch-btn bg-sageSoft text-ink text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1">
-                  <span>↩️</span> 全部復原
-                </button>
-                <button onclick="confirmEmptyTrash()" class="sketch-btn bg-berrySoft text-berry text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1">
-                  <span>🔥</span> 清空垃圾桶
-                </button>
+              <div class="flex items-center bg-sand p-1 rounded-xl border border-sandBorder self-start sm:self-auto">
+                <button type="button" onclick="setStatsTrendRange('week')" id="trendBtn-week" class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors">週</button>
+                <button type="button" onclick="setStatsTrendRange('month')" id="trendBtn-month" class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors">月</button>
+                <button type="button" onclick="setStatsTrendRange('year')" id="trendBtn-year" class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors">年</button>
               </div>
             </div>
+            <div id="statsTrendChart" class="h-44 flex items-end justify-between gap-2 pt-4 px-1"></div>
+          </div>
 
-            <div id="trashListContainer" class="space-y-2.5"></div>
-          </section>
-
-          <!-- 視圖 D2：斷捨離.ᐟ（滑卡清倉模式） -->
-          <section id="declutterSection" class="hidden max-w-2xl mx-auto space-y-5 pb-8"></section>
-
-          <!-- 視圖 D：收藏統計儀表板 -->
-          <section id="statsSection" class="hidden space-y-5">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5">
-                <span class="text-2xl">📊</span>
-                <div>
-                  <h2 class="font-display font-bold text-xl text-ink">收藏統計儀表板</h2>
-                  <p class="text-xs text-inkLight">追蹤你的收藏成長趨勢、資料夾占比、來源平台與媒體類型</p>
-                </div>
-              </div>
-            </div>
-
-            <div id="statsKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
-
-            <div class="sketch-card rounded-3xl p-5 space-y-4">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <h3 class="font-display font-bold text-base text-ink flex items-center gap-1.5"><span>📈</span> 收藏新增量趨勢</h3>
-                  <p id="statsTrendSubtitle" class="text-[11px] text-inkLight">統計近 7 週每週新增的收藏筆數</p>
-                </div>
-                <div class="flex items-center bg-sand p-1 rounded-xl border border-sandBorder self-start sm:self-auto">
-                  <button type="button" onclick="setStatsTrendRange('week')" id="trendBtn-week" class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors">週</button>
-                  <button type="button" onclick="setStatsTrendRange('month')" id="trendBtn-month" class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors">月</button>
-                  <button type="button" onclick="setStatsTrendRange('year')" id="trendBtn-year" class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors">年</button>
-                </div>
-              </div>
-              <div id="statsTrendChart" class="h-44 flex items-end justify-between gap-2 pt-4 px-1"></div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div class="sketch-card rounded-3xl p-5 space-y-3.5">
-                <div class="flex items-center justify-between gap-2">
-                  <h3 class="font-display font-bold text-base text-ink flex items-center gap-1.5"><span>🍩</span> 主資料夾占比</h3>
-                  <span class="text-[11px] text-inkLight">點擊色塊可切進資料夾</span>
-                </div>
-                <div id="statsFolderDist" class="relative"></div>
-              </div>
-
-              <div class="space-y-4">
-                <div class="sketch-card rounded-3xl p-5 space-y-3">
-                  <h3 class="font-display font-bold text-base text-ink flex items-center gap-1.5"><span>🌐</span> 收藏來源分布</h3>
-                  <div id="statsSourceDist" class="space-y-2.5"></div>
-                </div>
-                <div class="sketch-card rounded-3xl p-5 space-y-3">
-                  <h3 class="font-display font-bold text-base text-ink flex items-center gap-1.5"><span>🎨</span> 媒體類型分布</h3>
-                  <div id="statsMediaDist" class="space-y-2.5"></div>
-                </div>
-              </div>
-            </div>
-
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="sketch-card rounded-3xl p-5 space-y-3.5">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                <h3 class="font-display font-bold text-base text-ink flex items-center gap-1.5"><span>☁️</span> 收藏標籤詞雲</h3>
-                <span class="text-[11px] text-inkLight">字體越大代表越常收藏・點擊任一標籤立即篩選貼文</span>
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-base text-ink flex items-center gap-1.5"><span>🍩</span> 主資料夾占比</h3>
+                <span class="text-[11px] text-inkLight">點擊色塊可切進資料夾</span>
               </div>
-              <div id="statsWordCloud" class="min-h-[140px] flex flex-wrap items-center justify-center gap-x-3 gap-y-2.5 py-3 px-2 bg-paper/70 border border-dashed border-sandBorder rounded-2xl"></div>
+              <div id="statsFolderDist" class="relative"></div>
             </div>
-          </section>
 
-        </div>
-      </main>
-    </div>
+            <div class="space-y-4">
+              <div class="sketch-card rounded-3xl p-5 space-y-3">
+                <h3 class="font-display font-bold text-base text-ink flex items-center gap-1.5"><span>🌐</span> 收藏來源分布</h3>
+                <div id="statsSourceDist" class="space-y-2.5"></div>
+              </div>
+              <div class="sketch-card rounded-3xl p-5 space-y-3">
+                <h3 class="font-display font-bold text-base text-ink flex items-center gap-1.5"><span>🎨</span> 媒體類型分布</h3>
+                <div id="statsMediaDist" class="space-y-2.5"></div>
+              </div>
+            </div>
+          </div>
 
-    <!-- ==========================================
-         右下角浮動展開選單（Speed Dial FAB）
-    =========================================== -->
-    <!-- 微霧暖灰遮罩 -->
-    <div id="fabBackdrop" class="fab-backdrop fixed inset-0 z-30" onclick="toggleSpeedDial(false)"></div>
+          <div class="sketch-card rounded-3xl p-5 space-y-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 class="font-display font-bold text-base text-ink flex items-center gap-1.5"><span>☁️</span> 收藏標籤詞雲</h3>
+              <span class="text-[11px] text-inkLight">字體越大代表越常收藏・點擊任一標籤立即篩選貼文</span>
+            </div>
+            <div id="statsWordCloud" class="min-h-[140px] flex flex-wrap items-center justify-center gap-x-3 gap-y-2.5 py-3 px-2 bg-paper/70 border border-dashed border-sandBorder rounded-2xl"></div>
+          </div>
+        </section>
 
-    <div id="speedDialMenu" class="speed-dial fixed bottom-6 right-6 z-40 flex flex-col items-end gap-3">
-      <!-- 動作列（由上往下渲染，--i 由 3 遞減至 0，使 --i: 0 位於最下方離拇指最近） -->
-      <div class="flex flex-col items-end gap-2.5 pr-1">
-        <!-- --i: 3（最上方）：匯入書籤 -->
-        <button type="button" style="--i: 3" onclick="triggerFabAction(() => triggerHtmlBookmarkImport())" class="speed-dial-item flex items-center gap-2.5 group focus:outline-none">
-          <span class="px-3 py-1.5 rounded-xl bg-paper border border-sandBorder text-xs font-semibold text-ink shadow-sm group-hover:border-milktea transition-colors">
-            匯入書籤
-          </span>
-          <span class="w-11 h-11 rounded-full bg-white border-[1.5px] border-sandBorder text-ink shadow-md flex items-center justify-center text-base group-hover:scale-105 transition-transform">
-            🔖
-          </span>
-        </button>
-
-        <!-- --i: 2：匯入 Excel -->
-        <button type="button" style="--i: 2" onclick="triggerFabAction(() => openExcelModal())" class="speed-dial-item flex items-center gap-2.5 group focus:outline-none">
-          <span class="px-3 py-1.5 rounded-xl bg-paper border border-sandBorder text-xs font-semibold text-ink shadow-sm group-hover:border-apricot transition-colors">
-            匯入 Excel
-          </span>
-          <span class="w-11 h-11 rounded-full bg-apricotSoft border-[1.5px] border-apricot/50 text-apricotDark shadow-md flex items-center justify-center text-base group-hover:scale-105 transition-transform">
-            📊
-          </span>
-        </button>
-
-        <!-- --i: 1：批次貼上 -->
-        <button type="button" style="--i: 1" onclick="triggerFabAction(() => openBatchModal())" class="speed-dial-item flex items-center gap-2.5 group focus:outline-none">
-          <span class="px-3 py-1.5 rounded-xl bg-paper border border-sandBorder text-xs font-semibold text-ink shadow-sm group-hover:border-milktea transition-colors">
-            批次貼上
-          </span>
-          <span class="w-11 h-11 rounded-full bg-white border-[1.5px] border-sandBorder text-ink shadow-md flex items-center justify-center text-base group-hover:scale-105 transition-transform">
-            📋
-          </span>
-        </button>
-
-        <!-- --i: 0（最下方，離拇指最近）：新增收藏 -->
-        <button type="button" style="--i: 0" onclick="triggerFabAction(() => openBookmarkModal())" class="speed-dial-item flex items-center gap-2.5 group focus:outline-none">
-          <span class="px-3 py-1.5 rounded-xl bg-paper border border-sandBorder text-xs font-bold text-ink shadow-sm group-hover:border-sage transition-colors">
-            新增收藏
-          </span>
-          <span class="w-11 h-11 rounded-full bg-sageSoft border-[1.5px] border-sage/45 text-sage shadow-md flex items-center justify-center text-base group-hover:scale-105 transition-transform">
-            📌
-          </span>
-        </button>
       </div>
-
-      <!-- 主浮動按鈕（直徑 56px 圓形） -->
-      <button type="button" id="mainFabBtn" onclick="toggleSpeedDial()" class="sketch-btn-primary w-14 h-14 rounded-full flex items-center justify-center shadow-lg focus:outline-none" aria-label="展開快速新增選單" aria-expanded="false">
-        <svg class="fab-plus-icon w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-        </svg>
-      </button>
-    </div>
-
+    </main>
   </div>
 
   <!-- ==========================================
@@ -655,13 +525,13 @@
   </div>
 
   <!-- ==========================================
-       彈窗 3：雲端空間已連線狀態管理（完全不渲染網址與密碼）
+       彈窗 3：Google 試算表雲端同步設定
   =========================================== -->
   <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/40 backdrop-blur-[2px]">
-    <div class="modal-enter bg-paper border-2 border-sandBorder rounded-3xl shadow-xl w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden">
+    <div class="modal-enter bg-paper border-2 border-sandBorder rounded-3xl shadow-xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-dashed border-sandBorder flex items-center justify-between bg-sand/40">
         <h3 class="font-display font-bold text-lg text-ink flex items-center gap-2">
-          <span>☁️</span> 雲端空間狀態
+          <span>☁️</span> Google 試算表雲端同步
         </h3>
         <button onclick="closeModal('syncModal')" class="p-1.5 rounded-xl text-inkLight hover:bg-sand hover:text-ink">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -669,33 +539,38 @@
       </div>
 
       <div class="p-6 space-y-4 overflow-y-auto">
-        <!-- 連線狀態綠點與上次同步時間（不顯示任何網址或密碼） -->
-        <div class="rounded-2xl p-4 border border-sage/30 bg-sageSoft/60 text-xs flex items-start gap-3">
-          <span class="relative flex h-3 w-3 mt-0.5 shrink-0">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sage opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-3 w-3 bg-sage"></span>
-          </span>
-          <div class="space-y-1 min-w-0">
-            <div class="font-bold text-sm text-ink">雲端空間已連線</div>
-            <div id="syncModalLastTime" class="text-inkLight leading-relaxed">尚未執行手動上傳或下載</div>
-            <div class="text-[11px] text-sage font-medium">為保護隱私，連線網址與密碼已隱藏。</div>
+        <div id="syncModalStatusBanner" class="rounded-2xl p-3.5 border border-sandBorder bg-sand/60 text-xs flex items-center justify-between gap-2">
+          <div class="space-y-0.5 min-w-0">
+            <div id="syncModalStatusTitle" class="font-bold text-ink">尚未設定雲端連線</div>
+            <div id="syncModalLastTime" class="text-inkLight">填入 Apps Script 網址與密碼即可跨裝置同步</div>
           </div>
+          <span id="syncModalBadge" class="px-2.5 py-1 rounded-full bg-apricotSoft text-apricotDark font-semibold shrink-0">未連線</span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button type="button" id="modalUploadBtn" onclick="syncUploadToCloud()" class="sketch-btn bg-sageSoft hover:bg-sage/20 text-ink py-3 px-3.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5">
-            <span class="sync-btn-icon">⬆️</span><span>立即上傳至雲端</span>
-          </button>
-          <button type="button" id="modalDownloadBtn" onclick="syncDownloadFromCloud()" class="sketch-btn bg-apricotSoft hover:bg-apricot/20 text-ink py-3 px-3.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5">
-            <span class="sync-btn-icon">⬇️</span><span>從雲端下載更新</span>
-          </button>
-        </div>
+        <form onsubmit="handleSaveSyncSettings(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1">Apps Script 網頁應用程式網址 <span class="text-berry">*</span></label>
+            <input type="url" id="syncUrlInput" required placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 bg-white border border-sandBorder rounded-xl text-xs font-mono focus:outline-none focus:border-sage" />
+          </div>
 
-        <div class="pt-3 flex items-center justify-between gap-2 border-t border-dashed border-sandBorder">
-          <button type="button" onclick="confirmLogoutAndUnbind()" class="sketch-btn bg-berrySoft text-berry text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-            <span>🚪</span><span>登出並解除綁定</span>
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1">專屬通關密碼（SECRET_KEY） <span class="text-berry">*</span></label>
+            <input type="password" id="syncKeyInput" required placeholder="請輸入你在 Apps Script 設定的密碼" class="w-full px-3.5 py-2.5 bg-white border border-sandBorder rounded-xl text-sm focus:outline-none focus:border-sage" />
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button type="button" onclick="clearSyncSettings()" class="text-xs text-inkLight hover:text-berry px-2 py-1.5 rounded-lg">清除連線設定</button>
+            <button type="submit" class="sketch-btn-primary px-4 py-2 rounded-xl text-xs font-semibold">儲存連線設定</button>
+          </div>
+        </form>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-dashed border-sandBorder">
+          <button type="button" id="modalUploadBtn" onclick="syncUploadToCloud()" class="sketch-btn bg-sageSoft hover:bg-sage/20 text-ink py-2.5 px-3 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5">
+            <span class="sync-btn-icon">⬆️</span><span>上傳至雲端</span>
           </button>
-          <button type="button" onclick="closeModal('syncModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-inkLight hover:bg-sand">關閉</button>
+          <button type="button" id="modalDownloadBtn" onclick="syncDownloadFromCloud()" class="sketch-btn bg-apricotSoft hover:bg-apricot/20 text-ink py-2.5 px-3 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5">
+            <span class="sync-btn-icon">⬇️</span><span>從雲端下載</span>
+          </button>
         </div>
       </div>
     </div>
@@ -979,8 +854,8 @@
     </div>
   </div>
 
-  <!-- Toast 提示容器（移至 bottom-24 right-6，避開右下角 Speed Dial FAB） -->
-  <div id="toastContainer" class="fixed bottom-24 right-6 left-5 sm:left-auto z-50 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
+  <!-- Toast 提示容器 -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
 
   <!-- ==========================================
        應用程式主邏輯
@@ -989,7 +864,6 @@
     const STORAGE_KEY = 'shiguang_bookmarks_v2';
     const LEGACY_STORAGE_KEY = 'shiguang_bookmarks_v1';
     const SYNC_CONFIG_KEY = 'shiguang_sync_config';
-    const LOCAL_MODE_KEY = 'shiguang_local_mode';
     const RECENT_TAGS_KEY = 'shiguang_recent_tags';
     const THEME_STORAGE_KEY = 'shiguang_theme';
     const TRASH_RETENTION_MS = 7 * 24 * 60 * 60 * 1000; // 7 天
@@ -1139,7 +1013,7 @@
       folders: [],
       bookmarks: [],
       trash: [],
-      activeView: 'all',          // 'all' | 'overview' | 'starred' | 'stray' | 'declutter' | 'stats' | 'trash' | folderId
+      activeView: 'all',          // 'all' | 'starred' | 'stray' | 'declutter' | 'stats' | 'trash' | folderId
       strayDisplayMode: 'triage',
       triageIndex: 0,
       activePlatform: 'all',
@@ -1164,8 +1038,6 @@
       customPlatforms: [],
       platformOrder: [...DEFAULT_PLATFORM_ORDER],
       statsTrendRange: 'week',
-      speedDialOpen: false,
-      localMode: false,
       declutter: {
         phase: 'setup',
         scope: 'all',
@@ -1277,7 +1149,6 @@
       }
 
       loadSyncConfig();
-      state.localMode = localStorage.getItem(LOCAL_MODE_KEY) === '1';
       loadRecentTags();
     }
 
@@ -1448,220 +1319,12 @@
       }
     }
 
-    /* =========================================================
-       2. 登入頁面與雲端驗證閘門（登入後完全隱藏網址與密碼）
-    ========================================================= */
     function isSyncConfigured() {
       return Boolean(state.syncConfig.scriptUrl && state.syncConfig.secretKey);
     }
 
-    function updateAuthGate() {
-      const loginScreen = document.getElementById('loginScreen');
-      const appShell = document.getElementById('appMainShell');
-      if (!loginScreen || !appShell) return;
-
-      const unlocked = isSyncConfigured() || state.localMode;
-      if (unlocked) {
-        // 確保登入表單欄位完全清空，不留任何敏感資訊在 DOM
-        const uInp = document.getElementById('loginUrlInput');
-        const kInp = document.getElementById('loginKeyInput');
-        if (uInp) uInp.value = '';
-        if (kInp) { kInp.value = ''; kInp.type = 'password'; }
-
-        loginScreen.classList.add('hidden');
-        appShell.classList.remove('hidden');
-        appShell.classList.add('flex');
-        renderAll();
-      } else {
-        appShell.classList.add('hidden');
-        appShell.classList.remove('flex');
-        loginScreen.classList.remove('hidden');
-      }
-    }
-
-    function toggleLoginKeyVisibility() {
-      const inp = document.getElementById('loginKeyInput');
-      if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
-    }
-
-    function enterLocalMode() {
-      state.localMode = true;
-      try { localStorage.setItem(LOCAL_MODE_KEY, '1'); } catch (e) {}
-      updateAuthGate();
-      showToast('已進入本機離線模式，隨時可從左下角綁定雲端', 'info');
-    }
-
-    function exitLocalModeToLogin() {
-      state.localMode = false;
-      try { localStorage.removeItem(LOCAL_MODE_KEY); } catch (e) {}
-      updateAuthGate();
-    }
-
-    async function handleLoginSubmit(e) {
-      e.preventDefault();
-      const urlInput = document.getElementById('loginUrlInput');
-      const keyInput = document.getElementById('loginKeyInput');
-      const errBox = document.getElementById('loginErrorBox');
-      const submitBtn = document.getElementById('loginSubmitBtn');
-
-      const scriptUrl = (urlInput?.value || '').trim();
-      const secretKey = (keyInput?.value || '').trim();
-
-      errBox.classList.add('hidden');
-      if (!scriptUrl.includes('/exec')) {
-        errBox.textContent = '⚠️ 請輸入以 /exec 結尾的 Google Apps Script 網頁應用程式網址。';
-        errBox.classList.remove('hidden');
-        return;
-      }
-      if (!secretKey) {
-        errBox.textContent = '⚠️ 請輸入專屬通關密碼（SECRET_KEY）。';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span>⏳</span><span>正在驗證雲端密碼...</span>';
-
-      try {
-        const sep = scriptUrl.includes('?') ? '&' : '?';
-        const res = await fetch(`${scriptUrl}${sep}key=${encodeURIComponent(secretKey)}&_t=${Date.now()}`);
-        const json = await res.json();
-        if (json.status === 'error') {
-          throw new Error(json.message || '通關密碼錯誤或無存取權限');
-        }
-
-        // 真實驗證通過：寫入設定並清除表單 DOM
-        state.syncConfig = {
-          scriptUrl,
-          secretKey,
-          lastSyncAt: Date.now(),
-          lastSyncAction: 'download'
-        };
-        state.localMode = false;
-        try { localStorage.removeItem(LOCAL_MODE_KEY); } catch (err) {}
-        saveSyncConfig();
-
-        const hasCloudBookmarks = json.data && Array.isArray(json.data.bookmarks) && json.data.bookmarks.length > 0;
-        const onlyDemoLocally = state.bookmarks.length === 0 || state.bookmarks.every(b => b.isDemo);
-
-        if (hasCloudBookmarks && onlyDemoLocally) {
-          // 首次登入且本機僅有示範資料 → 直接自動載入雲端資料
-          applyCloudPayload(json.data);
-          updateAuthGate();
-          showToast(`驗證成功！已自動載入雲端 ${state.bookmarks.length} 筆收藏 ✨`);
-        } else {
-          updateAuthGate();
-          showToast('雲端驗證成功！已隱藏網址與密碼 🔒');
-          if (hasCloudBookmarks) {
-            promptCloudMergeOrOverwrite(json.data);
-          }
-        }
-      } catch (err) {
-        errBox.textContent = `驗證失敗：${err.message || '無法連線至 Apps Script，請檢查網址與權限設定'}`;
-        errBox.classList.remove('hidden');
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<span>☁️</span><span>登入並驗證同步</span>';
-      }
-    }
-
-    function applyCloudPayload(data) {
-      state.folders = migrateFolders(data.folders || []);
-      state.bookmarks = migrateBookmarks(data.bookmarks || []);
-      state.trash = Array.isArray(data.trash) ? data.trash : [];
-      state.customTagOrder = Array.isArray(data.customTagOrder) ? data.customTagOrder.map(cleanSingleTag).filter(Boolean) : [];
-      state.customPlatforms = Array.isArray(data.customPlatforms) ? migrateCustomPlatforms(data.customPlatforms) : [];
-      state.platformOrder = normalizePlatformOrder(Array.isArray(data.platformOrder) ? data.platformOrder : [], state.customPlatforms);
-      state.activeView = 'all';
-      saveData();
-    }
-
-    function promptCloudMergeOrOverwrite(data) {
-      const cFolders = migrateFolders(data.folders || []);
-      const cBookmarks = migrateBookmarks(data.bookmarks || []);
-      const cTrash = Array.isArray(data.trash) ? data.trash : [];
-      const cTagOrder = Array.isArray(data.customTagOrder) ? data.customTagOrder.map(cleanSingleTag).filter(Boolean) : [];
-      const cCustomPlatforms = Array.isArray(data.customPlatforms) ? migrateCustomPlatforms(data.customPlatforms) : [];
-      const cPlatformOrder = Array.isArray(data.platformOrder) ? data.platformOrder : [];
-
-      showConfirmModal({
-        title: '同步雲端資料',
-        message: `雲端共有 ${cFolders.length} 個資料夾、${cBookmarks.length} 筆收藏。請問要如何與本機資料整合？`,
-        customActions: [
-          { label: '稍後再說', className: 'px-3 py-2 rounded-xl text-xs text-inkLight hover:bg-sand', onClick: () => closeModal('confirmModal') },
-          {
-            label: '依網址合併',
-            className: 'sketch-btn bg-white text-ink px-3 py-2 rounded-xl text-xs font-semibold',
-            onClick: () => {
-              const fIds = new Set(state.folders.map(f => f.id));
-              cFolders.forEach(f => { if (!fIds.has(f.id)) state.folders.push(f); });
-              const pKeys = new Set(state.customPlatforms.map(p => p.key));
-              cCustomPlatforms.forEach(p => { if (!pKeys.has(p.key)) state.customPlatforms.push(p); });
-              state.platformOrder = normalizePlatformOrder([...state.platformOrder, ...cPlatformOrder], state.customPlatforms);
-              const urls = new Set(state.bookmarks.map(b => canonicalUrl(b.url)).filter(Boolean));
-              let added = 0;
-              cBookmarks.forEach(b => {
-                const u = canonicalUrl(b.url);
-                if (!u || !urls.has(u)) { state.bookmarks.push(b); if (u) urls.add(u); added++; }
-              });
-              cTagOrder.forEach(t => { if (!state.customTagOrder.includes(t)) state.customTagOrder.push(t); });
-              state.syncConfig.lastSyncAt = Date.now();
-              state.syncConfig.lastSyncAction = 'download';
-              saveData(); saveSyncConfig(); renderAll(); closeModal('confirmModal');
-              showToast(`已合併匯入 ${added} 筆新收藏！`);
-            }
-          },
-          {
-            label: '覆蓋本機',
-            className: 'px-3 py-2 rounded-xl text-xs font-semibold bg-berry text-white',
-            onClick: () => {
-              state.folders = cFolders;
-              state.bookmarks = cBookmarks;
-              state.trash = cTrash;
-              state.customTagOrder = cTagOrder;
-              state.customPlatforms = cCustomPlatforms;
-              state.platformOrder = normalizePlatformOrder(cPlatformOrder, cCustomPlatforms);
-              state.activeView = 'all';
-              state.syncConfig.lastSyncAt = Date.now();
-              state.syncConfig.lastSyncAction = 'download';
-              saveData(); saveSyncConfig(); renderAll(); closeModal('confirmModal');
-              showToast(`已完整還原 ${cBookmarks.length} 筆收藏！`);
-            }
-          }
-        ]
-      });
-    }
-
-    function handleCloudStatusCardClick() {
-      if (isSyncConfigured()) {
-        openSyncModal();
-      } else {
-        exitLocalModeToLogin();
-      }
-    }
-
-    function confirmLogoutAndUnbind() {
-      showConfirmModal({
-        title: '登出並解除雲端綁定？',
-        message: '解除綁定後將清除本機儲存的雲端連線金鑰並回到登入畫面（本機書籤資料會保留）。',
-        confirmText: '確定登出',
-        danger: true,
-        onConfirm: () => {
-          state.syncConfig = { scriptUrl: '', secretKey: '', lastSyncAt: null, lastSyncAction: '' };
-          state.localMode = false;
-          try {
-            localStorage.removeItem(SYNC_CONFIG_KEY);
-            localStorage.removeItem(LOCAL_MODE_KEY);
-          } catch (e) {}
-          closeModal('syncModal');
-          updateAuthGate();
-          showToast('已登出並解除雲端綁定', 'info');
-        }
-      });
-    }
-
     /* =========================================================
-       3. 工具函式（網址正規化、平台／媒體偵測、日期、剪貼簿）
+       2. 工具函式（網址正規化、平台／媒體偵測、日期、剪貼簿）
     ========================================================= */
     function generateId(prefix = 'id') {
       return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -1839,29 +1502,7 @@
     }
 
     /* =========================================================
-       4. 右下角浮動展開選單（Speed Dial FAB）控制
-    ========================================================= */
-    function toggleSpeedDial(forceOpen = null) {
-      const menu = document.getElementById('speedDialMenu');
-      const backdrop = document.getElementById('fabBackdrop');
-      const btn = document.getElementById('mainFabBtn');
-      if (!menu || !backdrop) return;
-
-      state.speedDialOpen = forceOpen !== null ? forceOpen : !state.speedDialOpen;
-      menu.classList.toggle('open', state.speedDialOpen);
-      backdrop.classList.toggle('open', state.speedDialOpen);
-      if (btn) btn.setAttribute('aria-expanded', state.speedDialOpen ? 'true' : 'false');
-    }
-
-    function triggerFabAction(callback) {
-      toggleSpeedDial(false);
-      if (typeof callback === 'function') {
-        setTimeout(callback, 60);
-      }
-    }
-
-    /* =========================================================
-       5. 多層資料夾樹工具與拖曳排序
+       3. 多層資料夾樹工具與拖曳排序
     ========================================================= */
     function getChildFolders(parentId) {
       return state.folders
@@ -1960,7 +1601,6 @@
       saveData();
       renderFolderTree();
       renderFolderShowcaseAndSubfolders();
-      if (state.activeView === 'overview') renderBentoOverview();
       showToast(`已調整「${moved.name}」排序`, 'info');
       return true;
     }
@@ -2104,7 +1744,7 @@
     }
 
     /* =========================================================
-       6. 主視圖切換、側邊欄渲染與「主資料夾總覽 Bento 便當盒」
+       4. 主視圖切換與側邊欄渲染
     ========================================================= */
     function renderAll() {
       renderSidebarCounts();
@@ -2112,24 +1752,18 @@
       renderSyncUI();
 
       const bmSec = document.getElementById('bookmarksViewSection');
-      const overviewSec = document.getElementById('overviewSection');
       const triageSec = document.getElementById('strayTriageSection');
       const trashSec = document.getElementById('trashSection');
       const declutterSec = document.getElementById('declutterSection');
       const statsSec = document.getElementById('statsSection');
 
       bmSec.classList.add('hidden');
-      overviewSec.classList.add('hidden');
       triageSec.classList.add('hidden');
       trashSec.classList.add('hidden');
       declutterSec.classList.add('hidden');
       statsSec.classList.add('hidden');
 
-      if (state.activeView === 'overview') {
-        overviewSec.classList.remove('hidden');
-        toggleBatchSelectMode(false, true);
-        renderBentoOverview();
-      } else if (state.activeView === 'stats') {
+      if (state.activeView === 'stats') {
         statsSec.classList.remove('hidden');
         toggleBatchSelectMode(false, true);
         renderStatsDashboard();
@@ -2158,12 +1792,11 @@
 
     function renderSidebarCounts() {
       document.getElementById('count-all').textContent = state.bookmarks.length;
-      document.getElementById('count-folders').textContent = getChildFolders(null).length;
       document.getElementById('count-starred').textContent = state.bookmarks.filter(b => b.starred).length;
       document.getElementById('count-stray').textContent = state.bookmarks.filter(isUncategorized).length;
       document.getElementById('count-trash').textContent = state.trash.length;
 
-      ['all', 'overview', 'starred', 'stray', 'declutter', 'stats', 'trash'].forEach(key => {
+      ['all', 'starred', 'stray', 'declutter', 'stats', 'trash'].forEach(key => {
         const btn = document.querySelector(`[data-nav-btn="${key}"]`);
         if (!btn) return;
         const isActive = state.activeView === key;
@@ -2179,7 +1812,6 @@
       });
     }
 
-    // 側邊欄維持精簡清單方便快速跳轉（完整視覺卡片移至「📁 資料夾總覽」Bento 頁）
     function renderFolderTree() {
       const container = document.getElementById('folderTreeList');
       const roots = getChildFolders(null);
@@ -2192,7 +1824,49 @@
         ? getTopLevelFolderId(state.activeView)
         : null;
 
-      container.innerHTML = roots.map((folder) => {
+      const top5 = roots.slice(0, 5);
+      const rest = roots.slice(5);
+
+      const renderTopCard = (folder) => {
+        const isActive = activeRootId === folder.id;
+        const descIds = getDescendantFolderIds(folder.id);
+        const totalCount = state.bookmarks.filter(b => descIds.has(b.folderId)).length;
+        const subCount = getChildFolders(folder.id).length;
+
+        return `
+          <div data-folder-drag-id="${folder.id}"
+               draggable="true"
+               ondragstart="handleFolderDragStart(event, '${folder.id}')"
+               ondragover="handleFolderDragOver(event, '${folder.id}')"
+               ondragleave="handleFolderDragLeave(event)"
+               ondrop="handleFolderDrop(event, '${folder.id}')"
+               ondragend="handleFolderDragEnd(event)"
+               onclick="selectView('${folder.id}')"
+               style="background-color:${escapeHtml(folder.bgColor)};color:${escapeHtml(folder.textColor)};"
+               class="group relative rounded-2xl p-2.5 cursor-pointer border-2 transition-all select-none ${isActive ? 'border-ink shadow-sm scale-[1.01]' : 'border-black/5 hover:border-black/15'}">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xs opacity-30 group-hover:opacity-80 cursor-grab active:cursor-grabbing shrink-0" title="拖曳調整排序">⠿</span>
+                <span class="text-xl shrink-0">${escapeHtml(folder.emoji)}</span>
+                <div class="min-w-0">
+                  <div class="font-display font-bold text-sm truncate leading-tight">${escapeHtml(folder.name)}</div>
+                  <div class="text-[10px] opacity-75">${subCount > 0 ? `${subCount} 個子分類` : '主資料夾'}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <div class="hidden group-hover:flex items-center gap-0.5 bg-white/85 rounded-lg p-0.5 shadow-2xs">
+                  <button type="button" onclick="event.stopPropagation(); openFolderModal(null, '${folder.id}')" class="p-1 rounded hover:bg-sageSoft text-ink text-[10px]" title="新增子資料夾">＋</button>
+                  <button type="button" onclick="event.stopPropagation(); openFolderModal('${folder.id}')" class="p-1 rounded hover:bg-sand text-ink text-[10px]" title="編輯資料夾">✏️</button>
+                  <button type="button" onclick="event.stopPropagation(); confirmDeleteFolder('${folder.id}')" class="p-1 rounded hover:bg-berrySoft text-berry text-[10px]" title="刪除">🗑️</button>
+                </div>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-white/85 text-ink">${totalCount}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      const renderCompactRow = (folder) => {
         const isActive = activeRootId === folder.id;
         const descIds = getDescendantFolderIds(folder.id);
         const totalCount = state.bookmarks.filter(b => descIds.has(b.folderId)).length;
@@ -2224,149 +1898,14 @@
             </div>
           </div>
         `;
-      }).join('');
+      };
+
+      const dividerHtml = rest.length > 0
+        ? `<div class="pt-1.5 pb-0.5 px-2 text-[10px] font-semibold text-inkLight/70 tracking-wider border-t border-dashed border-sandBorder/80">其他主資料夾</div>`
+        : '';
+
+      container.innerHTML = top5.map(renderTopCard).join('') + dividerHtml + rest.map(renderCompactRow).join('');
     }
-
-    // 主資料夾總覽頁：Bento 便當盒格局展開（Bento Grid Expand）
-    function getBentoGridDimensions(totalCards) {
-      const w = window.innerWidth;
-      const cols = w >= 1024 ? 4 : w >= 640 ? 3 : 2;
-      const rows = Math.max(1, Math.ceil(totalCards / cols));
-      return { cols, rows };
-    }
-
-    function renderBentoOverview() {
-      const gridEl = document.getElementById('bentoOverviewGrid');
-      const metaEl = document.getElementById('overviewMetaText');
-      if (!gridEl) return;
-
-      const roots = getChildFolders(null);
-      const totalCards = roots.length + 1; // 最後一格放虛線框「＋ 新增資料夾」方塊
-      const { cols, rows } = getBentoGridDimensions(totalCards);
-
-      gridEl.style.setProperty('--cols', String(cols));
-      gridEl.style.setProperty('--rows', String(rows));
-      gridEl.style.gridTemplateColumns = '';
-      gridEl.style.gridTemplateRows = '';
-
-      if (metaEl) {
-        metaEl.textContent = `共 ${roots.length} 個主資料夾・滑鼠移入任一便當盒自動展開子分類與最新收藏`;
-      }
-
-      const cardsHtml = roots.map((folder, index) => {
-        const descIds = getDescendantFolderIds(folder.id);
-        const folderBookmarks = state.bookmarks
-          .filter(b => descIds.has(b.folderId))
-          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        const totalCount = folderBookmarks.length;
-        const subfolders = getChildFolders(folder.id);
-        const recent2 = folderBookmarks.slice(0, 2);
-
-        const subPillsHtml = subfolders.length > 0 ? `
-          <div class="flex items-center gap-1.5 flex-wrap">
-            ${subfolders.slice(0, 5).map(sub => `
-              <button type="button"
-                      onclick="event.stopPropagation(); selectView('${sub.id}')"
-                      class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-white/10 text-ink hover:scale-105 transition-transform shadow-2xs">
-                ${escapeHtml(sub.emoji)} ${escapeHtml(sub.name)}
-              </button>
-            `).join('')}
-            ${subfolders.length > 5 ? `<span class="text-[10px] opacity-75">+${subfolders.length - 5}</span>` : ''}
-          </div>
-        ` : '';
-
-        const recentPreviewHtml = recent2.length > 0 ? `
-          <div class="space-y-1 pt-1">
-            ${recent2.map(bm => `
-              <div class="text-[11px] opacity-85 truncate flex items-center gap-1.5">
-                <span class="opacity-60 shrink-0">•</span>
-                <span class="truncate">${escapeHtml(bm.title || extractDomain(bm.url))}</span>
-              </div>
-            `).join('')}
-          </div>
-        ` : `<div class="text-[11px] opacity-70 pt-1">尚無收藏內容，點擊進入新增</div>`;
-
-        return `
-          <div data-bento-index="${index}"
-               onmouseenter="handleBentoCardEnter(${index}, ${cols}, ${rows})"
-               onclick="selectView('${folder.id}')"
-               style="--folder-bg:${escapeHtml(folder.bgColor)}; --folder-fg:${escapeHtml(folder.textColor)}; --folder-accent:${escapeHtml(folder.textColor)};"
-               class="bento-card group relative rounded-3xl p-4 sm:p-5 cursor-pointer flex flex-col justify-between overflow-hidden select-none">
-            <!-- 頂部：Emoji + 總收藏數與子資料夾徽章 -->
-            <div class="flex items-start justify-between gap-2">
-              <span class="text-2xl sm:text-3xl leading-none">${escapeHtml(folder.emoji)}</span>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${subfolders.length > 0 ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/65 dark:bg-white/10 text-ink">${subfolders.length} 子夾</span>` : ''}
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/85 dark:bg-white/15 text-ink">${totalCount}</span>
-              </div>
-            </div>
-
-            <!-- 底部：標題（Hover 時平滑放大 scale(1.18)）＋ 淡入子分類與最新 2 則預覽 -->
-            <div class="mt-auto pt-2 min-w-0">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="bento-title font-display font-bold text-base sm:text-lg truncate">${escapeHtml(folder.name)}</h3>
-                <div class="hidden group-hover:flex items-center gap-1 shrink-0 bg-white/85 dark:bg-sand rounded-xl p-1 shadow-xs">
-                  <button type="button" onclick="event.stopPropagation(); openFolderModal(null, '${folder.id}')" class="p-1 rounded-lg hover:bg-sageSoft text-ink text-xs" title="新增子資料夾">＋</button>
-                  <button type="button" onclick="event.stopPropagation(); openFolderModal('${folder.id}')" class="p-1 rounded-lg hover:bg-sand text-ink text-xs" title="編輯資料夾">✏️</button>
-                </div>
-              </div>
-
-              <!-- Hover 展開後的實質資訊層次 -->
-              <div class="bento-expand-details space-y-1.5">
-                ${subPillsHtml}
-                ${recentPreviewHtml}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // 最後一格：虛線框「＋ 新增資料夾」方塊
-      const addIndex = roots.length;
-      const addCardHtml = `
-        <button type="button"
-                data-bento-index="${addIndex}"
-                onmouseenter="handleBentoCardEnter(${addIndex}, ${cols}, ${rows})"
-                onclick="openFolderModal()"
-                class="bento-card rounded-3xl p-5 border-2 border-dashed border-sandBorder hover:border-sage bg-paper/75 hover:bg-sageSoft/40 flex flex-col items-center justify-center text-center gap-2 cursor-pointer group">
-          <div class="w-11 h-11 rounded-2xl bg-sageSoft text-sage flex items-center justify-center text-xl font-bold group-hover:scale-110 transition-transform">＋</div>
-          <div class="bento-title font-display font-bold text-sm text-ink text-center" style="transform-origin: center;">新增資料夾</div>
-          <div class="bento-expand-details text-[11px] text-inkLight">自訂 Emoji 與手帳配色</div>
-        </button>
-      `;
-
-      gridEl.innerHTML = cardsHtml + addCardHtml;
-      gridEl.onmouseleave = handleBentoGridLeave;
-    }
-
-    function handleBentoCardEnter(index, cols, rows) {
-      // 觸控裝置停用 Bento 展開 JS
-      if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-      const gridEl = document.getElementById('bentoOverviewGrid');
-      if (!gridEl) return;
-
-      const targetCol = index % cols;
-      const targetRow = Math.floor(index / cols);
-
-      const colTracks = Array.from({ length: cols }, (_, c) => (c === targetCol ? '2.4fr' : '1fr')).join(' ');
-      const rowTracks = Array.from({ length: rows }, (_, r) => (r === targetRow ? '1.8fr' : '1fr')).join(' ');
-
-      gridEl.style.gridTemplateColumns = colTracks;
-      gridEl.style.gridTemplateRows = rowTracks;
-    }
-
-    function handleBentoGridLeave() {
-      const gridEl = document.getElementById('bentoOverviewGrid');
-      if (!gridEl) return;
-      gridEl.style.gridTemplateColumns = '';
-      gridEl.style.gridTemplateRows = '';
-    }
-
-    window.addEventListener('resize', () => {
-      if (state.activeView === 'overview') {
-        renderBentoOverview();
-      }
-    });
 
     function selectView(viewKey) {
       state.activeView = viewKey;
@@ -2392,7 +1931,7 @@
     }
 
     /* =========================================================
-       7. 書籤列表、平台與標籤篩選、子資料夾麵包屑
+       5. 書籤列表、平台與標籤篩選、前 5 大資料夾方塊與子資料夾
     ========================================================= */
     function getBookmarksInActiveView() {
       if (state.activeView === 'all') return [...state.bookmarks];
@@ -2811,11 +2350,52 @@
       bar.classList.add('hidden');
     }
 
-    // 全部收藏頁不再顯示前 5 大主資料夾方塊；僅在點進主資料夾或子資料夾後顯示麵包屑與子資料夾方塊
     function renderFolderShowcaseAndSubfolders() {
       const sec = document.getElementById('folderShowcaseSection');
       if (!sec) return;
 
+      // 在「全部收藏」頂部呈現前 5 大主資料夾方塊（不展開子資料夾）
+      if (state.activeView === 'all') {
+        const top5 = getChildFolders(null).slice(0, 5);
+        if (top5.length === 0) {
+          sec.classList.add('hidden');
+          return;
+        }
+        sec.classList.remove('hidden');
+        sec.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+            ${top5.map(f => {
+              const descIds = getDescendantFolderIds(f.id);
+              const cnt = state.bookmarks.filter(b => descIds.has(b.folderId)).length;
+              const subCnt = getChildFolders(f.id).length;
+              return `
+                <div data-folder-drag-id="${f.id}"
+                     draggable="true"
+                     ondragstart="handleFolderDragStart(event, '${f.id}')"
+                     ondragover="handleFolderDragOver(event, '${f.id}')"
+                     ondragleave="handleFolderDragLeave(event)"
+                     ondrop="handleFolderDrop(event, '${f.id}')"
+                     ondragend="handleFolderDragEnd(event)"
+                     onclick="selectView('${f.id}')"
+                     style="background-color:${escapeHtml(f.bgColor)};color:${escapeHtml(f.textColor)};"
+                     class="group relative rounded-2xl p-3.5 cursor-pointer border border-black/5 shadow-xs hover:scale-[1.02] transition-all select-none flex flex-col justify-between min-h-[82px]">
+                  <div class="flex items-start justify-between gap-1">
+                    <span class="text-2xl leading-none">${escapeHtml(f.emoji)}</span>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-white/80 text-ink">${cnt}</span>
+                  </div>
+                  <div class="mt-2 flex items-center justify-between gap-1">
+                    <span class="font-display font-bold text-sm truncate">${escapeHtml(f.name)}</span>
+                    ${subCnt > 0 ? `<span class="text-[10px] opacity-75 shrink-0">${subCnt} 子夾</span>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      // 點進主資料夾或子資料夾後，才顯示麵包屑與子資料夾方塊
       const isFolderView = state.folders.some(f => f.id === state.activeView);
       if (!isFolderView) {
         sec.classList.add('hidden');
@@ -2838,7 +2418,7 @@
       const breadcrumbHtml = `
         <div class="flex items-center justify-between gap-2 flex-wrap bg-sand/50 border border-sandBorder rounded-2xl px-3.5 py-2 text-xs">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" onclick="selectView('overview')" class="text-inkLight hover:text-ink font-medium">📁 資料夾總覽</button>
+            <button type="button" onclick="selectView('all')" class="text-inkLight hover:text-ink font-medium">🗂️ 全部收藏</button>
             ${chain.map((node, idx) => {
               const isLast = idx === chain.length - 1;
               return `
@@ -2969,7 +2549,7 @@
         document.getElementById('emptyStateTitle').textContent = hasFilter ? '找不到符合條件的收藏' : '這裡還空空的喔';
         document.getElementById('emptyStateDesc').textContent = hasFilter
           ? '試試看換個關鍵字，或清除平台與標籤篩選條件。'
-          : '點擊右下角的「＋」按鈕，即可新增收藏、批次貼上網址或匯入 Excel 清單！';
+          : '你可以新增單筆收藏、批次貼上網址，或匯入 Excel / CSV 收藏清單！';
         return;
       }
 
@@ -3169,7 +2749,7 @@
     }
 
     /* =========================================================
-       8. 批次選取與移動／刪除管理
+       6. 批次選取與移動／刪除管理
     ========================================================= */
     function toggleBatchSelectMode(forceVal = null, silent = false) {
       state.batchSelectMode = forceVal !== null ? forceVal : !state.batchSelectMode;
@@ -3239,7 +2819,7 @@
     }
 
     /* =========================================================
-       9. 流浪收藏快速整理、7 天垃圾桶與重複掃描
+       7. 流浪收藏快速整理、7 天垃圾桶與重複掃描
     ========================================================= */
     function moveBookmarkToTrash(id, silent = false) {
       const idx = state.bookmarks.findIndex(b => b.id === id);
@@ -3529,7 +3109,7 @@
     }
 
     /* =========================================================
-       10. 新功能：斷捨離.ᐟ（滑卡清倉、手勢、快捷鍵、回合制與安全網）
+       8. 新功能：斷捨離.ᐟ（滑卡清倉、手勢、快捷鍵、回合制與安全網）
     ========================================================= */
     function isRecentlyReviewed(bm) {
       return bm.reviewedAt && (Date.now() - bm.reviewedAt) < REVIEW_TTL_MS;
@@ -4069,7 +3649,7 @@
     }
 
     /* =========================================================
-       11. 收藏統計儀表板
+       9. 收藏統計儀表板
     ========================================================= */
     function setStatsTrendRange(range) {
       state.statsTrendRange = range;
@@ -4370,7 +3950,7 @@
     }
 
     /* =========================================================
-       12. 資料夾自訂 Modal 邏輯
+       10. 資料夾自訂 Modal 邏輯
     ========================================================= */
     function initFolderModalPickers() {
       document.getElementById('emojiPickerGrid').innerHTML = PRESET_EMOJIS.map(e =>
@@ -4480,36 +4060,24 @@
     }
 
     /* =========================================================
-       13. 雲端空間狀態渲染與上傳／下載（不顯示網址與密碼）
+       11. Google 試算表雙向同步設定與上傳／下載
     ========================================================= */
     function renderSyncUI() {
       const configured = isSyncConfigured();
       const dot = document.getElementById('syncDot');
       const ping = document.getElementById('syncDotPing');
-      const title = document.getElementById('syncStatusTitle');
       const sub = document.getElementById('syncStatusSubtext');
-      const quick = document.getElementById('quickSyncActions');
 
       if (dot) dot.className = `relative inline-flex rounded-full h-2.5 w-2.5 ${configured ? 'bg-sage' : 'bg-apricot'}`;
       if (ping) ping.classList.toggle('hidden', !(configured && state.isSyncing));
 
-      if (configured) {
-        if (title) title.innerHTML = '<span>☁️</span><span>雲端空間已連線</span>';
-        if (sub) {
+      if (sub) {
+        if (configured) {
           sub.textContent = state.syncConfig.lastSyncAt
             ? `上次${state.syncConfig.lastSyncAction === 'download' ? '下載' : '上傳'}：${formatDateTime(state.syncConfig.lastSyncAt)}`
-            : '已通過驗證・點擊管理同步';
-        }
-        if (quick) {
-          quick.classList.remove('hidden');
-          quick.classList.add('grid');
-        }
-      } else {
-        if (title) title.innerHTML = '<span>📖</span><span>本機離線模式</span>';
-        if (sub) sub.textContent = '點擊前往登入並綁定雲端試算表';
-        if (quick) {
-          quick.classList.add('hidden');
-          quick.classList.remove('grid');
+            : '已設定試算表網址';
+        } else {
+          sub.textContent = '尚未設定試算表網址';
         }
       }
 
@@ -4521,26 +4089,60 @@
         if (icon) icon.textContent = state.isSyncing ? '⏳' : (id.includes('Upload') ? '⬆️' : '⬇️');
       });
 
-      const modalLast = document.getElementById('syncModalLastTime');
-      if (modalLast) {
-        modalLast.textContent = state.syncConfig.lastSyncAt
-          ? `上次${state.syncConfig.lastSyncAction === 'download' ? '從雲端下載' : '上傳至雲端'}時間：${formatDateTime(state.syncConfig.lastSyncAt)}`
-          : '已驗證連線，隨時可執行上傳或下載更新';
+      const bannerTitle = document.getElementById('syncModalStatusTitle');
+      const bannerLast = document.getElementById('syncModalLastTime');
+      const bannerBadge = document.getElementById('syncModalBadge');
+      if (bannerTitle && bannerLast && bannerBadge) {
+        if (configured) {
+          bannerTitle.textContent = '已連線 Google 試算表';
+          bannerLast.textContent = state.syncConfig.lastSyncAt
+            ? `上次${state.syncConfig.lastSyncAction === 'download' ? '從雲端下載' : '上傳至雲端'}：${formatDateTime(state.syncConfig.lastSyncAt)}`
+            : '已儲存網址與密碼，可隨時上傳或下載';
+          bannerBadge.className = 'px-2.5 py-1 rounded-full bg-sageSoft text-sage font-semibold shrink-0';
+          bannerBadge.textContent = '已連線';
+        } else {
+          bannerTitle.textContent = '尚未設定雲端連線';
+          bannerLast.textContent = '填入 Apps Script 網址與密碼即可跨裝置同步';
+          bannerBadge.className = 'px-2.5 py-1 rounded-full bg-apricotSoft text-apricotDark font-semibold shrink-0';
+          bannerBadge.textContent = '未連線';
+        }
       }
     }
 
     function openSyncModal() {
-      if (!isSyncConfigured()) {
-        exitLocalModeToLogin();
-        return;
-      }
+      document.getElementById('syncUrlInput').value = state.syncConfig.scriptUrl || '';
+      document.getElementById('syncKeyInput').value = state.syncConfig.secretKey || '';
       renderSyncUI();
       openModal('syncModal');
     }
 
+    function handleSaveSyncSettings(e) {
+      e.preventDefault();
+      const scriptUrl = document.getElementById('syncUrlInput').value.trim();
+      const secretKey = document.getElementById('syncKeyInput').value.trim();
+      if (!scriptUrl.includes('/exec')) {
+        showToast('請輸入以 /exec 結尾的 Apps Script 網頁應用程式網址', 'error');
+        return;
+      }
+      state.syncConfig.scriptUrl = scriptUrl;
+      state.syncConfig.secretKey = secretKey;
+      saveSyncConfig();
+      renderSyncUI();
+      showToast('已儲存雲端同步設定！');
+    }
+
+    function clearSyncSettings() {
+      state.syncConfig = { scriptUrl: '', secretKey: '', lastSyncAt: null, lastSyncAction: '' };
+      saveSyncConfig();
+      document.getElementById('syncUrlInput').value = '';
+      document.getElementById('syncKeyInput').value = '';
+      renderSyncUI();
+      showToast('已清除雲端連線設定', 'info');
+    }
+
     async function syncUploadToCloud() {
       if (state.isSyncing) return;
-      if (!isSyncConfigured()) return exitLocalModeToLogin();
+      if (!isSyncConfigured()) return openSyncModal();
 
       state.isSyncing = true;
       renderSyncUI();
@@ -4571,7 +4173,7 @@
         saveSyncConfig();
         showToast(`雲端上傳成功！已同步 ${exportBookmarks.length} 筆收藏`);
       } catch (err) {
-        showToast(`上傳失敗：${err.message || '請確認連線狀態'}`, 'error');
+        showToast(`上傳失敗：${err.message || '請確認連線設定'}`, 'error');
       } finally {
         state.isSyncing = false;
         renderSyncUI();
@@ -4580,7 +4182,7 @@
 
     async function syncDownloadFromCloud() {
       if (state.isSyncing) return;
-      if (!isSyncConfigured()) return exitLocalModeToLogin();
+      if (!isSyncConfigured()) return openSyncModal();
 
       state.isSyncing = true;
       renderSyncUI();
@@ -4594,7 +4196,60 @@
           return;
         }
         closeModal('syncModal');
-        promptCloudMergeOrOverwrite(json.data);
+
+        const cFolders = migrateFolders(json.data.folders || []);
+        const cBookmarks = migrateBookmarks(json.data.bookmarks || []);
+        const cTrash = Array.isArray(json.data.trash) ? json.data.trash : [];
+        const cTagOrder = Array.isArray(json.data.customTagOrder) ? json.data.customTagOrder.map(cleanSingleTag).filter(Boolean) : [];
+        const cCustomPlatforms = Array.isArray(json.data.customPlatforms) ? migrateCustomPlatforms(json.data.customPlatforms) : [];
+        const cPlatformOrder = Array.isArray(json.data.platformOrder) ? json.data.platformOrder : [];
+
+        showConfirmModal({
+          title: '同步雲端資料',
+          message: `雲端共有 ${cFolders.length} 個資料夾、${cBookmarks.length} 筆收藏。請問要如何與本機資料整合？`,
+          customActions: [
+            { label: '取消', className: 'px-3 py-2 rounded-xl text-xs text-inkLight hover:bg-sand', onClick: () => closeModal('confirmModal') },
+            {
+              label: '依網址合併',
+              className: 'sketch-btn bg-white text-ink px-3 py-2 rounded-xl text-xs font-semibold',
+              onClick: () => {
+                const fIds = new Set(state.folders.map(f => f.id));
+                cFolders.forEach(f => { if (!fIds.has(f.id)) state.folders.push(f); });
+                const pKeys = new Set(state.customPlatforms.map(p => p.key));
+                cCustomPlatforms.forEach(p => { if (!pKeys.has(p.key)) state.customPlatforms.push(p); });
+                state.platformOrder = normalizePlatformOrder([...state.platformOrder, ...cPlatformOrder], state.customPlatforms);
+                const urls = new Set(state.bookmarks.map(b => canonicalUrl(b.url)).filter(Boolean));
+                let added = 0;
+                cBookmarks.forEach(b => {
+                  const u = canonicalUrl(b.url);
+                  if (!u || !urls.has(u)) { state.bookmarks.push(b); if (u) urls.add(u); added++; }
+                });
+                cTagOrder.forEach(t => { if (!state.customTagOrder.includes(t)) state.customTagOrder.push(t); });
+                state.syncConfig.lastSyncAt = Date.now();
+                state.syncConfig.lastSyncAction = 'download';
+                saveData(); saveSyncConfig(); renderAll(); closeModal('confirmModal');
+                showToast(`已合併匯入 ${added} 筆新收藏！`);
+              }
+            },
+            {
+              label: '覆蓋本機',
+              className: 'px-3 py-2 rounded-xl text-xs font-semibold bg-berry text-white',
+              onClick: () => {
+                state.folders = cFolders;
+                state.bookmarks = cBookmarks;
+                state.trash = cTrash;
+                state.customTagOrder = cTagOrder;
+                state.customPlatforms = cCustomPlatforms;
+                state.platformOrder = normalizePlatformOrder(cPlatformOrder, cCustomPlatforms);
+                state.activeView = 'all';
+                state.syncConfig.lastSyncAt = Date.now();
+                state.syncConfig.lastSyncAction = 'download';
+                saveData(); saveSyncConfig(); renderAll(); closeModal('confirmModal');
+                showToast(`已完整還原 ${cBookmarks.length} 筆收藏！`);
+              }
+            }
+          ]
+        });
       } catch (err) {
         showToast(`下載失敗：${err.message || '連線異常'}`, 'error');
       } finally {
@@ -4604,7 +4259,7 @@
     }
 
     /* =========================================================
-       14. 單筆新增／編輯、標籤自動補全、批次貼上、Excel/CSV 與備份
+       12. 單筆新增／編輯、標籤自動補全、批次貼上、Excel/CSV 與備份
     ========================================================= */
     function syncModalStarUI(isStarred) {
       const valInput = document.getElementById('bmStarredValue');
@@ -5089,7 +4744,7 @@
       metaFetchTimer = setTimeout(async () => {
         if (!isSyncConfigured()) {
           if (forceFetch) {
-            setAutoDetectStatus('💡 尚未綁定雲端試算表，已自動辨識平台與 @發文者；登入雲端後即可自動抓取網頁標題。');
+            setAutoDetectStatus('💡 尚未設定雲端試算表，已自動辨識平台與 @發文者；設定雲端同步後即可自動抓取網頁標題。');
           }
           return;
         }
@@ -5505,11 +5160,11 @@
       reader.readAsText(file, 'utf-8');
     }
 
-    // JSON 備份與還原（絕不包含同步金鑰）
+    // JSON 備份與還原
     function exportJsonBackup() {
       const payload = {
         app: '拾光書籤',
-        version: 7,
+        version: 6,
         exportedAt: new Date().toISOString(),
         folders: state.folders,
         bookmarks: state.bookmarks,
@@ -5525,7 +5180,7 @@
       a.download = `拾光書籤備份_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('已下載 JSON 備份檔（不含同步密碼）');
+      showToast('已下載 JSON 備份檔！');
     }
 
     function triggerJsonImport() { const i = document.getElementById('jsonImportInput'); i.value = ''; i.click(); }
@@ -5582,7 +5237,7 @@
     }
 
     /* =========================================================
-       15. 雜項互動與通用彈窗
+       13. 雜項互動與通用彈窗
     ========================================================= */
     function toggleStar(id) {
       const bm = state.bookmarks.find(b => b.id === id);
@@ -5601,7 +5256,7 @@
       if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
       searchDebounceTimer = setTimeout(() => {
         state.currentPage = 1;
-        if (['overview', 'stats', 'trash', 'declutter'].includes(state.activeView)) {
+        if (['stats', 'trash', 'declutter'].includes(state.activeView)) {
           state.activeView = 'all';
         }
         renderAll();
@@ -5621,7 +5276,7 @@
       state.searchQuery = text;
       state.currentPage = 1;
       document.getElementById('clearSearchBtn').classList.remove('hidden');
-      if (['overview', 'stats', 'trash', 'declutter'].includes(state.activeView)) state.activeView = 'all';
+      if (['stats', 'trash', 'declutter'].includes(state.activeView)) state.activeView = 'all';
       renderAll();
     }
     function handleSortChange(val) { state.sortBy = val; state.currentPage = 1; saveData(); renderBookmarksView(); }
@@ -5693,13 +5348,9 @@
       openModal('confirmModal');
     }
 
-    // 鍵盤快捷鍵（含 Esc 依逆序收回 Speed Dial FAB、/ 搜尋與斷捨離方向鍵）
+    // 鍵盤快捷鍵
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (state.speedDialOpen) {
-          toggleSpeedDial(false);
-          return;
-        }
         ['folderModal', 'duplicateModal', 'syncModal', 'bookmarkModal', 'excelModal', 'batchModal', 'confirmModal', 'platformModal'].forEach(closeModal);
         if (state.declutter.folderPickerOpen) toggleDeclutterFolderPicker(false);
         closeMobileSidebar();
@@ -5729,7 +5380,7 @@
       initTouchFolderDrag();
       initTouchPillDrag();
       loadData();
-      updateAuthGate();
+      renderAll();
 
       document.addEventListener('click', (e) => {
         if (!e.target.closest('.bm-card-wrap')) {

@@ -139,125 +139,7 @@ html.dark .sketch-btn-primary {
   transform: scale(1.005);
 }
 
-/* 5. 主資料夾總覽頁：Bento 便當盒格局展開動畫（Bento Grid Expand） */
-.bento-grid {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-/* 僅在支援滑鼠 Hover 的桌機／平板啟用 CSS Grid fr 平滑展開與固定計算列高 */
-@media (hover: hover) and (pointer: fine) {
-  .bento-grid {
-    height: calc(var(--rows, 2) * 185px);
-    grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
-    grid-template-rows: repeat(var(--rows, 2), minmax(0, 1fr));
-    transition: grid-template-columns 0.55s ease-in-out, grid-template-rows 0.55s ease-in-out;
-  }
-  .bento-card:hover .bento-title {
-    transform: scale(1.18);
-  }
-  .bento-card:hover .bento-expand-details {
-    opacity: 1;
-    max-height: 180px;
-    margin-top: 0.75rem;
-  }
-}
-
-/* 手機與觸控裝置：俐落 2 欄均分方塊，點擊直接進入資料夾 */
-@media (hover: none), (pointer: coarse) {
-  .bento-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    grid-template-rows: auto !important;
-    height: auto !important;
-  }
-  .bento-card {
-    min-height: 132px;
-  }
-  .bento-expand-details {
-    display: none !important;
-  }
-}
-
-.bento-card {
-  background-color: var(--folder-bg, rgb(var(--c-surface)));
-  color: var(--folder-fg, rgb(var(--c-ink)));
-  border: 1.5px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 3px 3px 0px var(--card-shadow);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-}
-.bento-card:hover {
-  box-shadow: 5px 6px 0px var(--card-shadow-hover);
-  border-color: rgb(var(--c-milktea));
-}
-
-/* 深色模式下的 Bento 卡片：暖深咖基底 + 左側資料夾專屬色飾條與微光暈 */
-html.dark .bento-card {
-  background-color: rgb(var(--c-surface)) !important;
-  color: rgb(var(--c-ink)) !important;
-  border-color: rgb(var(--c-sand-border));
-  border-left: 6px solid var(--folder-accent, rgb(var(--c-sage)));
-  background-image: radial-gradient(
-    circle at top right,
-    color-mix(in srgb, var(--folder-accent, #82A890) 20%, transparent),
-    transparent 68%
-  );
-}
-
-.bento-title {
-  transform-origin: left center;
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.bento-expand-details {
-  opacity: 0;
-  max-height: 0;
-  overflow: hidden;
-  transition: opacity 0.35s ease 0.14s, max-height 0.42s ease, margin-top 0.35s ease;
-}
-
-/* 6. 右下角浮動展開選單（Speed Dial FAB） */
-.fab-backdrop {
-  opacity: 0;
-  pointer-events: none;
-  background-color: rgba(61, 53, 46, 0.28);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-  transition: opacity 0.24s ease;
-}
-html.dark .fab-backdrop {
-  background-color: rgba(15, 14, 12, 0.52);
-}
-.fab-backdrop.open {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.speed-dial-item {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(18px) scale(0.65);
-  transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.18s ease;
-  /* 逆序收回（--i: 3 最先收回，--i: 0 最後收回） */
-  transition-delay: calc((3 - var(--i)) * 35ms);
-}
-.speed-dial.open .speed-dial-item {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(0) scale(1);
-  transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
-  /* 依序彈出（--i: 0 最先彈出，--i: 3 最後彈出） */
-  transition-delay: calc(var(--i) * 45ms);
-}
-
-.fab-plus-icon {
-  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.speed-dial.open .fab-plus-icon {
-  transform: rotate(135deg);
-}
-
-/* 7. 資料夾與膠囊拖曳排序指示線 */
+/* 5. 資料夾與膠囊拖曳排序指示線 */
 .dragging-source {
   opacity: 0.42 !important;
   transform: scale(0.96) !important;
@@ -310,7 +192,7 @@ html.dark .fab-backdrop {
   pointer-events: none;
 }
 
-/* 8. 全卡片毛玻璃遮罩 + 中央水平工具列（不透明度 20% + 模糊度 1.5px） */
+/* 6. 全卡片毛玻璃遮罩 + 中央水平工具列（不透明度 20% + 模糊度 1.5px，日間與深色同步） */
 .card-frosted-overlay {
   opacity: 0;
   pointer-events: none;
@@ -370,7 +252,7 @@ html.dark .card-frosted-overlay {
   }
 }
 
-/* 9. 單篇收藏視窗內標籤零位移 Hover 覆蓋遮罩 */
+/* 7. 單篇收藏視窗內標籤零位移 Hover 覆蓋遮罩 */
 .modal-tag-wrap {
   position: relative;
   display: inline-flex;
@@ -406,7 +288,7 @@ body.is-dragging-pill .modal-tag-overlay {
 }
 body.is-dragging-pill .modal-tag-label { opacity: 1 !important; }
 
-/* 10. 統計環圈圖與斷捨離卡片動畫 */
+/* 8. 統計環圈圖、斷捨離卡片與截斷行數 */
 .donut-slice {
   transition: transform 0.18s ease, opacity 0.18s ease, filter 0.18s ease;
   transform-origin: center;
@@ -429,4 +311,23 @@ body.is-dragging-pill .modal-tag-label { opacity: 1 !important; }
 }
 .declutter-pop-in {
   animation: cardPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.line-clamp-5 {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
