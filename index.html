@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>拾光書籤｜個人收藏夾與雲端同步</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 
   <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -80,8 +81,15 @@
       <!-- 品牌標題區 + 桌機收合鈕 -->
       <div class="sidebar-brand-header px-4 pt-4 pb-3.5 flex items-center justify-between gap-2 border-b border-dashed border-sandBorder">
         <div class="sidebar-brand-lockup flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-2xl bg-sageSoft border border-sage/30 flex items-center justify-center text-xl shadow-sm shrink-0">
-            📑
+          <div class="w-10 h-10 rounded-2xl bg-sageSoft border border-sage/30 flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+            <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none">
+              <circle cx="47" cy="17" r="10" style="fill: rgb(var(--c-apricot))"/>
+              <path style="fill: rgb(var(--c-sage)); stroke: rgb(var(--c-sage))" stroke-width="2" stroke-linejoin="round"
+                    d="M21 9 H42 A3 3 0 0 1 45 12 V54 L31.5 45 L18 54 V12 A3 3 0 0 1 21 9 Z"/>
+              <path fill="#FDF1E5"
+                    d="M31.5 19 C32.5 25.5 34.5 27.5 41 28.5 C34.5 29.5 32.5 31.5 31.5 38 C30.5 31.5 28.5 29.5 22 28.5 C28.5 27.5 30.5 25.5 31.5 19 Z"/>
+              <circle cx="38.5" cy="36.5" r="2" style="fill: rgb(var(--c-apricot))"/>
+            </svg>
           </div>
           <div class="min-w-0">
             <h1 class="font-display font-bold text-lg tracking-wide text-ink leading-tight truncate">拾光書籤</h1>
@@ -4724,8 +4732,15 @@
           <!-- 品牌標頭 + 深淺色模式切換鈕 -->
           <div class="flex items-start justify-between gap-3">
             <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-sageSoft border border-sage/30 flex items-center justify-center text-2xl shadow-sm shrink-0">
-                📑
+              <div class="w-12 h-12 rounded-2xl bg-sageSoft border border-sage/30 flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+                <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none">
+                  <circle cx="47" cy="17" r="10" style="fill: rgb(var(--c-apricot))"/>
+                  <path style="fill: rgb(var(--c-sage)); stroke: rgb(var(--c-sage))" stroke-width="2" stroke-linejoin="round"
+                        d="M21 9 H42 A3 3 0 0 1 45 12 V54 L31.5 45 L18 54 V12 A3 3 0 0 1 21 9 Z"/>
+                  <path fill="#FDF1E5"
+                        d="M31.5 19 C32.5 25.5 34.5 27.5 41 28.5 C34.5 29.5 32.5 31.5 31.5 38 C30.5 31.5 28.5 29.5 22 28.5 C28.5 27.5 30.5 25.5 31.5 19 Z"/>
+                  <circle cx="38.5" cy="36.5" r="2" style="fill: rgb(var(--c-apricot))"/>
+                </svg>
               </div>
               <div>
                 <h1 class="font-display font-bold text-2xl tracking-wide text-ink leading-tight">拾光書籤</h1>
