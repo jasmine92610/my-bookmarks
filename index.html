@@ -61,7 +61,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="style.css?v=20261204c" />
+  <link rel="stylesheet" href="style.css?v=20261204d" />
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sageSoft selection:text-ink">
 
@@ -3131,15 +3131,34 @@
       card.classList.toggle('touch-toolbar-open', shouldOpen);
     }
 
+    let justStarredId = null;
+    let justStarredTimer = null;
+
+    function getPlatformCardTint(pKey) {
+      const map = {
+        threads:   { light: 'rgba(184, 159, 130, 0.24)', dark: 'rgba(162, 142, 118, 0.24)' },
+        youtube:   { light: 'rgba(201, 112, 112, 0.22)', dark: 'rgba(222, 132, 132, 0.22)' },
+        instagram: { light: 'rgba(214, 128, 178, 0.22)', dark: 'rgba(232, 149, 194, 0.22)' },
+        facebook:  { light: 'rgba(104, 148, 214, 0.22)', dark: 'rgba(143, 181, 238, 0.22)' },
+        shopping:  { light: 'rgba(230, 169, 114, 0.26)', dark: 'rgba(229, 181, 103, 0.24)' },
+        web:       { light: 'rgba(107, 142, 120, 0.22)', dark: 'rgba(130, 168, 144, 0.22)' }
+      };
+      return map[pKey] || { light: 'rgba(184, 159, 130, 0.2)', dark: 'rgba(162, 142, 118, 0.2)' };
+    }
+
     function renderBookmarkCard(bm) {
       const pMap = getAllPlatformsMap();
       const pKey = (bm.platform && pMap[bm.platform]) ? bm.platform : detectPlatform(bm.url);
       const pInfo = pMap[pKey] || BUILTIN_PLATFORMS.web;
+      const pTint = getPlatformCardTint(pKey);
       const safeUrl = bm.url ? escapeHtml(normalizeUrl(bm.url)) : '';
+      const domain = bm.url ? escapeHtml(extractDomain(bm.url)) : '';
+      const faviconUrl = domain ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32` : '';
       const isExpanded = state.expandedCards.has(bm.id);
       const fullContent = (bm.content || '').trim();
       const isLong = fullContent.length > 72 || fullContent.includes('\n');
       const isChecked = state.selectedIds.has(bm.id);
+      const isStarBurst = justStarredId === bm.id;
 
       // 備註／網址列收斂為輕量單行（優先顯示備註中的純網址，其次顯示原連結的精簡網域）
       const rawNote = (bm.note || '').trim();
@@ -3166,12 +3185,17 @@
       const hiddenTagCount = Math.max(0, tags.length - maxVisibleTags);
 
       return `
-        <article class="bm-card-wrap sketch-card rounded-2xl p-4 flex flex-col justify-between relative group overflow-hidden h-full ${isChecked ? 'ring-2 ring-sage bg-sageSoft/20' : ''}" ${state.batchSelectMode ? `onclick="toggleSelectItem('${bm.id}')"` : ''}>
-          <!-- 已精選的常駐靜態星號提示（桌機 Hover 或手機展開遮罩時自動淡出） -->
-          ${bm.starred ? `<span class="card-static-star pointer-events-none absolute top-3 right-3 text-apricotDark text-sm leading-none" title="已精選"><i class="ti ti-star-filled"></i></span>` : ''}
+        <article class="bm-card-wrap sketch-card collectible-card rounded-2xl p-4 flex flex-col justify-between relative group overflow-hidden h-full ${isChecked ? 'ring-2 ring-sage bg-sageSoft/20' : ''}"
+                 style="--card-accent-bg:${pTint.light};--card-accent-bg-dark:${pTint.dark};"
+                 ${state.batchSelectMode ? `onclick="toggleSelectItem('${bm.id}')"` : ''}>
+          <!-- 滑鼠追蹤微光（Spotlight / Sheen）＋ 點陣透亮層 -->
+          <div class="card-spotlight-layer" aria-hidden="true">
+            <div class="card-spotlight-dots"></div>
+            <div class="card-spotlight-glow"></div>
+          </div>
 
           <!-- 手機觸控裝置專用：右上角極簡 ⋯ 按鈕（不佔空間也不超框，點擊展開毛玻璃遮罩） -->
-          <button type="button" onclick="event.stopPropagation(); toggleCardTouchToolbar(this)" class="card-touch-toggle absolute top-2.5 right-2.5 z-20 w-7 h-7 rounded-full bg-sand/90 border border-sandBorder text-ink flex items-center justify-center shadow-xs active:scale-95 transition-opacity" aria-label="展開操作工具列"><i class="ti ti-dots text-sm leading-none"></i></button>
+          <button type="button" onclick="event.stopPropagation(); toggleCardTouchToolbar(this)" class="card-touch-toggle absolute top-2 right-2 z-20 w-7 h-7 rounded-full bg-sand/90 border border-sandBorder text-ink flex items-center justify-center shadow-xs active:scale-95 transition-opacity" aria-label="展開操作工具列"><i class="ti ti-dots text-sm leading-none"></i></button>
 
           <!-- 全卡片毛玻璃遮罩 + 中央水平工具列（點擊空白處可直接開啟原網址，手機版點空白處亦可收合） -->
           <div class="card-frosted-overlay absolute inset-0 z-30 rounded-2xl flex items-center justify-center p-3 ${safeUrl ? 'cursor-pointer' : ''}"
@@ -3184,7 +3208,9 @@
                 <span class="text-xs text-sandBorder select-none">|</span>
               ` : ''}
               <button type="button" onclick="toggleStar('${bm.id}')" class="w-8 h-8 rounded-full flex items-center justify-center transition-colors ${bm.starred ? 'text-apricotDark bg-apricotSoft' : 'text-inkLight hover:text-apricotDark hover:bg-sand'}" title="${bm.starred ? '取消精選' : '加入精選'}">
-                <i class="ti ${bm.starred ? 'ti-star-filled' : 'ti-star'} text-[16px] leading-none"></i>
+                <span class="star-halo-wrap ${isStarBurst ? 'is-star-burst' : ''}">
+                  <i class="ti ${bm.starred ? 'ti-star-filled' : 'ti-star'} text-[16px] leading-none"></i>
+                </span>
               </button>
               ${safeUrl ? `
                 <span class="text-xs text-sandBorder select-none">|</span>
@@ -3206,14 +3232,28 @@
             </div>
           </div>
 
-          <div class="flex flex-col flex-1 min-w-0">
-            <!-- 頂部來源／作者／資料夾膠囊（保留平台與資料夾彩色 Emoji） -->
-            <div class="flex items-start justify-between gap-2 mb-2 pr-7">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                ${state.batchSelectMode ? `<input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelectItem('${bm.id}')" class="w-4 h-4 accent-[#6B8E78] cursor-pointer mr-1" />` : ''}
-                <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${pInfo.badgeClass}">${escapeHtml(pInfo.icon)} ${escapeHtml(pInfo.label)}</span>
-                ${bm.author ? `<button type="button" onclick="event.stopPropagation(); quickSearch('@${escapeHtml(bm.author)}')" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sand text-ink hover:bg-milkteaSoft">@${escapeHtml(bm.author)}</button>` : ''}
+          <div class="relative z-[2] flex flex-col flex-1 min-w-0">
+            <!-- 卡片頂部：平台色柔霧漸層「來源名片頭」 -->
+            <div class="card-source-header">
+              <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                ${state.batchSelectMode ? `<input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelectItem('${bm.id}')" class="w-4 h-4 accent-[#6B8E78] cursor-pointer mr-0.5 shrink-0" />` : ''}
+                <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${pInfo.badgeClass}">${escapeHtml(pInfo.icon)} ${escapeHtml(pInfo.label)}</span>
+                ${bm.author ? `
+                  <button type="button" onclick="event.stopPropagation(); quickSearch('@${escapeHtml(bm.author)}')" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-paper/85 border border-sandBorder/70 text-ink hover:bg-milkteaSoft truncate max-w-[130px]">@${escapeHtml(bm.author)}</button>
+                ` : (faviconUrl ? `
+                  <span class="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-paper/75 border border-sandBorder/60 text-inkLight max-w-[125px]">
+                    <img src="${faviconUrl}" alt="" loading="lazy" class="w-3 h-3 rounded-xs shrink-0" onerror="this.style.display='none'" />
+                    <span class="truncate">${domain}</span>
+                  </span>
+                ` : '')}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
                 ${renderFolderBadge(bm.folderId)}
+                ${bm.starred ? `
+                  <span class="card-static-star star-halo-wrap pointer-events-none text-apricotDark text-sm leading-none ${isStarBurst ? 'is-star-burst' : ''}" title="已精選">
+                    <i class="ti ti-star-filled"></i>
+                  </span>
+                ` : ''}
               </div>
             </div>
 
@@ -3251,7 +3291,7 @@
           </div>
 
           <!-- 極簡底部資訊列：日期靠左、標籤最多顯示 3 個＋ +N 折疊 -->
-          <div class="bm-card-footer">
+          <div class="bm-card-footer relative z-[2]">
             <div class="flex items-center gap-2 shrink-0">
               <span>${formatDate(bm.postDate || bm.createdAt)}</span>
               ${bm.likes > 0 ? `<span class="text-berry font-medium inline-flex items-center gap-0.5"><i class="ti ti-heart-filled text-[11px] leading-none"></i>${formatLikes(bm.likes)}</span>` : ''}
@@ -6215,6 +6255,13 @@
       const bm = state.bookmarks.find(b => b.id === id);
       if (!bm) return;
       bm.starred = !bm.starred;
+      clearTimeout(justStarredTimer);
+      justStarredId = bm.starred ? id : null;
+      if (justStarredId) {
+        justStarredTimer = setTimeout(() => {
+          justStarredId = null;
+        }, 780);
+      }
       saveData(); renderAll();
     }
     function toggleExpandCard(id) {
@@ -6475,9 +6522,25 @@
       }
     });
 
+    function initCardSpotlight() {
+      const container = document.getElementById('bookmarksContainer');
+      if (!container) return;
+      container.addEventListener('pointermove', (e) => {
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        const card = e.target.closest('.collectible-card');
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        card.style.setProperty('--mx', `${x.toFixed(1)}%`);
+        card.style.setProperty('--my', `${y.toFixed(1)}%`);
+      });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       initTheme();
       initSidebarCollapse();
+      initCardSpotlight();
       initFolderModalPickers();
       initTouchFolderDrag();
       initTouchPillDrag();
