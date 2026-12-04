@@ -1208,58 +1208,32 @@ html.dark .fab-backdrop {
     display: none;
   }
 
-  /* 底部雲端同步區：收斂為單顆帶連線指示點的圖示按鈕 */
-  html.sidebar-collapsed .sidebar-footer-section {
-    padding: 0.625rem 0.75rem;
-  }
-
-  html.sidebar-collapsed .sidebar-sync-card {
-    padding: 0;
-    border-radius: 0.875rem;
-    box-shadow: none;
-  }
-
-  html.sidebar-collapsed .sidebar-sync-trigger {
-    width: 100%;
-    height: 42px;
-    justify-content: center;
-    align-items: center;
-    padding: 0;
-    gap: 0;
-  }
-
-  html.sidebar-collapsed .sidebar-sync-trigger-inner {
-    position: relative;
-    justify-content: center;
-    align-items: center;
-    gap: 0;
-  }
-
-  html.sidebar-collapsed .sidebar-sync-collapsed-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.2rem;
-    color: rgb(var(--c-ink-light));
-    transition: color 0.2s ease;
-  }
-
-  html.sidebar-collapsed .sidebar-sync-trigger:hover .sidebar-sync-collapsed-icon {
+  /* 側欄釘選展開狀態指示 */
+  #sidebarCollapseBtn.is-pinned {
+    background-color: rgb(var(--c-sage-soft));
     color: rgb(var(--c-sage));
-  }
-
-  html.sidebar-collapsed .sidebar-sync-dot-wrap {
-    position: absolute;
-    top: -3px;
-    right: -5px;
-  }
-
-  html.sidebar-collapsed .sidebar-sync-text,
-  html.sidebar-collapsed .sidebar-sync-chevron,
-  html.sidebar-collapsed #quickSyncActions,
-  html.sidebar-collapsed #quickLoginAction,
-  html.sidebar-collapsed .sidebar-json-actions {
-    display: none !important;
+    border-color: rgb(var(--c-sage) / 0.35);
   }
 }
+
+/* =========================================================
+   右上角雲端同步與 JSON 備份彈出選單（Header Sync Popover）
+========================================================= */
+.header-sync-popover {
+  transform-origin: top right;
+  box-shadow: 4px 5px 0px var(--card-shadow);
+  animation: syncPopoverIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes syncPopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 

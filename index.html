@@ -26,7 +26,7 @@
         if (saved === 'dark' || (!saved && prefersDark)) {
           document.documentElement.classList.add('dark');
         }
-        if (localStorage.getItem('shiguang_sidebar_collapsed') === 'true') {
+        if (localStorage.getItem('shiguang_sidebar_pinned') !== 'true') {
           document.documentElement.classList.add('sidebar-collapsed');
         }
       } catch (e) {}
@@ -61,7 +61,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="style.css?v=20261204" />
+  <link rel="stylesheet" href="style.css?v=20261204b" />
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sageSoft selection:text-ink">
 
@@ -171,8 +171,8 @@
         <!-- 由 JS 動態渲染主資料夾 -->
       </div>
 
-      <!-- 清理工具區（重複掃描 & 7 天垃圾桶） -->
-      <div class="px-3 py-2 border-t border-dashed border-sandBorder/80 space-y-1">
+      <!-- 清理工具區（移至側欄最底部：重複掃描 & 7 天垃圾桶） -->
+      <div class="sidebar-cleanup-section px-3 py-2.5 border-t border-dashed border-sandBorder/80 bg-sand/30 space-y-1">
         <div class="sidebar-cleanup-label sidebar-fade-text px-2 text-[10px] font-semibold tracking-wider text-inkLight uppercase">清理工具</div>
         <div class="sidebar-cleanup-grid grid grid-cols-2 gap-1.5">
           <button type="button" onclick="openDuplicateScannerModal()" class="sidebar-tool-btn flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-xl text-xs font-medium" title="重複掃描" aria-label="重複掃描">
@@ -187,58 +187,10 @@
         </div>
       </div>
 
-      <!-- 底部雲端同步與本機備份區 -->
-      <div class="sidebar-footer-section p-3 border-t border-dashed border-sandBorder bg-sand/45 space-y-2">
-        <!-- 雲端空間連線狀態卡（登入後完全隱藏網址與密碼） -->
-        <div class="sidebar-sync-card bg-paper border border-sandBorder rounded-2xl p-2.5 space-y-2 shadow-sm">
-          <button id="sidebarSyncTrigger" type="button" onclick="openSyncModal()" class="sidebar-sync-trigger w-full flex items-center justify-between gap-2 text-left group" title="雲端同步狀態">
-            <div class="sidebar-sync-trigger-inner flex items-center gap-2 min-w-0">
-              <span class="sidebar-sync-collapsed-icon hidden"><i id="syncCollapsedIcon" class="ti ti-cloud"></i></span>
-              <span class="sidebar-sync-dot-wrap relative flex h-2.5 w-2.5 shrink-0">
-                <span id="syncDotPing" class="hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-sage opacity-75"></span>
-                <span id="syncDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-sandBorder"></span>
-              </span>
-              <div class="sidebar-sync-text min-w-0">
-                <div id="syncStatusTitle" class="text-xs font-bold text-ink group-hover:text-sage transition-colors flex items-center gap-1 whitespace-nowrap">
-                  <span>💻</span><span>本機離線模式</span>
-                </div>
-                <div id="syncStatusSubtext" class="text-[10px] text-inkLight truncate">尚未登入雲端同步</div>
-              </div>
-            </div>
-            <svg class="sidebar-sync-chevron w-4 h-4 text-inkLight group-hover:text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          </button>
-
-          <div id="quickSyncActions" class="hidden grid-cols-2 gap-1.5 pt-1 border-t border-dashed border-sandBorder">
-            <button id="quickUploadBtn" onclick="syncUploadToCloud()" class="sketch-btn bg-sageSoft/85 hover:bg-sageSoft text-ink text-[11px] font-semibold py-1.5 px-2 rounded-xl flex items-center justify-center gap-1">
-              <span class="sync-btn-icon">⬆️</span><span>上傳</span>
-            </button>
-            <button id="quickDownloadBtn" onclick="syncDownloadFromCloud()" class="sketch-btn bg-apricotSoft/85 hover:bg-apricotSoft text-ink text-[11px] font-semibold py-1.5 px-2 rounded-xl flex items-center justify-center gap-1">
-              <span class="sync-btn-icon">⬇️</span><span>下載</span>
-            </button>
-          </div>
-
-          <div id="quickLoginAction" class="hidden pt-1 border-t border-dashed border-sandBorder">
-            <button type="button" onclick="openLoginPageFromApp()" class="sketch-btn-primary w-full text-[11px] font-semibold py-1.5 px-2 rounded-xl flex items-center justify-center gap-1">
-              <span>🔐</span><span>前往雲端登入</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 本機 JSON 備份 -->
-        <div class="sidebar-json-actions grid grid-cols-2 gap-1.5">
-          <button onclick="exportJsonBackup()" class="sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1">
-            <span class="text-sage">↓</span> 匯出 JSON
-          </button>
-          <button onclick="triggerJsonImport()" class="sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1">
-            <span class="text-apricotDark">↑</span> 還原 JSON
-          </button>
-        </div>
-
-        <!-- 隱藏的檔案選擇器 -->
-        <input type="file" id="jsonImportInput" accept=".json" class="hidden" onchange="handleJsonImportFile(event)" />
-        <input type="file" id="htmlBookmarkInput" accept=".html,.htm" class="hidden" onchange="handleHtmlBookmarkFile(event)" />
-        <input type="file" id="excelQuickInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelFileSelected(event)" />
-      </div>
+      <!-- 隱藏的檔案選擇器 -->
+      <input type="file" id="jsonImportInput" accept=".json" class="hidden" onchange="handleJsonImportFile(event)" />
+      <input type="file" id="htmlBookmarkInput" accept=".html,.htm" class="hidden" onchange="handleHtmlBookmarkFile(event)" />
+      <input type="file" id="excelQuickInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelFileSelected(event)" />
     </aside>
 
     <!-- ==========================================
@@ -246,7 +198,7 @@
     =========================================== -->
     <main class="flex-1 flex flex-col min-w-0">
 
-      <!-- 頂部搜尋與主題切換列（操作項已收斂至右下角浮動按鈕） -->
+      <!-- 頂部搜尋、主題切換與右上角雲端同步／JSON 備份選單 -->
       <header class="sticky top-0 z-20 bg-paper/92 backdrop-blur-md border-b border-sandBorder px-4 sm:px-6 lg:px-8 py-3.5">
         <div class="flex items-center gap-2.5">
           <button onclick="openMobileSidebar()" class="lg:hidden p-2.5 rounded-xl bg-white border border-sandBorder text-ink hover:bg-sand shrink-0" aria-label="開啟資料夾選單">
@@ -269,9 +221,70 @@
           </div>
 
           <!-- 深色／日間模式切換鈕 -->
-          <button id="themeToggleBtn" data-theme-toggle="true" onclick="toggleTheme()" class="sketch-btn bg-white text-ink w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0" title="切換深色／日間模式" aria-label="切換深色／日間模式">
-            🌙
+          <button id="themeToggleBtn" data-theme-toggle="true" onclick="toggleTheme()" class="sketch-btn bg-white text-ink w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" title="切換深色／日間模式" aria-label="切換深色／日間模式">
+            <i class="ti ti-moon text-[19px] leading-none"></i>
           </button>
+
+          <!-- 右上角：雲端同步登入與 JSON 備份選單 -->
+          <div id="headerSyncMenuWrap" class="relative shrink-0">
+            <button id="headerSyncBtn" type="button" onclick="toggleHeaderSyncPopover()" class="sketch-btn bg-white text-ink w-10 h-10 rounded-2xl flex items-center justify-center relative shrink-0" title="雲端同步與備份" aria-label="雲端同步與備份" aria-expanded="false" aria-controls="headerSyncPopover">
+              <i id="headerSyncIcon" class="ti ti-cloud-off text-[20px] leading-none"></i>
+              <span class="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
+                <span id="syncDotPing" class="hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-sage opacity-75"></span>
+                <span id="syncDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-sandBorder ring-2 ring-paper"></span>
+              </span>
+            </button>
+
+            <!-- 彈出選單（內含雲端連線狀態、上下傳、登入，以及隱藏的匯出／還原 JSON） -->
+            <div id="headerSyncPopover" class="header-sync-popover hidden absolute right-0 top-full mt-2 w-72 z-40 rounded-2xl bg-paper border-[1.5px] border-sandBorder p-3 space-y-2.5">
+              <!-- 連線狀態摘要（點擊可開啟完整設定／登出彈窗） -->
+              <button type="button" onclick="closeHeaderSyncPopover(); openSyncModal();" class="w-full flex items-center justify-between gap-2 text-left group p-1.5 -m-1 rounded-xl hover:bg-sand/60 transition-colors">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="relative flex h-2.5 w-2.5 shrink-0">
+                    <span id="syncPopoverDotPing" class="hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-sage opacity-75"></span>
+                    <span id="syncPopoverDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-sandBorder"></span>
+                  </span>
+                  <div class="min-w-0">
+                    <div id="syncStatusTitle" class="text-xs font-bold text-ink group-hover:text-sage transition-colors flex items-center gap-1.5 whitespace-nowrap">
+                      <i class="ti ti-device-laptop text-sm leading-none"></i><span>本機離線模式</span>
+                    </div>
+                    <div id="syncStatusSubtext" class="text-[10px] text-inkLight truncate">尚未登入雲端同步</div>
+                  </div>
+                </div>
+                <i class="ti ti-chevron-right text-base text-inkLight group-hover:text-sage shrink-0"></i>
+              </button>
+
+              <!-- 已連線：快速上傳／下載 -->
+              <div id="quickSyncActions" class="hidden grid-cols-2 gap-1.5 pt-2 border-t border-dashed border-sandBorder">
+                <button id="quickUploadBtn" type="button" onclick="syncUploadToCloud()" class="sketch-btn bg-sageSoft/85 hover:bg-sageSoft text-ink text-[11px] font-semibold py-1.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
+                  <i class="sync-btn-icon ti ti-cloud-upload text-sm leading-none"></i><span>上傳</span>
+                </button>
+                <button id="quickDownloadBtn" type="button" onclick="syncDownloadFromCloud()" class="sketch-btn bg-apricotSoft/85 hover:bg-apricotSoft text-ink text-[11px] font-semibold py-1.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
+                  <i class="sync-btn-icon ti ti-cloud-download text-sm leading-none"></i><span>下載</span>
+                </button>
+              </div>
+
+              <!-- 未連線：前往雲端登入 -->
+              <div id="quickLoginAction" class="hidden pt-2 border-t border-dashed border-sandBorder">
+                <button type="button" onclick="closeHeaderSyncPopover(); openLoginPageFromApp();" class="sketch-btn-primary w-full text-xs font-semibold py-2 px-3 rounded-xl flex items-center justify-center gap-1.5">
+                  <i class="ti ti-login text-sm leading-none"></i><span>前往雲端登入</span>
+                </button>
+              </div>
+
+              <!-- 本機 JSON 備份（收納於此處） -->
+              <div class="pt-2 border-t border-dashed border-sandBorder space-y-1.5">
+                <div class="text-[10px] font-semibold tracking-wider text-inkLight px-0.5">本機 JSON 備份</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" onclick="closeHeaderSyncPopover(); exportJsonBackup();" class="sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
+                    <i class="ti ti-download text-sm text-sage leading-none"></i><span>匯出 JSON</span>
+                  </button>
+                  <button type="button" onclick="closeHeaderSyncPopover(); triggerJsonImport();" class="sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
+                    <i class="ti ti-upload text-sm text-apricotDark leading-none"></i><span>還原 JSON</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -939,25 +952,25 @@
       <!-- --i: 0（最下方，離拇指最近） -->
       <button type="button" class="fab-action-item" style="--i: 0" onclick="triggerSpeedDialAction(openBookmarkModal)">
         <span class="fab-action-label">新增收藏</span>
-        <span class="fab-action-circle fab-action-circle--sage">📌</span>
+        <span class="fab-action-circle fab-action-circle--sage"><i class="ti ti-bookmark-plus text-[20px] leading-none"></i></span>
       </button>
 
       <!-- --i: 1 -->
       <button type="button" class="fab-action-item" style="--i: 1" onclick="triggerSpeedDialAction(openBatchModal)">
         <span class="fab-action-label">批次貼上</span>
-        <span class="fab-action-circle fab-action-circle--surface">📋</span>
+        <span class="fab-action-circle fab-action-circle--surface"><i class="ti ti-clipboard-list text-[20px] leading-none"></i></span>
       </button>
 
       <!-- --i: 2 -->
       <button type="button" class="fab-action-item" style="--i: 2" onclick="triggerSpeedDialAction(openExcelModal)">
         <span class="fab-action-label">匯入 Excel</span>
-        <span class="fab-action-circle fab-action-circle--apricot">📊</span>
+        <span class="fab-action-circle fab-action-circle--apricot"><i class="ti ti-file-spreadsheet text-[20px] leading-none"></i></span>
       </button>
 
       <!-- --i: 3（最上方） -->
       <button type="button" class="fab-action-item" style="--i: 3" onclick="triggerSpeedDialAction(triggerHtmlBookmarkImport)">
         <span class="fab-action-label">匯入書籤</span>
-        <span class="fab-action-circle fab-action-circle--surface">🔖</span>
+        <span class="fab-action-circle fab-action-circle--surface"><i class="ti ti-file-import text-[20px] leading-none"></i></span>
       </button>
     </div>
 
@@ -1245,7 +1258,9 @@
     function updateThemeToggleUI() {
       const isDark = document.documentElement.classList.contains('dark');
       document.querySelectorAll('[data-theme-toggle="true"]').forEach(btn => {
-        btn.textContent = isDark ? '☀️' : '🌙';
+        btn.innerHTML = isDark
+          ? '<i class="ti ti-sun text-[19px] leading-none"></i>'
+          : '<i class="ti ti-moon text-[19px] leading-none"></i>';
         btn.title = isDark ? '切換為溫潤米白日間模式' : '切換為暖炭灰深色模式';
       });
     }
@@ -4533,8 +4548,8 @@
                 <p class="text-xs text-inkLight mt-0.5">溫潤手帳風個人收藏夾・雲端同步</p>
               </div>
             </div>
-            <button type="button" data-theme-toggle="true" onclick="toggleTheme()" class="sketch-btn bg-white text-ink w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0" title="切換深色／日間模式" aria-label="切換深色／日間模式">
-              🌙
+            <button type="button" data-theme-toggle="true" onclick="toggleTheme()" class="sketch-btn bg-white text-ink w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" title="切換深色／日間模式" aria-label="切換深色／日間模式">
+              <i class="ti ti-moon text-[19px] leading-none"></i>
             </button>
           </div>
 
@@ -4842,35 +4857,41 @@
     function renderSyncUI() {
       const configured = isSyncConfigured();
 
-      // 側邊欄左下角狀態卡
+      // 右上角雲端同步按鈕與彈出選單狀態
       const syncDot = document.getElementById('syncDot');
       const syncDotPing = document.getElementById('syncDotPing');
+      const syncPopoverDot = document.getElementById('syncPopoverDot');
+      const syncPopoverDotPing = document.getElementById('syncPopoverDotPing');
       const statusTitle = document.getElementById('syncStatusTitle');
       const sub = document.getElementById('syncStatusSubtext');
       const quick = document.getElementById('quickSyncActions');
       const quickLogin = document.getElementById('quickLoginAction');
-      const syncTrigger = document.getElementById('sidebarSyncTrigger');
-      const syncCollapsedIcon = document.getElementById('syncCollapsedIcon');
+      const headerSyncBtn = document.getElementById('headerSyncBtn');
+      const headerSyncIcon = document.getElementById('headerSyncIcon');
 
-      if (syncDot) syncDot.className = `relative inline-flex rounded-full h-2.5 w-2.5 ${configured ? 'bg-sage' : 'bg-sandBorder'}`;
+      if (syncDot) syncDot.className = `relative inline-flex rounded-full h-2.5 w-2.5 ring-2 ring-paper ${configured ? 'bg-sage' : 'bg-sandBorder'}`;
       if (syncDotPing) syncDotPing.classList.toggle('hidden', !(configured && state.isSyncing));
-      if (syncCollapsedIcon) {
-        syncCollapsedIcon.className = configured ? 'ti ti-cloud-check' : 'ti ti-cloud-off';
+      if (syncPopoverDot) syncPopoverDot.className = `relative inline-flex rounded-full h-2.5 w-2.5 ${configured ? 'bg-sage' : 'bg-sandBorder'}`;
+      if (syncPopoverDotPing) syncPopoverDotPing.classList.toggle('hidden', !(configured && state.isSyncing));
+      if (headerSyncIcon) {
+        headerSyncIcon.className = configured
+          ? 'ti ti-cloud-check text-[20px] leading-none text-sage'
+          : 'ti ti-cloud-off text-[20px] leading-none';
       }
 
       if (configured) {
-        if (statusTitle) statusTitle.innerHTML = '<span>☁️</span><span>雲端空間已連線</span>';
+        if (statusTitle) statusTitle.innerHTML = '<i class="ti ti-cloud-check text-sm leading-none text-sage"></i><span>雲端空間已連線</span>';
         const subText = state.syncConfig.lastSyncAt
           ? `上次${state.syncConfig.lastSyncAction === 'download' ? '下載' : '上傳'}：${formatDateTime(state.syncConfig.lastSyncAt)}`
           : '已完成驗證・隨時可雙向同步';
         if (sub) sub.textContent = subText;
-        if (syncTrigger) syncTrigger.setAttribute('title', `雲端空間已連線（${subText}）`);
+        if (headerSyncBtn) headerSyncBtn.setAttribute('title', `雲端空間已連線（${subText}）`);
         if (quick) { quick.classList.remove('hidden'); quick.classList.add('grid'); }
         if (quickLogin) quickLogin.classList.add('hidden');
       } else {
-        if (statusTitle) statusTitle.innerHTML = '<span>💻</span><span>本機離線模式</span>';
+        if (statusTitle) statusTitle.innerHTML = '<i class="ti ti-device-laptop text-sm leading-none"></i><span>本機離線模式</span>';
         if (sub) sub.textContent = '尚未登入雲端同步';
-        if (syncTrigger) syncTrigger.setAttribute('title', '本機離線模式（點擊設定雲端同步）');
+        if (headerSyncBtn) headerSyncBtn.setAttribute('title', '本機離線模式（點擊雲端登入或 JSON 備份）');
         if (quick) { quick.classList.add('hidden'); quick.classList.remove('grid'); }
         if (quickLogin) quickLogin.classList.remove('hidden');
       }
@@ -4880,7 +4901,16 @@
         if (!btn) return;
         btn.disabled = state.isSyncing;
         const icon = btn.querySelector('.sync-btn-icon');
-        if (icon) icon.textContent = state.isSyncing ? '⏳' : (id.includes('Upload') ? '⬆️' : '⬇️');
+        if (!icon) return;
+        if (icon.tagName === 'I') {
+          icon.className = state.isSyncing
+            ? 'sync-btn-icon ti ti-loader-2 animate-spin text-sm leading-none'
+            : (id.includes('Upload')
+                ? 'sync-btn-icon ti ti-cloud-upload text-sm leading-none'
+                : 'sync-btn-icon ti ti-cloud-download text-sm leading-none');
+        } else {
+          icon.textContent = state.isSyncing ? '⏳' : (id.includes('Upload') ? '⬆️' : '⬇️');
+        }
       });
 
       // 雲端狀態彈窗內容（完全不顯示網址與密碼）
@@ -6117,41 +6147,96 @@
       if (typeof actionFn === 'function') actionFn();
     }
 
+    let sidebarPinned = false;
+    let sidebarHoverTimer = null;
+
+    function isDesktopHoverSidebar() {
+      return window.innerWidth >= 1024;
+    }
+
     function updateSidebarCollapseUI(collapsed) {
       const btn = document.getElementById('sidebarCollapseBtn');
       const icon = document.getElementById('sidebarCollapseIcon');
       if (btn) {
+        btn.classList.toggle('is-pinned', sidebarPinned);
         btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-        btn.setAttribute('aria-label', collapsed ? '展開側邊欄' : '收合側邊欄');
-        btn.setAttribute('title', collapsed ? '展開側邊欄（快捷鍵 [ ）' : '收合側邊欄（快捷鍵 [ ）');
+        btn.setAttribute('aria-pressed', sidebarPinned ? 'true' : 'false');
+        btn.setAttribute('aria-label', sidebarPinned ? '取消固定（改為滑鼠移出自動收合）' : '固定展開側邊欄');
+        btn.setAttribute('title', sidebarPinned ? '取消固定（改為滑鼠移出自動收合，快捷鍵 [ ）' : '固定展開側邊欄（目前為移出自動收合，快捷鍵 [ ）');
       }
       if (icon) {
-        icon.className = collapsed
-          ? 'ti ti-layout-sidebar-left-expand text-[20px] leading-none'
-          : 'ti ti-layout-sidebar-left-collapse text-[20px] leading-none';
+        if (sidebarPinned) {
+          icon.className = 'ti ti-pinned-filled text-[19px] leading-none';
+        } else if (collapsed) {
+          icon.className = 'ti ti-layout-sidebar-left-expand text-[20px] leading-none';
+        } else {
+          icon.className = 'ti ti-pin text-[19px] leading-none';
+        }
       }
     }
 
     function setSidebarCollapsed(collapsed) {
       document.documentElement.classList.toggle('sidebar-collapsed', collapsed);
-      try {
-        localStorage.setItem('shiguang_sidebar_collapsed', collapsed ? 'true' : 'false');
-      } catch (e) {}
       updateSidebarCollapseUI(collapsed);
     }
 
     function toggleSidebarCollapse() {
-      const next = !document.documentElement.classList.contains('sidebar-collapsed');
-      setSidebarCollapsed(next);
+      clearTimeout(sidebarHoverTimer);
+      sidebarPinned = !sidebarPinned;
+      try {
+        localStorage.setItem('shiguang_sidebar_pinned', sidebarPinned ? 'true' : 'false');
+      } catch (e) {}
+      setSidebarCollapsed(!sidebarPinned);
     }
 
     function initSidebarCollapse() {
-      const collapsed = document.documentElement.classList.contains('sidebar-collapsed');
-      updateSidebarCollapseUI(collapsed);
+      try {
+        sidebarPinned = localStorage.getItem('shiguang_sidebar_pinned') === 'true';
+      } catch (e) {
+        sidebarPinned = false;
+      }
+      setSidebarCollapsed(!sidebarPinned);
+
+      const sidebarEl = document.getElementById('sidebar');
+      if (!sidebarEl) return;
+
+      sidebarEl.addEventListener('mouseenter', () => {
+        if (!isDesktopHoverSidebar()) return;
+        clearTimeout(sidebarHoverTimer);
+        if (document.documentElement.classList.contains('sidebar-collapsed')) {
+          setSidebarCollapsed(false);
+        }
+      });
+
+      sidebarEl.addEventListener('mouseleave', () => {
+        if (!isDesktopHoverSidebar() || sidebarPinned) return;
+        if (typeof draggedFolderId !== 'undefined' && draggedFolderId) return;
+        clearTimeout(sidebarHoverTimer);
+        sidebarHoverTimer = setTimeout(() => {
+          if (!sidebarPinned && isDesktopHoverSidebar() && !sidebarEl.matches(':hover')) {
+            setSidebarCollapsed(true);
+          }
+        }, 200);
+      });
+    }
+
+    function toggleHeaderSyncPopover(forceOpen) {
+      const popover = document.getElementById('headerSyncPopover');
+      const btn = document.getElementById('headerSyncBtn');
+      if (!popover) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : popover.classList.contains('hidden');
+      popover.classList.toggle('hidden', !shouldOpen);
+      if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+      if (shouldOpen) renderSyncUI();
+    }
+
+    function closeHeaderSyncPopover() {
+      toggleHeaderSyncPopover(false);
     }
 
     function openMobileSidebar() {
       closeSpeedDial();
+      closeHeaderSyncPopover();
       document.getElementById('sidebar').classList.remove('-translate-x-full');
       document.getElementById('mobileOverlay').classList.remove('hidden');
     }
@@ -6211,10 +6296,11 @@
       openModal('confirmModal');
     }
 
-    // 鍵盤快捷鍵（含 斷捨離.ᐟ 方向鍵、Z / Backspace 復原與 [ 切換側欄收合）
+    // 鍵盤快捷鍵（含 斷捨離.ᐟ 方向鍵、Z / Backspace 復原與 [ 切換側欄固定／收合）
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeSpeedDial();
+        closeHeaderSyncPopover();
         ['folderModal', 'duplicateModal', 'syncModal', 'bookmarkModal', 'excelModal', 'batchModal', 'confirmModal', 'platformModal'].forEach(closeModal);
         if (state.declutter.folderPickerOpen) toggleDeclutterFolderPicker(false);
         closeMobileSidebar();
@@ -6261,8 +6347,11 @@
         bentoResizeTimer = setTimeout(() => renderFoldersOverview(), 150);
       });
 
-      // 手機版點擊卡片外部自動收合已展開的毛玻璃工具列
+      // 點擊外部自動關閉右上角雲端選單與手機版卡片毛玻璃工具列
       document.addEventListener('click', (e) => {
+        if (!e.target.closest('#headerSyncMenuWrap')) {
+          closeHeaderSyncPopover();
+        }
         if (!e.target.closest('.bm-card-wrap')) {
           document.querySelectorAll('.bm-card-wrap.touch-toolbar-open').forEach(c => {
             c.classList.remove('touch-toolbar-open');
