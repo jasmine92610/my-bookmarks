@@ -150,6 +150,23 @@ html.dark .sketch-btn-primary {
   transform: scale(1.005);
 }
 
+/* 彈窗與提示動畫 */
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.toast-enter {
+  animation: toastIn 0.2s ease-out forwards;
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-enter {
+  animation: modalIn 0.18s ease-out forwards;
+}
+
 /* 資料夾拖曳排序指示線（水平插入線） */
 .dragging-source {
   opacity: 0.42 !important;
@@ -171,7 +188,7 @@ html.dark .sketch-btn-primary {
   transform: scale(1.05);
 }
 
-/* 全卡片毛玻璃遮罩 + 中央水平工具列 */
+/* 全卡片毛玻璃遮罩 + 中央水平工具列（不透明度 20%、模糊度 1.5px） */
 .card-frosted-overlay {
   opacity: 0;
   pointer-events: none;
@@ -343,4 +360,121 @@ body.is-dragging-pill .modal-tag-label {
 }
 .declutter-pop-in {
   animation: cardPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* =========================================================
+   主資料夾總覽頁：Bento 便當盒展開（Bento Grid Expand）
+========================================================= */
+.bento-folder-card {
+  background-color: var(--folder-bg, rgb(var(--c-surface)));
+  color: var(--folder-fg, rgb(var(--c-ink)));
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 3px 3px 0px var(--card-shadow);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+}
+.bento-folder-card:hover {
+  box-shadow: 5px 6px 0px var(--card-shadow-hover);
+  border-color: rgba(0, 0, 0, 0.18);
+}
+
+.bento-badge-pill {
+  background-color: rgba(255, 255, 255, 0.78);
+  color: var(--folder-fg, rgb(var(--c-ink)));
+}
+.bento-sub-pill {
+  background-color: rgba(255, 255, 255, 0.72);
+  color: var(--folder-fg, rgb(var(--c-ink)));
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+.bento-sub-pill:hover {
+  background-color: rgba(255, 255, 255, 0.96);
+}
+.bento-preview-item {
+  background-color: rgba(255, 255, 255, 0.56);
+}
+.bento-preview-item:hover {
+  background-color: rgba(255, 255, 255, 0.88);
+}
+
+/* 深色模式：改以暖深咖卡片底色為基底，搭配資料夾自訂色左側飾條與微透明光暈 */
+html.dark .bento-folder-card {
+  background-color: rgb(var(--c-surface));
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--folder-bg) 17%, transparent) 0%, transparent 68%);
+  color: rgb(var(--c-ink));
+  border-color: rgb(var(--c-sand-border));
+  border-left: 5px solid var(--folder-bg);
+}
+html.dark .bento-folder-card:hover {
+  border-color: var(--folder-bg);
+}
+html.dark .bento-badge-pill {
+  background-color: rgba(255, 255, 255, 0.09);
+  color: rgb(var(--c-ink));
+}
+html.dark .bento-sub-pill {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: rgb(var(--c-ink));
+  border-color: rgba(255, 255, 255, 0.1);
+}
+html.dark .bento-sub-pill:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+html.dark .bento-preview-item {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+html.dark .bento-preview-item:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* 桌機與支援 Hover 裝置：固定高度 + fr 軌道平滑過渡動畫 */
+@media (hover: hover) and (pointer: fine) {
+  .bento-folders-grid {
+    display: grid;
+    gap: 1rem;
+    height: calc(var(--rows, 1) * 185px);
+    grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--rows, 1), minmax(0, 1fr));
+    transition: grid-template-columns 0.55s ease-in-out, grid-template-rows 0.55s ease-in-out;
+  }
+
+  .bento-card-title {
+    display: inline-block;
+    transform-origin: left center;
+    transition: transform 0.45s ease-in-out;
+  }
+  .bento-folder-card:hover .bento-card-title {
+    transform: scale(1.18);
+  }
+
+  .bento-card-details {
+    opacity: 0;
+    max-height: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    overflow: hidden;
+    transition: opacity 0.32s ease 0.1s, max-height 0.48s ease, transform 0.35s ease 0.1s;
+  }
+  .bento-folder-card:hover .bento-card-details {
+    opacity: 1;
+    max-height: 170px;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}
+
+/* 手機與平板觸控裝置：停用展開動畫，改為俐落 2 欄均分方塊，點擊直接進入 */
+@media (hover: none), (pointer: coarse) {
+  .bento-folders-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: auto !important;
+    height: auto !important;
+    gap: 0.75rem;
+  }
+  .bento-folder-card {
+    min-height: 122px;
+  }
+  .bento-card-details {
+    display: none !important;
+  }
 }
