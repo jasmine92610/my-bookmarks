@@ -613,3 +613,173 @@ html.dark .bento-cell-add::before {
     display: none !important;
   }
 }
+
+/* =========================================================
+   右下角浮動展開選單（Speed Dial FAB）
+========================================================= */
+.fab-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background-color: rgba(61, 53, 46, 0.28);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s ease;
+}
+
+html.dark .fab-backdrop {
+  background-color: rgba(15, 14, 12, 0.52);
+}
+
+.fab-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.speed-dial {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+.fab-actions {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 0.65rem;
+  margin-bottom: 0.15rem;
+  pointer-events: none;
+}
+
+.speed-dial.open .fab-actions {
+  pointer-events: auto;
+}
+
+/* 動作列：展開由下往上遞增延遲＋回彈放大；收合由上往下逆序收回 */
+.fab-action-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(18px) scale(0.65);
+  transform-origin: right center;
+  transition:
+    transform 0.24s cubic-bezier(0.4, 0, 1, 1) calc((3 - var(--i, 0)) * 35ms),
+    opacity 0.2s ease calc((3 - var(--i, 0)) * 35ms);
+}
+
+.speed-dial.open .fab-action-item {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition:
+    transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i, 0) * 45ms),
+    opacity 0.24s ease calc(var(--i, 0) * 45ms);
+}
+
+/* 左側文字標籤膠囊 */
+.fab-action-label {
+  padding: 0.42rem 0.85rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  background-color: rgb(var(--c-paper));
+  color: rgb(var(--c-ink));
+  border: 1.5px solid rgb(var(--c-sand-border));
+  box-shadow: 2px 2px 0px var(--card-shadow);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+/* 右側小圓形動作按鈕（44px） */
+.fab-action-circle {
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  line-height: 1;
+  box-shadow: 2px 2px 0px var(--card-shadow);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+  flex-shrink: 0;
+}
+
+.fab-action-circle--sage {
+  background-color: rgb(var(--c-sage-soft));
+  color: rgb(var(--c-sage));
+  border: 1.5px solid rgb(var(--c-sage) / 0.55);
+}
+
+.fab-action-circle--surface {
+  background-color: rgb(var(--c-surface));
+  color: rgb(var(--c-ink));
+  border: 1.5px solid rgb(var(--c-sand-border));
+}
+
+.fab-action-circle--apricot {
+  background-color: rgb(var(--c-apricot-soft));
+  color: rgb(var(--c-apricot-dark));
+  border: 1.5px solid rgb(var(--c-apricot) / 0.65);
+}
+
+.fab-action-item:hover .fab-action-label {
+  border-color: rgb(var(--c-milktea));
+  transform: translateX(-2px);
+  box-shadow: 3px 3px 0px var(--card-shadow-hover);
+}
+
+.fab-action-item:hover .fab-action-circle {
+  transform: scale(1.07) translateY(-1px);
+  box-shadow: 3px 3px 0px var(--card-shadow-hover);
+}
+
+.fab-action-item:active .fab-action-circle {
+  transform: scale(0.96);
+}
+
+/* 主圓形浮動按鈕（56px） */
+.fab-main-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.fab-plus-icon {
+  width: 24px;
+  height: 24px;
+  display: block;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.speed-dial.open .fab-plus-icon,
+.fab-main-btn.open .fab-plus-icon {
+  transform: rotate(135deg);
+}
+
+@media (max-width: 639px) {
+  .speed-dial {
+    right: 1.125rem;
+    bottom: 1.125rem;
+  }
+}

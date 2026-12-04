@@ -199,73 +199,39 @@
     =========================================== -->
     <main class="flex-1 flex flex-col min-w-0">
 
-      <!-- 頂部搜尋與操作列 -->
+      <!-- 頂部搜尋與主題切換列（操作項已收斂至右下角浮動按鈕） -->
       <header class="sticky top-0 z-20 bg-paper/92 backdrop-blur-md border-b border-sandBorder px-4 sm:px-6 lg:px-8 py-3.5">
-        <div class="flex flex-col gap-2.5">
-          <div class="flex items-center gap-2.5">
-            <button onclick="openMobileSidebar()" class="lg:hidden p-2.5 rounded-xl bg-white border border-sandBorder text-ink hover:bg-sand shrink-0" aria-label="開啟資料夾選單">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <div class="flex items-center gap-2.5">
+          <button onclick="openMobileSidebar()" class="lg:hidden p-2.5 rounded-xl bg-white border border-sandBorder text-ink hover:bg-sand shrink-0" aria-label="開啟資料夾選單">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+
+          <!-- 即時全文搜尋框 -->
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-inkLight absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="搜尋標題、內文、@發文者、網址、標籤或備註（按 / 快速搜尋）"
+              class="w-full pl-10 pr-9 py-2.5 bg-white border-[1.5px] border-sandBorder rounded-2xl text-sm text-ink placeholder:text-inkLight/70 focus:outline-none focus:border-sage focus:ring-2 focus:ring-sageSoft transition-all"
+              oninput="handleSearchInput(this.value)"
+            />
+            <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-inkLight hover:bg-sand hover:text-ink" aria-label="清除搜尋">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
-
-            <!-- 即時全文搜尋框 -->
-            <div class="relative flex-1">
-              <svg class="w-4 h-4 text-inkLight absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
-              <input
-                type="text"
-                id="searchInput"
-                placeholder="搜尋標題、內文、@發文者、網址、標籤或備註（按 / 快速搜尋）"
-                class="w-full pl-10 pr-9 py-2.5 bg-white border-[1.5px] border-sandBorder rounded-2xl text-sm text-ink placeholder:text-inkLight/70 focus:outline-none focus:border-sage focus:ring-2 focus:ring-sageSoft transition-all"
-                oninput="handleSearchInput(this.value)"
-              />
-              <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-inkLight hover:bg-sand hover:text-ink" aria-label="清除搜尋">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-              </button>
-            </div>
-
-            <!-- 桌機操作按鈕群 -->
-            <div class="flex items-center gap-2 shrink-0">
-              <button onclick="openExcelModal()" class="sketch-btn-apricot hidden sm:flex items-center gap-1.5 text-sm font-semibold px-3.5 py-2.5 rounded-2xl" title="匯入 Excel / CSV">
-                <span>📊</span><span>匯入 Excel</span>
-              </button>
-              <button onclick="openBatchModal()" class="sketch-btn hidden md:flex items-center gap-1.5 bg-white text-ink text-sm font-medium px-3 py-2.5 rounded-2xl" title="批次貼上多行網址">
-                <span>📋</span><span class="hidden xl:inline">批次貼上</span>
-              </button>
-              <button onclick="triggerHtmlBookmarkImport()" class="sketch-btn hidden md:flex items-center gap-1.5 bg-white text-ink text-sm font-medium px-3 py-2.5 rounded-2xl" title="匯入瀏覽器書籤 HTML">
-                <span>🔖</span><span class="hidden xl:inline">匯入書籤</span>
-              </button>
-              <button onclick="openBookmarkModal()" class="sketch-btn-primary flex items-center gap-1.5 text-sm font-medium px-4 py-2.5 rounded-2xl">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                <span>新增<span class="hidden sm:inline">收藏</span></span>
-              </button>
-              <!-- 深色／日間模式切換鈕 -->
-              <button id="themeToggleBtn" onclick="toggleTheme()" class="sketch-btn bg-white text-ink w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0" title="切換深色／日間模式" aria-label="切換深色／日間模式">
-                🌙
-              </button>
-            </div>
           </div>
 
-          <!-- 手機快捷列 -->
-          <div class="flex md:hidden items-center gap-2 overflow-x-auto pb-0.5">
-            <button onclick="openSyncModal()" class="shrink-0 sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-3 rounded-xl flex items-center gap-1">
-              <span>☁️</span> 雲端同步
-            </button>
-            <button onclick="openExcelModal()" class="shrink-0 sketch-btn-apricot text-xs font-semibold py-1.5 px-3 rounded-xl flex items-center gap-1">
-              <span>📊</span> 匯入 Excel
-            </button>
-            <button onclick="openBatchModal()" class="shrink-0 sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-3 rounded-xl flex items-center gap-1">
-              <span>📋</span> 批次貼上
-            </button>
-            <button onclick="triggerHtmlBookmarkImport()" class="shrink-0 sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-3 rounded-xl flex items-center gap-1">
-              <span>🔖</span> 匯入書籤
-            </button>
-          </div>
+          <!-- 深色／日間模式切換鈕 -->
+          <button id="themeToggleBtn" onclick="toggleTheme()" class="sketch-btn bg-white text-ink w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0" title="切換深色／日間模式" aria-label="切換深色／日間模式">
+            🌙
+          </button>
         </div>
       </header>
 
       <!-- ==========================================
            主內容區（動態切換：書籤列表 / 流浪快速整理 / 垃圾桶 / 統計儀表板）
       =========================================== -->
-      <div class="flex-1 px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+      <div class="flex-1 px-4 sm:px-6 lg:px-8 pt-5 pb-24 space-y-5">
 
         <!-- 批次管理浮動工具列（開啟批次選取模式時顯示） -->
         <div id="batchSelectBar" class="hidden sticky top-[76px] z-20 bg-ink text-paper rounded-2xl px-4 py-3 shadow-lg flex flex-wrap items-center justify-between gap-3">
@@ -914,8 +880,55 @@
     </div>
   </div>
 
-  <!-- Toast 提示容器 -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
+  <!-- 右下角浮動選單半透明遮罩 -->
+  <div id="fabBackdrop" class="fab-backdrop" onclick="closeSpeedDial()" aria-hidden="true"></div>
+
+  <!-- 右下角浮動展開選單（Speed Dial FAB） -->
+  <div id="speedDialFab" class="speed-dial" role="region" aria-label="快速新增與匯入選單">
+    <div id="fabActionsMenu" class="fab-actions" aria-hidden="true">
+      <!-- --i: 0（最下方，離拇指最近） -->
+      <button type="button" class="fab-action-item" style="--i: 0" onclick="triggerSpeedDialAction(openBookmarkModal)">
+        <span class="fab-action-label">新增收藏</span>
+        <span class="fab-action-circle fab-action-circle--sage">📌</span>
+      </button>
+
+      <!-- --i: 1 -->
+      <button type="button" class="fab-action-item" style="--i: 1" onclick="triggerSpeedDialAction(openBatchModal)">
+        <span class="fab-action-label">批次貼上</span>
+        <span class="fab-action-circle fab-action-circle--surface">📋</span>
+      </button>
+
+      <!-- --i: 2 -->
+      <button type="button" class="fab-action-item" style="--i: 2" onclick="triggerSpeedDialAction(openExcelModal)">
+        <span class="fab-action-label">匯入 Excel</span>
+        <span class="fab-action-circle fab-action-circle--apricot">📊</span>
+      </button>
+
+      <!-- --i: 3（最上方） -->
+      <button type="button" class="fab-action-item" style="--i: 3" onclick="triggerSpeedDialAction(triggerHtmlBookmarkImport)">
+        <span class="fab-action-label">匯入書籤</span>
+        <span class="fab-action-circle fab-action-circle--surface">🔖</span>
+      </button>
+    </div>
+
+    <button
+      type="button"
+      id="fabMainBtn"
+      class="sketch-btn-primary fab-main-btn"
+      onclick="toggleSpeedDial()"
+      aria-expanded="false"
+      aria-controls="fabActionsMenu"
+      aria-label="展開快速新增與匯入選單"
+      title="新增收藏與匯入工具"
+    >
+      <svg class="fab-plus-icon" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Toast 提示容器（位於右下角浮動按鈕上方，避免重疊） -->
+  <div id="toastContainer" class="fixed bottom-24 right-6 left-4 sm:left-auto z-50 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
 
   <!-- ==========================================
        應用程式主邏輯
@@ -5643,7 +5656,39 @@
       c.className = state.viewMode === 'card' ? 'p-1.5 rounded-lg bg-white text-ink shadow-sm' : 'p-1.5 rounded-lg text-inkLight hover:text-ink';
       l.className = state.viewMode === 'list' ? 'p-1.5 rounded-lg bg-white text-ink shadow-sm' : 'p-1.5 rounded-lg text-inkLight hover:text-ink';
     }
+    /* 右下角 Speed Dial FAB 展開／逆序收合控制 */
+    function setSpeedDialOpen(isOpen) {
+      const fab = document.getElementById('speedDialFab');
+      const backdrop = document.getElementById('fabBackdrop');
+      const mainBtn = document.getElementById('fabMainBtn');
+      const menu = document.getElementById('fabActionsMenu');
+      if (!fab || !backdrop || !mainBtn) return;
+
+      fab.classList.toggle('open', isOpen);
+      backdrop.classList.toggle('open', isOpen);
+      mainBtn.classList.toggle('open', isOpen);
+      mainBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      mainBtn.setAttribute('aria-label', isOpen ? '收合快速選單' : '展開快速新增與匯入選單');
+      if (menu) menu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+    }
+
+    function toggleSpeedDial() {
+      const fab = document.getElementById('speedDialFab');
+      if (!fab) return;
+      setSpeedDialOpen(!fab.classList.contains('open'));
+    }
+
+    function closeSpeedDial() {
+      setSpeedDialOpen(false);
+    }
+
+    function triggerSpeedDialAction(actionFn) {
+      closeSpeedDial();
+      if (typeof actionFn === 'function') actionFn();
+    }
+
     function openMobileSidebar() {
+      closeSpeedDial();
       document.getElementById('sidebar').classList.remove('-translate-x-full');
       document.getElementById('mobileOverlay').classList.remove('hidden');
     }
@@ -5706,6 +5751,7 @@
     // 鍵盤快捷鍵（含 斷捨離.ᐟ 方向鍵與 Z / Backspace 復原）
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeSpeedDial();
         ['folderModal', 'duplicateModal', 'syncModal', 'bookmarkModal', 'excelModal', 'batchModal', 'confirmModal', 'platformModal'].forEach(closeModal);
         if (state.declutter.folderPickerOpen) toggleDeclutterFolderPicker(false);
         closeMobileSidebar();
