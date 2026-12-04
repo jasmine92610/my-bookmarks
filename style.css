@@ -1,0 +1,615 @@
+/* 日間手帳色票 */
+:root {
+  --c-paper: 250 247 242;         /* #FAF7F2 溫潤米白 */
+  --c-surface: 255 255 255;       /* #FFFFFF 暖純白 */
+  --c-ink: 61 53 46;              /* #3D352E 深焙棕 */
+  --c-ink-light: 122 111 100;     /* #7A6F64 次要棕 */
+  --c-sand: 244 239 230;          /* #F4EFE6 側邊欄/沙色底 */
+  --c-sand-border: 229 220 203;   /* #E5DCCB 邊框線 */
+  --c-sage: 107 142 120;          /* #6B8E78 鼠尾草綠 */
+  --c-sage-soft: 233 241 236;     /* #E9F1EC 淺鼠尾草 */
+  --c-apricot: 230 169 114;       /* #E6A972 暖杏色 */
+  --c-apricot-dark: 201 131 73;   /* #C98349 深暖杏 */
+  --c-apricot-soft: 253 241 229;  /* #FDF1E5 淺暖杏 */
+  --c-milktea: 184 159 130;       /* #B89F82 奶茶色 */
+  --c-milktea-soft: 243 236 226;  /* #F3ECE2 淺奶茶 */
+  --c-berry: 201 112 112;         /* #C97070 莓果紅 */
+  --c-berry-soft: 250 236 236;    /* #FAECEC 淺莓果 */
+  --dot-color: #E3DAC9;
+  --card-shadow: #EFE8DC;
+  --card-shadow-hover: #E5DAC8;
+}
+
+/* 深色模式：暖深炭灰（Warm Charcoal） */
+html.dark {
+  --c-paper: 28 26 23;            /* #1C1A17 暖深炭灰 */
+  --c-surface: 38 35 31;          /* #26231F 暖深咖灰卡片 */
+  --c-ink: 234 228 220;           /* #EAE4DC 柔霧米白 */
+  --c-ink-light: 168 158 146;     /* #A89E92 柔霧暖灰 */
+  --c-sand: 32 29 26;             /* #201D1A 深咖側邊底 */
+  --c-sand-border: 62 56 49;      /* #3E3831 暗棕邊框 */
+  --c-sage: 130 168 144;          /* #82A890 柔霧鼠尾草 */
+  --c-sage-soft: 42 54 47;        /* #2A362F 深鼠尾草底 */
+  --c-apricot: 229 181 103;       /* #E5B567 暖琥珀金 */
+  --c-apricot-dark: 236 196 126;  /* #ECC47E 亮琥珀金 */
+  --c-apricot-soft: 56 46 34;     /* #382E22 深琥珀底 */
+  --c-milktea: 162 142 118;       /* #A28E76 暗奶茶 */
+  --c-milktea-soft: 46 41 35;     /* #2E2923 深奶茶底 */
+  --c-berry: 222 132 132;         /* #DE8484 柔霧莓果 */
+  --c-berry-soft: 58 38 38;       /* #3A2626 深莓果底 */
+  --dot-color: #2E2A25;
+  --card-shadow: #141210;
+  --card-shadow-hover: #0F0E0C;
+}
+
+/* 點陣手帳紙張底色 */
+body {
+  background-color: rgb(var(--c-paper));
+  background-image: radial-gradient(var(--dot-color) 0.95px, transparent 0.95px);
+  background-size: 22px 22px;
+  color: rgb(var(--c-ink));
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* 深色模式表面與表單元素適配 */
+html.dark .bg-white {
+  background-color: #26231F;
+}
+html.dark .bg-white\/80,
+html.dark .bg-white\/75,
+html.dark .bg-white\/85,
+html.dark .bg-white\/90,
+html.dark .bg-white\/95 {
+  background-color: rgba(38, 35, 31, 0.9);
+}
+html.dark input,
+html.dark textarea,
+html.dark select {
+  color-scheme: dark;
+}
+
+/* 微手繪感卡片邊框與溫潤陰影 */
+.sketch-card {
+  background-color: rgb(var(--c-surface));
+  border: 1.5px solid rgb(var(--c-sand-border));
+  box-shadow: 3px 3px 0px var(--card-shadow);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.2s ease;
+}
+.sketch-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 4px 5px 0px var(--card-shadow-hover);
+  border-color: rgb(var(--c-milktea));
+}
+
+/* 手帳感按鈕 */
+.sketch-btn {
+  border: 1.5px solid rgb(var(--c-sand-border));
+  box-shadow: 2px 2px 0px var(--card-shadow);
+  transition: all 0.15s ease;
+}
+.sketch-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 3px 3px 0px var(--card-shadow-hover);
+}
+.sketch-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 1px 1px 0px var(--card-shadow);
+}
+.sketch-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sketch-btn-primary {
+  background-color: rgb(var(--c-sage));
+  color: #FFFFFF;
+  border: 1.5px solid rgba(0, 0, 0, 0.18);
+  box-shadow: 2px 2px 0px var(--card-shadow-hover);
+  transition: all 0.15s ease;
+}
+html.dark .sketch-btn-primary {
+  color: #161816;
+  font-weight: 700;
+}
+.sketch-btn-primary:hover:not(:disabled) {
+  filter: brightness(0.95);
+  transform: translateY(-1px);
+  box-shadow: 3px 3px 0px var(--card-shadow-hover);
+}
+.sketch-btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 1px 1px 0px var(--card-shadow);
+}
+.sketch-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sketch-btn-apricot {
+  background-color: rgb(var(--c-apricot));
+  color: #2E251D;
+  border: 1.5px solid rgba(0, 0, 0, 0.15);
+  box-shadow: 2px 2px 0px var(--card-shadow-hover);
+  transition: all 0.15s ease;
+}
+.sketch-btn-apricot:hover:not(:disabled) {
+  filter: brightness(0.96);
+  transform: translateY(-1px);
+  box-shadow: 3px 3px 0px var(--card-shadow-hover);
+}
+.sketch-btn-apricot:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 1px 1px 0px var(--card-shadow);
+}
+
+/* 拖曳區高亮樣式 */
+.dropzone-active {
+  border-color: rgb(var(--c-sage)) !important;
+  background-color: rgb(var(--c-sage-soft)) !important;
+  transform: scale(1.005);
+}
+
+/* 資料夾拖曳排序指示線（水平插入線） */
+.dragging-source {
+  opacity: 0.42 !important;
+  transform: scale(0.96) !important;
+}
+.drag-insert-before {
+  box-shadow: 0 -3px 0 0 rgb(var(--c-sage)) !important;
+}
+.drag-insert-after {
+  box-shadow: 0 3px 0 0 rgb(var(--c-sage)) !important;
+}
+.touch-drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  opacity: 0.92;
+  transform: scale(1.05);
+}
+
+/* 全卡片毛玻璃遮罩 + 中央水平工具列 */
+.card-frosted-overlay {
+  opacity: 0;
+  pointer-events: none;
+  background-color: rgba(250, 247, 242, 0.2);
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
+  transition: opacity 0.18s ease;
+}
+html.dark .card-frosted-overlay {
+  background-color: rgba(28, 26, 23, 0.2);
+}
+.card-frosted-pill {
+  transform: scale(0.92) translateY(4px);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card-static-star {
+  transition: opacity 0.15s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .bm-card-wrap:hover .card-frosted-overlay,
+  .bm-card-wrap:focus-within .card-frosted-overlay {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .bm-card-wrap:hover .card-frosted-pill,
+  .bm-card-wrap:focus-within .card-frosted-pill {
+    transform: scale(1) translateY(0);
+  }
+  .bm-card-wrap:hover .card-static-star,
+  .bm-card-wrap:focus-within .card-static-star {
+    opacity: 0;
+  }
+  .card-touch-toggle,
+  .card-touch-close,
+  .modal-tag-touch-del {
+    display: none !important;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .card-static-star {
+    right: 2.5rem !important;
+  }
+  .bm-card-wrap.touch-toolbar-open .card-frosted-overlay {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .bm-card-wrap.touch-toolbar-open .card-frosted-pill {
+    transform: scale(1) translateY(0);
+  }
+  .bm-card-wrap.touch-toolbar-open .card-touch-toggle,
+  .bm-card-wrap.touch-toolbar-open .card-static-star {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .modal-tag-overlay {
+    display: none !important;
+  }
+}
+
+/* 標籤與平台膠囊拖曳排序（細垂直插入線 |） */
+.sortable-pill {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sortable-pill {
+    cursor: grab;
+  }
+  .sortable-pill:active {
+    cursor: grabbing;
+  }
+}
+.pill-insert-before::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 2px;
+  bottom: 2px;
+  width: 2.5px;
+  background-color: rgb(var(--c-sage));
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px rgb(var(--c-sage) / 0.25);
+  z-index: 30;
+  pointer-events: none;
+}
+.pill-insert-after::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: 2px;
+  bottom: 2px;
+  width: 2.5px;
+  background-color: rgb(var(--c-sage));
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px rgb(var(--c-sage) / 0.25);
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* 單篇收藏視窗內標籤零位移 Hover 覆蓋遮罩 */
+.modal-tag-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.modal-tag-label {
+  transition: opacity 0.14s ease;
+}
+.modal-tag-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background-color: rgb(var(--c-paper) / 0.9);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .modal-tag-wrap:hover .modal-tag-label {
+    opacity: 0.18;
+  }
+  .modal-tag-wrap:hover .modal-tag-overlay {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+body.is-dragging-pill .modal-tag-overlay {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+body.is-dragging-pill .modal-tag-label {
+  opacity: 1 !important;
+}
+
+/* SVG 環圈圖互動效果 */
+.donut-slice {
+  transition: transform 0.18s ease, opacity 0.18s ease, filter 0.18s ease;
+  transform-origin: center;
+  cursor: pointer;
+}
+.donut-slice:hover {
+  filter: brightness(0.95);
+}
+
+/* 斷捨離.ᐟ 滑動卡片樣式 */
+.declutter-card {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform, opacity;
+}
+.declutter-card.animating {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+@keyframes cardPopIn {
+  from { opacity: 0; transform: scale(0.94) translateY(14px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.declutter-pop-in {
+  animation: cardPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* =========================================================
+   主資料夾總覽頁：Bento 格局展開（Bento Grid Expand）
+========================================================= */
+.bento-grid {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  height: calc(var(--bento-rows, 2) * var(--bento-row-h, 185px) + (var(--bento-rows, 2) - 1) * 16px);
+  transition: grid-template-columns 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+              grid-template-rows 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bento-cell {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  background-color: var(--bento-bg, rgb(var(--c-surface)));
+  color: var(--bento-text, rgb(var(--c-ink)));
+  border: 1.5px solid rgb(var(--c-sand-border));
+  border-color: color-mix(in srgb, var(--bento-text, #3D352E) 16%, rgb(var(--c-sand-border)));
+  box-shadow: 3px 3px 0px var(--card-shadow);
+  transition: box-shadow 0.35s ease, border-color 0.35s ease, opacity 0.35s ease, background-color 0.25s ease;
+}
+
+.bento-cell.is-bento-active {
+  box-shadow: 5px 6px 0px var(--card-shadow-hover);
+  border-color: color-mix(in srgb, var(--bento-text, #3D352E) 38%, rgb(var(--c-sand-border)));
+  z-index: 5;
+}
+
+.bento-grid.has-bento-active .bento-cell:not(.is-bento-active) {
+  opacity: 0.84;
+}
+
+/* 深色模式：暖深咖基底 + 資料夾自訂色左側飾條與柔霧漸層光暈 */
+html.dark .bento-cell {
+  background-color: rgb(var(--c-surface));
+  background-image: radial-gradient(
+    circle at top right,
+    color-mix(in srgb, var(--bento-bg, #82A890) 15%, transparent) 0%,
+    transparent 68%
+  );
+  color: rgb(var(--c-ink));
+  border-color: rgb(var(--c-sand-border));
+  padding-left: 1.45rem;
+}
+
+html.dark .bento-cell::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background-color: var(--bento-bg, rgb(var(--c-sage)));
+  opacity: 0.88;
+  transition: width 0.35s ease, opacity 0.35s ease;
+}
+
+html.dark .bento-cell.is-bento-active {
+  background-image: radial-gradient(
+    circle at top right,
+    color-mix(in srgb, var(--bento-bg, #82A890) 24%, transparent) 0%,
+    transparent 74%
+  );
+  border-color: color-mix(in srgb, var(--bento-bg, #82A890) 52%, rgb(var(--c-sand-border)));
+}
+
+html.dark .bento-cell.is-bento-active::before {
+  width: 7px;
+  opacity: 1;
+}
+
+/* Emoji 與標題平滑放大（transform-origin 鎖定左側避免排版抖動） */
+.bento-emoji {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  line-height: 1;
+  transform-origin: left center;
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bento-cell.is-bento-active .bento-emoji {
+  transform: scale(1.14);
+}
+
+.bento-title-wrap {
+  min-width: 0;
+  padding-right: 14%;
+}
+
+.bento-title {
+  display: block;
+  transform-origin: left center;
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bento-cell.is-bento-active .bento-title {
+  transform: scale(1.18);
+}
+
+/* 徽章與管理小按鈕 */
+.bento-badge {
+  background-color: rgba(255, 255, 255, 0.76);
+  color: rgb(var(--c-ink));
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+html.dark .bento-badge {
+  background-color: rgba(255, 255, 255, 0.09);
+  color: rgb(var(--c-ink));
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.bento-cell-actions {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-3px);
+  transition: opacity 0.25s ease 0.08s, transform 0.25s ease 0.08s;
+}
+
+.bento-cell.is-bento-active .bento-cell-actions {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* Hover 展開資訊層：子資料夾快捷膠囊 + 最新 2 則收藏預覽 */
+.bento-expand-details {
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.32s ease, transform 0.38s ease, max-height 0.42s ease, margin-top 0.35s ease;
+  margin-top: 0;
+}
+
+.bento-cell.is-bento-active .bento-expand-details {
+  opacity: 1;
+  max-height: 230px;
+  transform: translateY(0);
+  pointer-events: auto;
+  margin-top: 0.75rem;
+  transition: opacity 0.35s ease 0.1s, transform 0.4s ease 0.1s, max-height 0.48s ease 0.05s, margin-top 0.35s ease;
+}
+
+.bento-sub-pill {
+  background-color: rgba(255, 255, 255, 0.72);
+  color: var(--bento-text, rgb(var(--c-ink)));
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.bento-sub-pill:hover {
+  background-color: rgba(255, 255, 255, 0.95);
+  transform: translateY(-1px);
+}
+
+html.dark .bento-sub-pill {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: rgb(var(--c-ink));
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html.dark .bento-sub-pill:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.bento-preview-item {
+  background-color: rgba(255, 255, 255, 0.62);
+  color: rgb(var(--c-ink));
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.bento-preview-item:hover {
+  background-color: rgba(255, 255, 255, 0.92);
+  transform: translateX(2px);
+}
+
+html.dark .bento-preview-item {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: rgb(var(--c-ink));
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html.dark .bento-preview-item:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* 最後一格：虛線框「＋ 新增資料夾」方塊 */
+.bento-cell-add {
+  background-color: rgb(var(--c-sand) / 0.55);
+  background-image: none;
+  color: rgb(var(--c-ink-light));
+  border: 2px dashed rgb(var(--c-sand-border));
+  box-shadow: none;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+html.dark .bento-cell-add {
+  background-color: rgb(var(--c-surface) / 0.72);
+  background-image: none;
+  padding-left: 1.25rem;
+}
+
+html.dark .bento-cell-add::before {
+  display: none;
+}
+
+.bento-cell-add.is-bento-active,
+.bento-cell-add:hover {
+  border-color: rgb(var(--c-sage));
+  background-color: rgb(var(--c-sage-soft));
+  color: rgb(var(--c-ink));
+  box-shadow: 4px 5px 0px var(--card-shadow);
+}
+
+.bento-cell-add .bento-title-wrap {
+  padding-right: 0;
+}
+
+.bento-cell-add .bento-title {
+  transform-origin: center center;
+}
+
+/* 手機與觸控裝置：停用 Bento 展開動畫，改為俐落的 2 欄均分方塊 */
+@media (hover: none), (pointer: coarse), (max-width: 767px) {
+  .bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: auto !important;
+    height: auto !important;
+    gap: 12px;
+    transition: none !important;
+  }
+
+  .bento-cell {
+    min-height: 132px;
+    padding: 1rem;
+  }
+
+  html.dark .bento-cell {
+    padding-left: 1.15rem;
+  }
+
+  .bento-title-wrap {
+    padding-right: 0;
+  }
+
+  .bento-expand-details,
+  .bento-cell-actions {
+    display: none !important;
+  }
+}

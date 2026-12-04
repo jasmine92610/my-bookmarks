@@ -92,7 +92,7 @@
           <span id="count-all" class="text-xs px-2 py-0.5 rounded-full bg-sand text-inkLight font-medium">0</span>
         </button>
 
-        <button onclick="selectView('folders')" data-nav-btn="folders" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
+        <button onclick="selectView('foldersOverview')" data-nav-btn="foldersOverview" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
           <span class="flex items-center gap-2.5"><span>📁</span><span>資料夾總覽</span></span>
           <span id="count-folders" class="text-xs px-2 py-0.5 rounded-full bg-sand text-inkLight font-medium">0</span>
         </button>
@@ -281,26 +281,6 @@
           </div>
         </div>
 
-        <!-- 視圖 A2：主資料夾總覽頁（Bento Grid Expand） -->
-        <section id="foldersOverviewSection" class="hidden space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <span class="text-2xl">📁</span>
-              <div>
-                <h2 class="font-display font-bold text-xl text-ink">主資料夾總覽</h2>
-                <p id="foldersOverviewMeta" class="text-xs text-inkLight">滑鼠移至資料夾展開子分類與最新收藏預覽</p>
-              </div>
-            </div>
-            <button type="button" onclick="openFolderModal()" class="sketch-btn-primary text-xs font-semibold px-3.5 py-2 rounded-xl self-end sm:self-auto flex items-center gap-1">
-              <span>＋</span><span>新增主資料夾</span>
-            </button>
-          </div>
-
-          <div id="bentoFoldersGrid" class="bento-grid">
-            <!-- 由 JS 動態渲染 Bento Grid 卡片 -->
-          </div>
-        </section>
-
         <!-- 視圖 A：一般收藏列表視圖（全部 / 星號 / 資料夾 / 流浪清單模式） -->
         <section id="bookmarksViewSection" class="space-y-4">
           <!-- 當前視圖標題 + 工具列 -->
@@ -370,6 +350,26 @@
               <button onclick="openBookmarkModal()" class="sketch-btn-primary text-sm font-medium px-4 py-2.5 rounded-2xl inline-flex items-center gap-1.5"><span>＋</span> 新增收藏</button>
             </div>
           </div>
+        </section>
+
+        <!-- 視圖 A2：主資料夾總覽頁（Bento 格局展開） -->
+        <section id="foldersOverviewSection" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-2xl shrink-0">📁</span>
+              <div class="min-w-0">
+                <h2 class="font-display font-bold text-xl text-ink truncate">主資料夾總覽</h2>
+                <p id="foldersOverviewMeta" class="text-xs text-inkLight">滑鼠移入卡片平滑展開預覽，點擊直接進入資料夾</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 self-end sm:self-auto">
+              <button type="button" onclick="openFolderModal()" class="sketch-btn-primary text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                <span>＋</span><span>新增主資料夾</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="bentoFoldersGrid" class="bento-grid"></div>
         </section>
 
         <!-- 視圖 B：流浪收藏快速整理模式 (Quick-Triage View) -->
@@ -1682,6 +1682,7 @@
       saveData();
       renderFolderTree();
       renderFolderShowcaseAndSubfolders();
+      if (state.activeView === 'foldersOverview') renderFoldersOverview();
       showToast(`已調整「${moved.name}」排序`, 'info');
       return true;
     }
@@ -1841,7 +1842,7 @@
       renderFolderTree();
       renderSyncUI();
 
-      // 切換主視圖區塊
+      // 切換六大主視圖區塊
       const bmSec = document.getElementById('bookmarksViewSection');
       const foldersSec = document.getElementById('foldersOverviewSection');
       const triageSec = document.getElementById('strayTriageSection');
@@ -1850,14 +1851,14 @@
       const statsSec = document.getElementById('statsSection');
 
       bmSec.classList.add('hidden');
-      foldersSec.classList.add('hidden');
+      if (foldersSec) foldersSec.classList.add('hidden');
       triageSec.classList.add('hidden');
       trashSec.classList.add('hidden');
       declutterSec.classList.add('hidden');
       statsSec.classList.add('hidden');
 
-      if (state.activeView === 'folders') {
-        foldersSec.classList.remove('hidden');
+      if (state.activeView === 'foldersOverview') {
+        if (foldersSec) foldersSec.classList.remove('hidden');
         toggleBatchSelectMode(false, true);
         renderFoldersOverview();
       } else if (state.activeView === 'stats') {
@@ -1889,13 +1890,13 @@
 
     function renderSidebarCounts() {
       document.getElementById('count-all').textContent = state.bookmarks.length;
-      const folderCountEl = document.getElementById('count-folders');
-      if (folderCountEl) folderCountEl.textContent = getChildFolders(null).length;
       document.getElementById('count-starred').textContent = state.bookmarks.filter(b => b.starred).length;
       document.getElementById('count-stray').textContent = state.bookmarks.filter(isUncategorized).length;
+      const countFoldersEl = document.getElementById('count-folders');
+      if (countFoldersEl) countFoldersEl.textContent = getChildFolders(null).length;
       document.getElementById('count-trash').textContent = state.trash.length;
 
-      ['all', 'folders', 'starred', 'stray', 'declutter', 'stats', 'trash'].forEach(key => {
+      ['all', 'foldersOverview', 'starred', 'stray', 'declutter', 'stats', 'trash'].forEach(key => {
         const btn = document.querySelector(`[data-nav-btn="${key}"]`);
         if (!btn) return;
         const isActive = state.activeView === key;
@@ -2016,6 +2017,194 @@
       }
       renderAll();
       closeMobileSidebar();
+    }
+
+    /* =========================================================
+       4.5 主資料夾總覽頁：Bento 格局展開（Bento Grid Expand）
+    ========================================================= */
+    let bentoResizeTimer = null;
+
+    function canUseBentoExpand() {
+      return window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 768;
+    }
+
+    function getBentoCols() {
+      // 3*多格局（桌機與平板維持 3 欄，手機與觸控裝置由 CSS 轉為 2 欄均分方塊）
+      return canUseBentoExpand() ? 3 : 2;
+    }
+
+    function resetBentoGrid(cols, rows) {
+      const grid = document.getElementById('bentoFoldersGrid');
+      if (!grid || !canUseBentoExpand()) return;
+      grid.style.gridTemplateColumns = Array(cols).fill('1fr').join(' ');
+      grid.style.gridTemplateRows = Array(rows).fill('1fr').join(' ');
+      grid.classList.remove('has-bento-active');
+      grid.querySelectorAll('.bento-cell.is-bento-active').forEach(el => el.classList.remove('is-bento-active'));
+    }
+
+    function activateBentoCell(cellIndex, cols, rows) {
+      const grid = document.getElementById('bentoFoldersGrid');
+      if (!grid || !canUseBentoExpand()) return;
+      const targetCol = cellIndex % cols;
+      const targetRow = Math.floor(cellIndex / cols);
+
+      grid.style.gridTemplateColumns = Array.from({ length: cols }, (_, c) => (c === targetCol ? '2.4fr' : '1fr')).join(' ');
+      grid.style.gridTemplateRows = Array.from({ length: rows }, (_, r) => (r === targetRow ? '1.8fr' : '1fr')).join(' ');
+      grid.classList.add('has-bento-active');
+
+      grid.querySelectorAll('.bento-cell').forEach(el => {
+        const idx = Number(el.getAttribute('data-bento-idx'));
+        el.classList.toggle('is-bento-active', idx === cellIndex);
+      });
+    }
+
+    function renderFoldersOverview() {
+      const grid = document.getElementById('bentoFoldersGrid');
+      const metaEl = document.getElementById('foldersOverviewMeta');
+      if (!grid) return;
+
+      const roots = getChildFolders(null);
+      const totalSubfolders = state.folders.filter(f => f.parentId).length;
+      const categorizedCount = state.bookmarks.filter(b => !isUncategorized(b)).length;
+      const expandEnabled = canUseBentoExpand();
+
+      if (metaEl) {
+        metaEl.textContent = expandEnabled
+          ? `共 ${roots.length} 個主資料夾、${totalSubfolders} 個子資料夾（已歸類 ${categorizedCount} 筆）・滑鼠移入平滑展開預覽，點擊直接進入`
+          : `共 ${roots.length} 個主資料夾、${totalSubfolders} 個子資料夾（已歸類 ${categorizedCount} 筆）・點擊直接進入`;
+      }
+
+      const cols = getBentoCols();
+      const totalCells = roots.length + 1; // 所有主資料夾 + 最後一格「＋ 新增資料夾」
+      const rows = Math.max(1, Math.ceil(totalCells / cols));
+      const baseRowH = rows === 1 ? 240 : 185;
+
+      grid.style.setProperty('--bento-rows', String(rows));
+      grid.style.setProperty('--bento-row-h', `${baseRowH}px`);
+      grid.classList.remove('has-bento-active');
+
+      if (expandEnabled) {
+        // 明確設定個別 1fr 軌道（避免 repeat() 造成部分瀏覽器無法平滑轉場）
+        grid.style.gridTemplateColumns = Array(cols).fill('1fr').join(' ');
+        grid.style.gridTemplateRows = Array(rows).fill('1fr').join(' ');
+        grid.onmouseleave = () => resetBentoGrid(cols, rows);
+      } else {
+        grid.style.gridTemplateColumns = '';
+        grid.style.gridTemplateRows = '';
+        grid.onmouseleave = null;
+      }
+
+      const pMap = getAllPlatformsMap();
+
+      const folderCardsHtml = roots.map((folder, idx) => {
+        const descIds = getDescendantFolderIds(folder.id);
+        const folderBookmarks = state.bookmarks
+          .filter(b => descIds.has(b.folderId))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const totalCount = folderBookmarks.length;
+        const subFolders = getChildFolders(folder.id);
+        const latestTwo = folderBookmarks.slice(0, 2);
+
+        const subPillsHtml = subFolders.length > 0 ? `
+          <div class="flex items-center flex-wrap gap-1.5 mb-2">
+            ${subFolders.slice(0, 5).map(sub => {
+              const subDesc = getDescendantFolderIds(sub.id);
+              const subCnt = state.bookmarks.filter(b => subDesc.has(b.folderId)).length;
+              return `
+                <button type="button" onclick="event.stopPropagation(); selectView('${sub.id}')" class="bento-sub-pill inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full">
+                  <span>${escapeHtml(sub.emoji)}</span>
+                  <span class="truncate max-w-[96px]">${escapeHtml(sub.name)}</span>
+                  <span class="opacity-70 text-[10px]">${subCnt}</span>
+                </button>
+              `;
+            }).join('')}
+            ${subFolders.length > 5 ? `<span class="bento-sub-pill text-[10px] font-semibold px-2 py-0.5 rounded-full opacity-80">＋${subFolders.length - 5}</span>` : ''}
+          </div>
+        ` : '';
+
+        const latestPreviewHtml = latestTwo.length > 0 ? `
+          <div class="space-y-1.5">
+            ${latestTwo.map(bm => {
+              const pKey = (bm.platform && pMap[bm.platform]) ? bm.platform : detectPlatform(bm.url);
+              const pInfo = pMap[pKey] || BUILTIN_PLATFORMS.web;
+              const safeUrl = bm.url ? escapeHtml(normalizeUrl(bm.url)) : '';
+              const clickAction = safeUrl
+                ? `event.stopPropagation(); window.open('${safeUrl}', '_blank', 'noopener,noreferrer')`
+                : `event.stopPropagation(); selectView('${folder.id}')`;
+              return `
+                <div onclick="${clickAction}" class="bento-preview-item flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs" title="${escapeHtml(bm.title || '')}">
+                  <span class="flex items-center gap-1.5 min-w-0">
+                    <span class="shrink-0 text-[11px]">${escapeHtml(pInfo.icon)}</span>
+                    <span class="truncate font-medium">${escapeHtml(bm.title || extractDomain(bm.url))}</span>
+                  </span>
+                  <span class="shrink-0 text-[10px] opacity-65">${formatDate(bm.postDate || bm.createdAt)}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="text-xs opacity-70 py-1">尚無收藏・點擊進入資料夾整理 ✨</div>
+        `;
+
+        return `
+          <div class="bento-cell"
+               data-bento-idx="${idx}"
+               style="--bento-bg:${escapeHtml(folder.bgColor)}; --bento-text:${escapeHtml(folder.textColor)};"
+               onmouseenter="activateBentoCell(${idx}, ${cols}, ${rows})"
+               onclick="selectView('${folder.id}')">
+            <div class="flex items-start justify-between gap-2">
+              <span class="bento-emoji">${escapeHtml(folder.emoji)}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <div class="bento-cell-actions flex items-center gap-0.5 rounded-xl bg-white/85 dark:bg-[#1C1A17]/85 px-1 py-0.5 shadow-xs border border-black/5 dark:border-white/10">
+                  <button type="button" onclick="event.stopPropagation(); openFolderModal(null, '${folder.id}')" class="w-6 h-6 rounded-lg hover:bg-sageSoft text-ink text-xs flex items-center justify-center" title="新增子資料夾">＋</button>
+                  <button type="button" onclick="event.stopPropagation(); openFolderModal('${folder.id}')" class="w-6 h-6 rounded-lg hover:bg-sand text-ink text-[11px] flex items-center justify-center" title="編輯資料夾">✏️</button>
+                  <button type="button" onclick="event.stopPropagation(); confirmDeleteFolder('${folder.id}')" class="w-6 h-6 rounded-lg hover:bg-berrySoft text-berry text-[11px] flex items-center justify-center" title="刪除資料夾">🗑️</button>
+                </div>
+                <span class="bento-badge text-xs font-bold px-2.5 py-0.5 rounded-full">${totalCount} 筆</span>
+              </div>
+            </div>
+
+            <div class="mt-2 min-w-0">
+              <div class="bento-title-wrap">
+                <h3 class="bento-title font-display font-bold text-base sm:text-lg leading-snug truncate">${escapeHtml(folder.name)}</h3>
+              </div>
+              <div class="mt-1 flex items-center gap-1.5 flex-wrap">
+                ${subFolders.length > 0
+                  ? `<span class="bento-badge text-[10px] font-semibold px-2 py-0.5 rounded-full">📂 ${subFolders.length} 個子資料夾</span>`
+                  : `<span class="text-[11px] opacity-70">點擊瀏覽內容</span>`
+                }
+              </div>
+
+              <!-- Hover 展開後的資訊層：子資料夾快捷膠囊 + 最新 2 則收藏標題預覽 -->
+              <div class="bento-expand-details">
+                ${subPillsHtml}
+                ${latestPreviewHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 最後一格：虛線框「＋ 新增資料夾」方塊
+      const addIdx = roots.length;
+      const addTileHtml = `
+        <div class="bento-cell bento-cell-add"
+             data-bento-idx="${addIdx}"
+             onmouseenter="activateBentoCell(${addIdx}, ${cols}, ${rows})"
+             onclick="openFolderModal()">
+          <div class="flex flex-col items-center justify-center gap-2 py-2">
+            <span class="bento-emoji w-11 h-11 rounded-2xl bg-paper/90 border border-dashed border-sandBorder text-xl text-sage">＋</span>
+            <div class="bento-title-wrap">
+              <div class="bento-title font-display font-bold text-base">新增資料夾</div>
+            </div>
+            <div class="bento-expand-details">
+              <p class="text-xs text-inkLight max-w-[200px] leading-relaxed">建立新的主題分類，自訂 Emoji 與手帳配色</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      grid.innerHTML = folderCardsHtml + addTileHtml;
     }
 
     function setStrayDisplayMode(mode) {
@@ -2863,162 +3052,6 @@
         </article>
       `;
     }
-
-    /* =========================================================
-       5.5 主資料夾總覽頁（Bento Grid Expand）
-    ========================================================= */
-    function getBentoCols() {
-      const w = window.innerWidth;
-      if (w >= 1200) return 4; // 桌機 4 欄
-      if (w >= 768) return 3;  // 平板 3 欄
-      return 2;                // 手機 2 欄
-    }
-
-    function isHoverCapableDevice() {
-      return window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    }
-
-    function renderFoldersOverview() {
-      const grid = document.getElementById('bentoFoldersGrid');
-      const meta = document.getElementById('foldersOverviewMeta');
-      if (!grid) return;
-
-      const roots = getChildFolders(null);
-      const totalCells = roots.length + 1; // 包含最後一格「＋ 新增資料夾」
-      const cols = getBentoCols();
-      const rows = Math.max(1, Math.ceil(totalCells / cols));
-
-      if (meta) {
-        meta.textContent = isHoverCapableDevice()
-          ? `共 ${roots.length} 個主資料夾・滑鼠移入卡片展開子分類與最新收藏`
-          : `共 ${roots.length} 個主資料夾・點擊方塊直接進入分類`;
-      }
-
-      // 設定 CSS 變數與初始均分 1fr，確保固定高度支援平滑動畫
-      grid.style.setProperty('--bento-cols', cols);
-      grid.style.setProperty('--bento-rows', rows);
-      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-      grid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
-
-      const cardsHtml = roots.map((folder, idx) => {
-        const descIds = getDescendantFolderIds(folder.id);
-        const folderBookmarks = state.bookmarks
-          .filter(b => descIds.has(b.folderId))
-          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        const totalCount = folderBookmarks.length;
-        const children = getChildFolders(folder.id);
-        const latestTwo = folderBookmarks.slice(0, 2);
-
-        // 展開後的資訊層：優先顯示子資料夾快捷膠囊，若無子資料夾則顯示最新 2 則收藏標題預覽
-        let extraHtml = '';
-        if (children.length > 0) {
-          extraHtml = `
-            <div class="space-y-1.5">
-              <div class="text-[10px] font-semibold opacity-70">子資料夾快捷入口</div>
-              <div class="flex flex-wrap gap-1.5">
-                ${children.slice(0, 6).map(sub => `
-                  <button type="button"
-                          onclick="event.stopPropagation(); selectView('${sub.id}')"
-                          class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/80 dark:bg-white/10 text-ink hover:scale-105 transition-transform shadow-xs">
-                    ${escapeHtml(sub.emoji)} ${escapeHtml(sub.name)}
-                  </button>
-                `).join('')}
-                ${children.length > 6 ? `<span class="text-[10px] opacity-70 self-center">+${children.length - 6}</span>` : ''}
-              </div>
-            </div>
-          `;
-        } else if (latestTwo.length > 0) {
-          extraHtml = `
-            <div class="space-y-1">
-              <div class="text-[10px] font-semibold opacity-70">最新收藏預覽</div>
-              ${latestTwo.map(bm => `
-                <div class="text-[11px] truncate px-2 py-1 rounded-lg bg-white/65 dark:bg-white/10 text-ink">
-                  • ${escapeHtml(bm.title || extractDomain(bm.url))}
-                </div>
-              `).join('')}
-            </div>
-          `;
-        } else {
-          extraHtml = `<div class="text-[11px] opacity-65">目前尚無收藏，點擊進入瀏覽</div>`;
-        }
-
-        return `
-          <div class="bento-card p-4 sm:p-5 flex flex-col justify-between cursor-pointer select-none"
-               data-bento-index="${idx}"
-               style="--bento-bg:${escapeHtml(folder.bgColor)}; --bento-text:${escapeHtml(folder.textColor)};"
-               onclick="selectView('${folder.id}')">
-            <!-- 頂部：Emoji 與數量徽章 -->
-            <div class="flex items-start justify-between gap-2">
-              <span class="text-3xl leading-none">${escapeHtml(folder.emoji)}</span>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${children.length > 0 ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10">${children.length} 子夾</span>` : ''}
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/85 dark:bg-white/15 text-ink shadow-xs">${totalCount}</span>
-              </div>
-            </div>
-
-            <!-- 中間：標題（Hover 時平滑放大） -->
-            <div class="mt-2">
-              <h3 class="bento-title font-display font-bold text-base sm:text-lg truncate">${escapeHtml(folder.name)}</h3>
-            </div>
-
-            <!-- 底部：Hover 展開時淡入的資訊層 -->
-            <div class="bento-extra pt-2.5 mt-2 border-t border-black/10 dark:border-white/10">
-              ${extraHtml}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // 最後一格：虛線框「＋ 新增資料夾」方塊
-      const addIdx = roots.length;
-      const addCardHtml = `
-        <button type="button"
-                data-bento-index="${addIdx}"
-                onclick="openFolderModal()"
-                class="bento-add-card p-4 flex flex-col items-center justify-center gap-1.5 cursor-pointer text-center">
-          <span class="text-2xl leading-none">＋</span>
-          <span class="font-display font-bold text-sm">新增資料夾</span>
-        </button>
-      `;
-
-      grid.innerHTML = cardsHtml + addCardHtml;
-      bindBentoGridEvents(grid, cols, rows);
-    }
-
-    function bindBentoGridEvents(grid, cols, rows) {
-      if (!isHoverCapableDevice()) return; // 觸控裝置停用 Bento 展開
-
-      const items = grid.querySelectorAll('[data-bento-index]');
-      items.forEach(item => {
-        item.addEventListener('mouseenter', () => {
-          const idx = Number(item.dataset.bentoIndex);
-          const targetCol = idx % cols;
-          const targetRow = Math.floor(idx / cols);
-
-          const colTemplate = Array.from({ length: cols }, (_, c) => (c === targetCol ? '2.4fr' : '1fr')).join(' ');
-          const rowTemplate = Array.from({ length: rows }, (_, r) => (r === targetRow ? '1.8fr' : '1fr')).join(' ');
-
-          grid.style.gridTemplateColumns = colTemplate;
-          grid.style.gridTemplateRows = rowTemplate;
-
-          items.forEach(el => el.classList.toggle('is-expanded', el === item));
-        });
-      });
-
-      grid.onmouseleave = () => {
-        grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-        grid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
-        items.forEach(el => el.classList.remove('is-expanded'));
-      };
-    }
-
-    // 視窗縮放時重新計算 Bento 欄數與列高
-    let bentoResizeTimer = null;
-    window.addEventListener('resize', () => {
-      if (state.activeView !== 'folders') return;
-      clearTimeout(bentoResizeTimer);
-      bentoResizeTimer = setTimeout(renderFoldersOverview, 150);
-    });
 
     /* =========================================================
        6. 批次選取與移動／刪除管理
@@ -5578,7 +5611,7 @@
       if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
       searchDebounceTimer = setTimeout(() => {
         state.currentPage = 1;
-        if (state.activeView === 'stats' || state.activeView === 'trash' || state.activeView === 'declutter' || state.activeView === 'folders') {
+        if (state.activeView === 'stats' || state.activeView === 'trash' || state.activeView === 'declutter' || state.activeView === 'foldersOverview') {
           state.activeView = 'all';
         }
         renderAll();
@@ -5598,7 +5631,7 @@
       state.searchQuery = text;
       state.currentPage = 1;
       document.getElementById('clearSearchBtn').classList.remove('hidden');
-      if (state.activeView === 'stats' || state.activeView === 'trash' || state.activeView === 'declutter' || state.activeView === 'folders') state.activeView = 'all';
+      if (state.activeView === 'stats' || state.activeView === 'trash' || state.activeView === 'declutter' || state.activeView === 'foldersOverview') state.activeView = 'all';
       renderAll();
     }
     function handleSortChange(val) { state.sortBy = val; state.currentPage = 1; saveData(); renderBookmarksView(); }
@@ -5703,6 +5736,13 @@
       initTouchPillDrag();
       loadData();
       renderAll();
+
+      // 視窗尺寸變動時同步更新主資料夾 Bento 總覽格局
+      window.addEventListener('resize', () => {
+        if (state.activeView !== 'foldersOverview') return;
+        clearTimeout(bentoResizeTimer);
+        bentoResizeTimer = setTimeout(() => renderFoldersOverview(), 150);
+      });
 
       // 手機版點擊卡片外部自動收合已展開的毛玻璃工具列
       document.addEventListener('click', (e) => {
