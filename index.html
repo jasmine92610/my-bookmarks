@@ -60,10 +60,13 @@
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sageSoft selection:text-ink">
 
+  <!-- 獨立登入與雲端驗證畫面（僅在未登入時動態渲染表單；進入主頁後徹底清空 DOM，不保留任何網址或密碼節點） -->
+  <div id="loginScreen" class="login-screen hidden"></div>
+
   <!-- 手機版側邊欄遮罩 -->
   <div id="mobileOverlay" class="fixed inset-0 bg-ink/30 backdrop-blur-[2px] z-30 hidden lg:hidden transition-opacity" onclick="closeMobileSidebar()"></div>
 
-  <div class="flex flex-1 min-h-screen max-w-[1520px] w-full mx-auto">
+  <div id="appShell" class="hidden flex-1 min-h-screen max-w-[1520px] w-full mx-auto">
 
     <!-- ==========================================
          左側導覽欄（桌機固定、手機抽屜）
@@ -149,7 +152,7 @@
 
       <!-- 底部雲端同步與本機備份區 -->
       <div class="p-3 border-t border-dashed border-sandBorder bg-sand/45 space-y-2">
-        <!-- Google 試算表雲端同步區塊 -->
+        <!-- 雲端空間連線狀態卡（登入後完全隱藏網址與密碼） -->
         <div class="bg-paper border border-sandBorder rounded-2xl p-2.5 space-y-2 shadow-sm">
           <button onclick="openSyncModal()" class="w-full flex items-center justify-between gap-2 text-left group">
             <div class="flex items-center gap-2 min-w-0">
@@ -158,10 +161,10 @@
                 <span id="syncDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-sandBorder"></span>
               </span>
               <div class="min-w-0">
-                <div class="text-xs font-bold text-ink group-hover:text-sage transition-colors flex items-center gap-1">
-                  <span>☁️</span><span>雲端同步設定</span>
+                <div id="syncStatusTitle" class="text-xs font-bold text-ink group-hover:text-sage transition-colors flex items-center gap-1">
+                  <span>💻</span><span>本機離線模式</span>
                 </div>
-                <div id="syncStatusSubtext" class="text-[10px] text-inkLight truncate">尚未綁定 Google 試算表</div>
+                <div id="syncStatusSubtext" class="text-[10px] text-inkLight truncate">尚未登入雲端同步</div>
               </div>
             </div>
             <svg class="w-4 h-4 text-inkLight group-hover:text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
@@ -173,6 +176,12 @@
             </button>
             <button id="quickDownloadBtn" onclick="syncDownloadFromCloud()" class="sketch-btn bg-apricotSoft/85 hover:bg-apricotSoft text-ink text-[11px] font-semibold py-1.5 px-2 rounded-xl flex items-center justify-center gap-1">
               <span class="sync-btn-icon">⬇️</span><span>下載</span>
+            </button>
+          </div>
+
+          <div id="quickLoginAction" class="hidden pt-1 border-t border-dashed border-sandBorder">
+            <button type="button" onclick="openLoginPageFromApp()" class="sketch-btn-primary w-full text-[11px] font-semibold py-1.5 px-2 rounded-xl flex items-center justify-center gap-1">
+              <span>🔐</span><span>前往雲端登入</span>
             </button>
           </div>
         </div>
@@ -222,7 +231,7 @@
           </div>
 
           <!-- 深色／日間模式切換鈕 -->
-          <button id="themeToggleBtn" onclick="toggleTheme()" class="sketch-btn bg-white text-ink w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0" title="切換深色／日間模式" aria-label="切換深色／日間模式">
+          <button id="themeToggleBtn" data-theme-toggle="true" onclick="toggleTheme()" class="sketch-btn bg-white text-ink w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0" title="切換深色／日間模式" aria-label="切換深色／日間模式">
             🌙
           </button>
         </div>
@@ -542,60 +551,63 @@
   </div>
 
   <!-- ==========================================
-       彈窗 3：Google 試算表雙向雲端同步設定
+       彈窗 3：雲端空間狀態管理（登入後完全隱藏網址與密碼，不輸出任何帳密節點）
   =========================================== -->
   <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/40 backdrop-blur-[2px]">
-    <div class="modal-enter bg-paper border-2 border-sandBorder rounded-3xl shadow-xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+    <div class="modal-enter bg-paper border-2 border-sandBorder rounded-3xl shadow-xl w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-dashed border-sandBorder flex items-center justify-between bg-sand/40">
-        <h3 class="font-display font-bold text-lg text-ink flex items-center gap-2">
-          <span>☁️</span> Google 試算表雲端同步設定
+        <h3 id="syncModalHeaderTitle" class="font-display font-bold text-lg text-ink flex items-center gap-2">
+          <span>☁️</span> 雲端空間狀態
         </h3>
         <button onclick="closeModal('syncModal')" class="p-1.5 rounded-xl text-inkLight hover:bg-sand hover:text-ink">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <form id="syncForm" onsubmit="handleSaveSyncConfig(event)" class="p-6 space-y-4 overflow-y-auto">
-        <div id="syncModalStatusBox" class="rounded-2xl p-3.5 border border-sandBorder bg-sand/50 text-xs flex items-start gap-2.5">
-          <span id="syncModalStatusIcon" class="text-base shrink-0">🔌</span>
-          <div class="space-y-0.5 min-w-0">
-            <div id="syncModalStatusTitle" class="font-bold text-ink">尚未綁定雲端試算表</div>
-            <div id="syncModalStatusDesc" class="text-inkLight leading-relaxed">填入 Apps Script 網址與通關密碼，即可跨裝置雙向同步。設定僅存於本機瀏覽器，不會匯出進 JSON 備份。</div>
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <!-- 連線狀態卡片 -->
+        <div id="syncModalStatusBox" class="rounded-2xl p-4 border border-sandBorder bg-sand/50 text-xs flex items-start gap-3">
+          <span class="relative flex h-3 w-3 shrink-0 mt-1">
+            <span id="syncModalDotPing" class="hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-sage opacity-75"></span>
+            <span id="syncModalDot" class="relative inline-flex rounded-full h-3 w-3 bg-sandBorder"></span>
+          </span>
+          <div class="space-y-1 min-w-0">
+            <div id="syncModalStatusTitle" class="text-sm font-bold text-ink">尚未登入雲端空間</div>
+            <div id="syncModalLastSync" class="text-[11px] font-medium text-sage hidden"></div>
+            <div id="syncModalStatusDesc" class="text-inkLight leading-relaxed">登入 Google Apps Script 雲端空間後，即可跨裝置同步書籤與資料夾。</div>
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-ink mb-1.5">Apps Script 網頁應用程式網址 <span class="text-berry">*</span></label>
-          <input type="url" id="syncUrlInput" required placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 bg-white border border-sandBorder rounded-xl text-sm font-mono focus:outline-none focus:border-sage" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-ink mb-1.5">專屬通關密碼（SECRET_KEY） <span class="text-berry">*</span></label>
-          <div class="relative">
-            <input type="password" id="syncKeyInput" required autocomplete="off" placeholder="輸入你在 Apps Script 設定的密碼" class="w-full pl-3.5 pr-11 py-2.5 bg-white border border-sandBorder rounded-xl text-sm focus:outline-none focus:border-sage" />
-            <button type="button" onclick="toggleSyncKeyVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-inkLight hover:bg-sand" title="顯示／隱藏密碼">
-              👁️
+        <!-- 已連線操作區（完全不含網址與密碼欄位） -->
+        <div id="syncModalConnectedActions" class="hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" id="modalUploadBtn" onclick="syncUploadToCloud()" class="sketch-btn bg-sageSoft hover:bg-sage/20 text-ink py-3 px-3 rounded-2xl text-xs font-semibold flex items-center justify-center gap-1.5">
+              <span class="sync-btn-icon">⬆️</span><span>立即上傳至雲端</span>
+            </button>
+            <button type="button" id="modalDownloadBtn" onclick="syncDownloadFromCloud()" class="sketch-btn bg-apricotSoft hover:bg-apricot/20 text-ink py-3 px-3 rounded-2xl text-xs font-semibold flex items-center justify-center gap-1.5">
+              <span class="sync-btn-icon">⬇️</span><span>從雲端下載更新</span>
             </button>
           </div>
+          <p class="text-[11px] text-inkLight leading-relaxed bg-paper border border-dashed border-sandBorder rounded-xl px-3 py-2">
+            🔒 為避免敏感資訊外露，登入後不再顯示 Apps Script 網址與通關密碼。若需更換連線設定，請點擊下方「登出並解除綁定」後重新登入。
+          </p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-          <button type="button" id="modalUploadBtn" onclick="syncUploadToCloud(true)" class="sketch-btn bg-sageSoft hover:bg-sage/20 text-ink py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
-            <span class="sync-btn-icon">⬆️</span><span>立即上傳至雲端</span>
-          </button>
-          <button type="button" id="modalDownloadBtn" onclick="syncDownloadFromCloud(true)" class="sketch-btn bg-apricotSoft hover:bg-apricot/20 text-ink py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
-            <span class="sync-btn-icon">⬇️</span><span>從雲端下載並套用</span>
+        <!-- 本機離線模式操作區 -->
+        <div id="syncModalLocalActions" class="hidden space-y-2.5">
+          <button type="button" onclick="openLoginPageFromApp()" class="sketch-btn-primary w-full py-3 px-4 rounded-2xl text-sm font-semibold flex items-center justify-center gap-2">
+            <span>🔐</span><span>前往雲端登入並驗證同步</span>
           </button>
         </div>
 
         <div class="pt-3 flex items-center justify-between gap-2 border-t border-dashed border-sandBorder">
-          <button type="button" onclick="confirmClearSyncConfig()" class="text-xs font-medium text-inkLight hover:text-berry px-2 py-1.5 rounded-xl hover:bg-berrySoft/60">清除設定</button>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="closeModal('syncModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-inkLight hover:bg-sand">關閉</button>
-            <button type="submit" class="sketch-btn-primary px-5 py-2 rounded-xl text-sm font-medium">儲存設定</button>
-          </div>
+          <button type="button" id="syncModalLogoutBtn" onclick="confirmLogoutCloud()" class="hidden text-xs font-semibold text-berry px-3 py-2 rounded-xl bg-berrySoft/70 hover:bg-berrySoft transition-colors flex items-center gap-1">
+            <span>🚪</span><span>登出並解除綁定</span>
+          </button>
+          <span id="syncModalFooterSpacer" class="text-[11px] text-inkLight">本機資料仍安全保留</span>
+          <button type="button" onclick="closeModal('syncModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-inkLight hover:bg-sand">關閉</button>
         </div>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -884,7 +896,7 @@
   <div id="fabBackdrop" class="fab-backdrop" onclick="closeSpeedDial()" aria-hidden="true"></div>
 
   <!-- 右下角浮動展開選單（Speed Dial FAB） -->
-  <div id="speedDialFab" class="speed-dial" role="region" aria-label="快速新增與匯入選單">
+  <div id="speedDialFab" class="speed-dial hidden" role="region" aria-label="快速新增與匯入選單">
     <div id="fabActionsMenu" class="fab-actions" aria-hidden="true">
       <!-- --i: 0（最下方，離拇指最近） -->
       <button type="button" class="fab-action-item" style="--i: 0" onclick="triggerSpeedDialAction(openBookmarkModal)">
@@ -937,6 +949,7 @@
     const STORAGE_KEY = 'shiguang_bookmarks_v2';
     const LEGACY_STORAGE_KEY = 'shiguang_bookmarks_v1';
     const SYNC_CONFIG_KEY = 'shiguang_sync_config';
+    const LOCAL_MODE_SESSION_KEY = 'shiguang_local_mode_session';
     const RECENT_TAGS_KEY = 'shiguang_recent_tags';
     const THEME_STORAGE_KEY = 'shiguang_theme';
     const TRASH_RETENTION_MS = 7 * 24 * 60 * 60 * 1000; // 7 天
@@ -1126,7 +1139,9 @@
         folderPickerOpen: false
       },
       syncConfig: { scriptUrl: '', secretKey: '', lastSyncAt: null, lastSyncAction: '' },
-      isSyncing: false
+      isSyncing: false,
+      isLoggingIn: false,
+      isLoginScreenOpen: false
     };
 
     let searchDebounceTimer = null;
@@ -1190,11 +1205,11 @@
     }
 
     function updateThemeToggleUI() {
-      const btn = document.getElementById('themeToggleBtn');
-      if (!btn) return;
       const isDark = document.documentElement.classList.contains('dark');
-      btn.textContent = isDark ? '☀️' : '🌙';
-      btn.title = isDark ? '切換為溫潤米白日間模式' : '切換為暖炭灰深色模式';
+      document.querySelectorAll('[data-theme-toggle="true"]').forEach(btn => {
+        btn.textContent = isDark ? '☀️' : '🌙';
+        btn.title = isDark ? '切換為溫潤米白日間模式' : '切換為暖炭灰深色模式';
+      });
     }
 
     /* =========================================================
@@ -4405,29 +4420,393 @@
     }
 
     /* =========================================================
-       10. Google 試算表雙向雲端同步（保留並支援多層資料夾與垃圾桶）
+       10. 獨立登入頁面整合 Google 試算表雲端同步（登入後完全隱藏帳密）
     ========================================================= */
     function isSyncConfigured() {
       return Boolean(state.syncConfig.scriptUrl && state.syncConfig.secretKey);
     }
 
+    function hasRealLocalBookmarks() {
+      return state.bookmarks.some(b => !String(b.id || '').startsWith('demo_'));
+    }
+
+    function initAuthGate() {
+      const hasLocalBypass = (() => {
+        try { return sessionStorage.getItem(LOCAL_MODE_SESSION_KEY) === '1'; }
+        catch { return false; }
+      })();
+
+      if (isSyncConfigured() || hasLocalBypass) {
+        enterAppShell();
+      } else {
+        showLoginScreen();
+      }
+    }
+
+    function showLoginScreen() {
+      state.isLoginScreenOpen = true;
+      closeSpeedDial();
+      closeMobileSidebar();
+      ['folderModal', 'duplicateModal', 'syncModal', 'bookmarkModal', 'excelModal', 'batchModal', 'confirmModal', 'platformModal'].forEach(closeModal);
+
+      const appShell = document.getElementById('appShell');
+      const fab = document.getElementById('speedDialFab');
+      const screen = document.getElementById('loginScreen');
+      if (appShell) {
+        appShell.classList.add('hidden');
+        appShell.classList.remove('flex');
+      }
+      if (fab) fab.classList.add('hidden');
+      if (!screen) return;
+
+      // 動態建立登入表單（僅在未登入時存在於 DOM）
+      screen.innerHTML = `
+        <div class="login-card p-6 sm:p-8 space-y-6">
+          <!-- 品牌標頭 + 深淺色模式切換鈕 -->
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-sageSoft border border-sage/30 flex items-center justify-center text-2xl shadow-sm shrink-0">
+                📑
+              </div>
+              <div>
+                <h1 class="font-display font-bold text-2xl tracking-wide text-ink leading-tight">拾光書籤</h1>
+                <p class="text-xs text-inkLight mt-0.5">溫潤手帳風個人收藏夾・雲端同步</p>
+              </div>
+            </div>
+            <button type="button" data-theme-toggle="true" onclick="toggleTheme()" class="sketch-btn bg-white text-ink w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0" title="切換深色／日間模式" aria-label="切換深色／日間模式">
+              🌙
+            </button>
+          </div>
+
+          <div class="border-t border-dashed border-sandBorder pt-5 space-y-4">
+            <div class="space-y-1">
+              <h2 class="font-display font-bold text-base text-ink flex items-center gap-1.5">
+                <span>☁️</span><span>登入雲端同步空間</span>
+              </h2>
+              <p class="text-xs text-inkLight leading-relaxed">
+                輸入你的 Google Apps Script 網址與專屬通關密碼，驗證通過後將自動隱藏連線憑證並進入收藏主頁。
+              </p>
+            </div>
+
+            <div id="loginStatusBox" class="login-status-box hidden"></div>
+
+            <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+              <div>
+                <label for="loginScriptUrl" class="block text-xs font-semibold text-ink mb-1.5">
+                  Apps Script 網頁應用程式網址 <span class="text-berry">*</span>
+                </label>
+                <input
+                  type="url"
+                  id="loginScriptUrl"
+                  required
+                  autocomplete="off"
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                  class="w-full px-3.5 py-2.5 bg-white border-[1.5px] border-sandBorder rounded-xl text-sm font-mono text-ink placeholder:text-inkLight/60 focus:outline-none focus:border-sage focus:ring-2 focus:ring-sageSoft transition-all"
+                />
+              </div>
+
+              <div>
+                <label for="loginSecretKey" class="block text-xs font-semibold text-ink mb-1.5">
+                  專屬通關密碼（SECRET_KEY） <span class="text-berry">*</span>
+                </label>
+                <div class="relative">
+                  <input
+                    type="password"
+                    id="loginSecretKey"
+                    required
+                    autocomplete="off"
+                    placeholder="輸入你在 Apps Script 設定的密碼"
+                    class="w-full pl-3.5 pr-11 py-2.5 bg-white border-[1.5px] border-sandBorder rounded-xl text-sm text-ink placeholder:text-inkLight/60 focus:outline-none focus:border-sage focus:ring-2 focus:ring-sageSoft transition-all"
+                  />
+                  <button type="button" id="loginKeyToggleBtn" onclick="toggleLoginKeyVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-inkLight hover:bg-sand transition-colors" title="顯示／隱藏密碼" aria-label="顯示或隱藏密碼">
+                    👁️
+                  </button>
+                </div>
+              </div>
+
+              <div class="space-y-2.5 pt-1">
+                <button type="submit" id="loginSubmitBtn" class="sketch-btn-primary w-full py-3 px-4 rounded-2xl text-sm font-semibold flex items-center justify-center gap-2">
+                  <span>🔐</span><span>登入並驗證同步</span>
+                </button>
+                <button type="button" id="loginLocalModeBtn" onclick="enterLocalMode()" class="sketch-btn w-full bg-white text-ink py-2.5 px-4 rounded-2xl text-xs font-semibold flex items-center justify-center gap-1.5">
+                  <span>💻</span><span>先以本機模式進入</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="pt-3 border-t border-dashed border-sandBorder text-[11px] text-inkLight leading-relaxed flex items-start gap-2">
+            <span class="shrink-0">🛡️</span>
+            <span>連線設定僅保存於此瀏覽器本機，不會匯出進 JSON 備份；登入後介面將不再顯示任何網址或密碼。</span>
+          </div>
+        </div>
+      `;
+
+      screen.classList.remove('hidden');
+      updateThemeToggleUI();
+      setTimeout(() => {
+        const urlEl = document.getElementById('loginScriptUrl');
+        if (urlEl) urlEl.focus();
+      }, 60);
+    }
+
+    function enterAppShell() {
+      state.isLoginScreenOpen = false;
+      const screen = document.getElementById('loginScreen');
+      const appShell = document.getElementById('appShell');
+      const fab = document.getElementById('speedDialFab');
+
+      // 徹底移除登入表單 DOM（確保頁面上不殘留任何網址或密碼節點）
+      if (screen) {
+        screen.innerHTML = '';
+        screen.classList.add('hidden');
+      }
+      if (appShell) {
+        appShell.classList.remove('hidden');
+        appShell.classList.add('flex');
+      }
+      if (fab) fab.classList.remove('hidden');
+
+      updateThemeToggleUI();
+      renderAll();
+    }
+
+    function enterLocalMode() {
+      if (state.isLoggingIn) return;
+      try { sessionStorage.setItem(LOCAL_MODE_SESSION_KEY, '1'); } catch {}
+      enterAppShell();
+      showToast('已以本機模式進入，隨時可由左下角登入雲端同步 💻', 'info');
+    }
+
+    function openLoginPageFromApp() {
+      closeModal('syncModal');
+      try { sessionStorage.removeItem(LOCAL_MODE_SESSION_KEY); } catch {}
+      showLoginScreen();
+    }
+
+    function toggleLoginKeyVisibility() {
+      const inp = document.getElementById('loginSecretKey');
+      const btn = document.getElementById('loginKeyToggleBtn');
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (btn) btn.textContent = show ? '🙈' : '👁️';
+    }
+
+    function setLoginStatus(msg, mode = '') {
+      const box = document.getElementById('loginStatusBox');
+      if (!box) return;
+      if (!msg) {
+        box.className = 'login-status-box hidden';
+        box.textContent = '';
+        return;
+      }
+      box.className = `login-status-box ${mode === 'error' ? 'is-error' : mode === 'loading' ? 'is-loading' : ''}`;
+      box.textContent = msg;
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      if (state.isLoggingIn) return;
+
+      const urlInput = document.getElementById('loginScriptUrl');
+      const keyInput = document.getElementById('loginSecretKey');
+      const submitBtn = document.getElementById('loginSubmitBtn');
+      const localBtn = document.getElementById('loginLocalModeBtn');
+
+      const scriptUrl = (urlInput?.value || '').trim();
+      const secretKey = (keyInput?.value || '').trim();
+
+      if (!scriptUrl || !scriptUrl.includes('/exec')) {
+        setLoginStatus('⚠️ 請確認網址為以 /exec 結尾的 Google Apps Script 網頁應用程式網址。', 'error');
+        if (urlInput) urlInput.focus();
+        return;
+      }
+      if (!secretKey) {
+        setLoginStatus('⚠️ 請輸入專屬通關密碼（SECRET_KEY）。', 'error');
+        if (keyInput) keyInput.focus();
+        return;
+      }
+
+      state.isLoggingIn = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span>⏳</span><span>正在驗證密碼與雲端連線...</span>';
+      }
+      if (localBtn) localBtn.disabled = true;
+      setLoginStatus('⏳ 正在向 Google Apps Script 驗證通關密碼，請稍候...', 'loading');
+
+      try {
+        const sep = scriptUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${scriptUrl}${sep}key=${encodeURIComponent(secretKey)}&_t=${Date.now()}`);
+        const text = await res.text();
+        let json;
+        try {
+          json = JSON.parse(text);
+        } catch {
+          throw new Error('回傳格式異常，請確認 Apps Script 部署權限已設為「所有人」且網址結尾為 /exec');
+        }
+
+        if (!json || json.status === 'error') {
+          throw new Error((json && json.message) ? json.message : '通關密碼錯誤或權限不足');
+        }
+
+        // 驗證通過：寫入本機設定並銷毀登入表單進入主畫面
+        state.syncConfig = {
+          scriptUrl,
+          secretKey,
+          lastSyncAt: Date.now(),
+          lastSyncAction: 'download'
+        };
+        saveSyncConfig();
+        try { sessionStorage.removeItem(LOCAL_MODE_SESSION_KEY); } catch {}
+
+        // 清空登入輸入值後再移除 DOM
+        if (urlInput) urlInput.value = '';
+        if (keyInput) keyInput.value = '';
+
+        enterAppShell();
+
+        // 若雲端已有資料：首次空本機直接自動載入，本機已有真實收藏則詢問合併或覆蓋
+        if (json.data && Array.isArray(json.data.bookmarks)) {
+          const parsedCloud = parseCloudPayload(json.data);
+          if (!hasRealLocalBookmarks()) {
+            applyCloudDataOverwrite(parsedCloud);
+            showToast(`登入驗證成功！已自動載入雲端 ${parsedCloud.bookmarks.length} 筆收藏 ☁️`);
+          } else {
+            promptCloudDataApply(parsedCloud, {
+              title: '雲端登入成功！是否載入雲端資料？',
+              message: `偵測到雲端共有 ${parsedCloud.folders.length} 個資料夾、${parsedCloud.bookmarks.length} 筆收藏；本機目前亦有 ${state.bookmarks.length} 筆資料。請問要如何套用？`,
+              cancelLabel: '暫不載入'
+            });
+          }
+        } else {
+          showToast('雲端驗證成功！已連線至 Google 試算表 ☁️');
+        }
+      } catch (err) {
+        setLoginStatus(`⚠️ 驗證失敗：${err.message || '無法連線至 Apps Script，請檢查網路與部署設定'}`, 'error');
+      } finally {
+        state.isLoggingIn = false;
+        const sb = document.getElementById('loginSubmitBtn');
+        const lb = document.getElementById('loginLocalModeBtn');
+        if (sb) {
+          sb.disabled = false;
+          sb.innerHTML = '<span>🔐</span><span>登入並驗證同步</span>';
+        }
+        if (lb) lb.disabled = false;
+      }
+    }
+
+    function parseCloudPayload(data) {
+      return {
+        folders: migrateFolders(data.folders || []),
+        bookmarks: migrateBookmarks(data.bookmarks || []),
+        trash: Array.isArray(data.trash) ? data.trash : [],
+        customTagOrder: Array.isArray(data.customTagOrder) ? data.customTagOrder.map(cleanSingleTag).filter(Boolean) : [],
+        customPlatforms: Array.isArray(data.customPlatforms) ? migrateCustomPlatforms(data.customPlatforms) : [],
+        platformOrder: Array.isArray(data.platformOrder) ? data.platformOrder : []
+      };
+    }
+
+    function applyCloudDataMerge(c) {
+      const fIds = new Set(state.folders.map(f => f.id));
+      c.folders.forEach(f => { if (!fIds.has(f.id)) state.folders.push(f); });
+      const pKeys = new Set(state.customPlatforms.map(p => p.key));
+      c.customPlatforms.forEach(p => { if (!pKeys.has(p.key)) state.customPlatforms.push(p); });
+      state.platformOrder = normalizePlatformOrder([...state.platformOrder, ...c.platformOrder], state.customPlatforms);
+      const urls = new Set(state.bookmarks.map(b => canonicalUrl(b.url)).filter(Boolean));
+      let added = 0;
+      c.bookmarks.forEach(b => {
+        const u = canonicalUrl(b.url);
+        if (!u || !urls.has(u)) { state.bookmarks.push(b); if (u) urls.add(u); added++; }
+      });
+      c.customTagOrder.forEach(t => { if (!state.customTagOrder.includes(t)) state.customTagOrder.push(t); });
+      state.syncConfig.lastSyncAt = Date.now();
+      state.syncConfig.lastSyncAction = 'download';
+      saveData();
+      saveSyncConfig();
+      renderAll();
+      return added;
+    }
+
+    function applyCloudDataOverwrite(c) {
+      state.folders = c.folders;
+      state.bookmarks = c.bookmarks;
+      state.trash = c.trash;
+      state.customTagOrder = c.customTagOrder;
+      state.customPlatforms = c.customPlatforms;
+      state.platformOrder = normalizePlatformOrder(c.platformOrder, c.customPlatforms);
+      state.activeView = 'all';
+      state.syncConfig.lastSyncAt = Date.now();
+      state.syncConfig.lastSyncAction = 'download';
+      saveData();
+      saveSyncConfig();
+      renderAll();
+    }
+
+    function promptCloudDataApply(c, opts = {}) {
+      const title = opts.title || '從雲端下載資料';
+      const message = opts.message || `雲端共有 ${c.folders.length} 個資料夾、${c.bookmarks.length} 筆收藏。請問要如何套用？`;
+      const cancelLabel = opts.cancelLabel || '取消';
+      const closeSyncAfter = Boolean(opts.closeSyncModal);
+
+      showConfirmModal({
+        title,
+        message,
+        customActions: [
+          { label: cancelLabel, className: 'px-3 py-2 rounded-xl text-xs text-inkLight hover:bg-sand', onClick: () => closeModal('confirmModal') },
+          {
+            label: '依網址合併',
+            className: 'sketch-btn bg-white text-ink px-3 py-2 rounded-xl text-xs font-semibold',
+            onClick: () => {
+              const added = applyCloudDataMerge(c);
+              closeModal('confirmModal');
+              if (closeSyncAfter) closeModal('syncModal');
+              showToast(`已合併匯入 ${added} 筆新收藏！`);
+            }
+          },
+          {
+            label: '覆蓋本機',
+            className: 'px-3 py-2 rounded-xl text-xs font-semibold bg-berry text-white',
+            onClick: () => {
+              applyCloudDataOverwrite(c);
+              closeModal('confirmModal');
+              if (closeSyncAfter) closeModal('syncModal');
+              showToast(`已完整還原 ${c.bookmarks.length} 筆收藏！`);
+            }
+          }
+        ]
+      });
+    }
+
     function renderSyncUI() {
       const configured = isSyncConfigured();
-      document.getElementById('syncDot').className = `relative inline-flex rounded-full h-2.5 w-2.5 ${configured ? 'bg-sage' : 'bg-sandBorder'}`;
-      document.getElementById('syncDotPing').classList.toggle('hidden', !(configured && state.isSyncing));
 
+      // 側邊欄左下角狀態卡
+      const syncDot = document.getElementById('syncDot');
+      const syncDotPing = document.getElementById('syncDotPing');
+      const statusTitle = document.getElementById('syncStatusTitle');
       const sub = document.getElementById('syncStatusSubtext');
       const quick = document.getElementById('quickSyncActions');
+      const quickLogin = document.getElementById('quickLoginAction');
+
+      if (syncDot) syncDot.className = `relative inline-flex rounded-full h-2.5 w-2.5 ${configured ? 'bg-sage' : 'bg-sandBorder'}`;
+      if (syncDotPing) syncDotPing.classList.toggle('hidden', !(configured && state.isSyncing));
+
       if (configured) {
-        sub.textContent = state.syncConfig.lastSyncAt
-          ? `上次${state.syncConfig.lastSyncAction === 'download' ? '下載' : '上傳'}：${formatDateTime(state.syncConfig.lastSyncAt)}`
-          : '已綁定・尚未同步';
-        quick.classList.remove('hidden');
-        quick.classList.add('grid');
+        if (statusTitle) statusTitle.innerHTML = '<span>☁️</span><span>雲端空間已連線</span>';
+        if (sub) {
+          sub.textContent = state.syncConfig.lastSyncAt
+            ? `上次${state.syncConfig.lastSyncAction === 'download' ? '下載' : '上傳'}：${formatDateTime(state.syncConfig.lastSyncAt)}`
+            : '已完成驗證・隨時可雙向同步';
+        }
+        if (quick) { quick.classList.remove('hidden'); quick.classList.add('grid'); }
+        if (quickLogin) quickLogin.classList.add('hidden');
       } else {
-        sub.textContent = '尚未綁定 Google 試算表';
-        quick.classList.add('hidden');
-        quick.classList.remove('grid');
+        if (statusTitle) statusTitle.innerHTML = '<span>💻</span><span>本機離線模式</span>';
+        if (sub) sub.textContent = '尚未登入雲端同步';
+        if (quick) { quick.classList.add('hidden'); quick.classList.remove('grid'); }
+        if (quickLogin) quickLogin.classList.remove('hidden');
       }
 
       ['quickUploadBtn', 'quickDownloadBtn', 'modalUploadBtn', 'modalDownloadBtn'].forEach(id => {
@@ -4438,62 +4817,108 @@
         if (icon) icon.textContent = state.isSyncing ? '⏳' : (id.includes('Upload') ? '⬆️' : '⬇️');
       });
 
-      const title = document.getElementById('syncModalStatusTitle');
-      const desc = document.getElementById('syncModalStatusDesc');
+      // 雲端狀態彈窗內容（完全不顯示網址與密碼）
+      const modalDot = document.getElementById('syncModalDot');
+      const modalDotPing = document.getElementById('syncModalDotPing');
+      const modalHeaderTitle = document.getElementById('syncModalHeaderTitle');
+      const modalTitle = document.getElementById('syncModalStatusTitle');
+      const modalLastSync = document.getElementById('syncModalLastSync');
+      const modalDesc = document.getElementById('syncModalStatusDesc');
+      const connectedBox = document.getElementById('syncModalConnectedActions');
+      const localBox = document.getElementById('syncModalLocalActions');
+      const logoutBtn = document.getElementById('syncModalLogoutBtn');
+      const footerSpacer = document.getElementById('syncModalFooterSpacer');
+
+      if (modalDot) modalDot.className = `relative inline-flex rounded-full h-3 w-3 ${configured ? 'bg-sage' : 'bg-sandBorder'}`;
+      if (modalDotPing) modalDotPing.classList.toggle('hidden', !configured);
+
       if (configured) {
-        title.textContent = '✅ 已綁定 Google 試算表';
-        desc.textContent = state.syncConfig.lastSyncAt
-          ? `上次同步：${formatDateTime(state.syncConfig.lastSyncAt)}。設定僅存於本機瀏覽器。`
-          : '設定已儲存，隨時可點擊下方按鈕上傳或下載。';
+        if (modalHeaderTitle) modalHeaderTitle.innerHTML = '<span>☁️</span> 雲端空間已連線';
+        if (modalTitle) modalTitle.textContent = '已安全連線至 Google 試算表';
+        if (modalLastSync) {
+          modalLastSync.textContent = state.syncConfig.lastSyncAt
+            ? `上次${state.syncConfig.lastSyncAction === 'download' ? '下載' : '上傳'}時間：${formatDateTime(state.syncConfig.lastSyncAt)}`
+            : '已完成驗證・尚未執行同步';
+          modalLastSync.classList.remove('hidden');
+        }
+        if (modalDesc) modalDesc.textContent = '你可以隨時將本機整理好的收藏上傳備份，或從雲端拉取最新清單。';
+        if (connectedBox) connectedBox.classList.remove('hidden');
+        if (localBox) localBox.classList.add('hidden');
+        if (logoutBtn) logoutBtn.classList.remove('hidden');
+        if (footerSpacer) footerSpacer.classList.add('hidden');
       } else {
-        title.textContent = '尚未綁定雲端試算表';
-        desc.textContent = '填入 Apps Script 網址與通關密碼，即可跨裝置雙向同步。';
+        if (modalHeaderTitle) modalHeaderTitle.innerHTML = '<span>💻</span> 本機離線模式';
+        if (modalTitle) modalTitle.textContent = '目前僅儲存於此瀏覽器';
+        if (modalLastSync) modalLastSync.classList.add('hidden');
+        if (modalDesc) modalDesc.textContent = '尚未綁定雲端試算表，前往登入頁驗證 Apps Script 網址與密碼後即可啟用跨裝置同步。';
+        if (connectedBox) connectedBox.classList.add('hidden');
+        if (localBox) localBox.classList.remove('hidden');
+        if (logoutBtn) logoutBtn.classList.add('hidden');
+        if (footerSpacer) footerSpacer.classList.remove('hidden');
       }
     }
 
     function openSyncModal() {
-      document.getElementById('syncUrlInput').value = state.syncConfig.scriptUrl || '';
-      document.getElementById('syncKeyInput').value = state.syncConfig.secretKey || '';
       renderSyncUI();
       openModal('syncModal');
     }
 
-    function toggleSyncKeyVisibility() {
-      const inp = document.getElementById('syncKeyInput');
-      inp.type = inp.type === 'password' ? 'text' : 'password';
+    function confirmLogoutCloud() {
+      showConfirmModal({
+        title: '登出雲端空間並解除綁定？',
+        message: '登出後將清除本機保存的 Apps Script 網址與通關密碼，並返回登入頁面重新輸入。請問本機已快取的書籤資料要如何處理？',
+        danger: true,
+        customActions: [
+          {
+            label: '取消',
+            className: 'px-3 py-2 rounded-xl text-xs text-inkLight hover:bg-sand',
+            onClick: () => closeModal('confirmModal')
+          },
+          {
+            label: '僅登出雲端（保留本機書籤）',
+            className: 'sketch-btn bg-white text-ink px-3 py-2 rounded-xl text-xs font-semibold',
+            onClick: () => executeLogoutCloud(false)
+          },
+          {
+            label: '登出並清除本機快取',
+            className: 'px-3 py-2 rounded-xl text-xs font-semibold bg-berry text-white hover:opacity-90',
+            onClick: () => executeLogoutCloud(true)
+          }
+        ]
+      });
     }
 
-    function handleSaveSyncConfig(e) {
-      e.preventDefault();
-      const scriptUrl = document.getElementById('syncUrlInput').value.trim();
-      const secretKey = document.getElementById('syncKeyInput').value.trim();
-      if (!scriptUrl.includes('/exec')) return showToast('請確認網址為以 /exec 結尾的 Apps Script 網址', 'error');
-      state.syncConfig.scriptUrl = scriptUrl;
-      state.syncConfig.secretKey = secretKey;
-      saveSyncConfig();
-      renderSyncUI();
-      showToast('已儲存雲端同步設定！');
-    }
-
-    function confirmClearSyncConfig() {
+    function executeLogoutCloud(clearLocalCache = false) {
       state.syncConfig = { scriptUrl: '', secretKey: '', lastSyncAt: null, lastSyncAction: '' };
-      localStorage.removeItem(SYNC_CONFIG_KEY);
-      document.getElementById('syncUrlInput').value = '';
-      document.getElementById('syncKeyInput').value = '';
-      renderSyncUI();
-      showToast('已清除本機同步設定');
+      try {
+        localStorage.removeItem(SYNC_CONFIG_KEY);
+        sessionStorage.removeItem(LOCAL_MODE_SESSION_KEY);
+        if (clearLocalCache) {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(LEGACY_STORAGE_KEY);
+          localStorage.removeItem(RECENT_TAGS_KEY);
+        }
+      } catch (e) {}
+
+      if (clearLocalCache) {
+        state.folders = JSON.parse(JSON.stringify(DEFAULT_FOLDERS));
+        state.bookmarks = JSON.parse(JSON.stringify(DEFAULT_BOOKMARKS));
+        state.trash = [];
+        state.recentTags = [];
+        state.customTagOrder = [];
+        state.customPlatforms = [];
+        state.platformOrder = [...DEFAULT_PLATFORM_ORDER];
+        state.activeView = 'all';
+      }
+
+      closeModal('confirmModal');
+      closeModal('syncModal');
+      showLoginScreen();
+      showToast(clearLocalCache ? '已登出雲端並清除本機快取 🧹' : '已登出並解除雲端綁定，可重新輸入連線設定 🚪', 'info');
     }
 
-    async function syncUploadToCloud(fromModal = false) {
+    async function syncUploadToCloud() {
       if (state.isSyncing) return;
-      if (fromModal) {
-        const u = document.getElementById('syncUrlInput').value.trim();
-        const k = document.getElementById('syncKeyInput').value.trim();
-        if (!u || !k) return showToast('請先填入網址與密碼', 'error');
-        state.syncConfig.scriptUrl = u;
-        state.syncConfig.secretKey = k;
-        saveSyncConfig();
-      }
       if (!isSyncConfigured()) return openSyncModal();
 
       state.isSyncing = true;
@@ -4532,16 +4957,8 @@
       }
     }
 
-    async function syncDownloadFromCloud(fromModal = false) {
+    async function syncDownloadFromCloud() {
       if (state.isSyncing) return;
-      if (fromModal) {
-        const u = document.getElementById('syncUrlInput').value.trim();
-        const k = document.getElementById('syncKeyInput').value.trim();
-        if (!u || !k) return showToast('請先填入網址與密碼', 'error');
-        state.syncConfig.scriptUrl = u;
-        state.syncConfig.secretKey = k;
-        saveSyncConfig();
-      }
       if (!isSyncConfigured()) return openSyncModal();
 
       state.isSyncing = true;
@@ -4555,61 +4972,8 @@
           showToast('雲端目前沒有備份資料', 'info');
           return;
         }
-        const cFolders = migrateFolders(json.data.folders || []);
-        const cBookmarks = migrateBookmarks(json.data.bookmarks || []);
-        const cTrash = Array.isArray(json.data.trash) ? json.data.trash : [];
-        const cTagOrder = Array.isArray(json.data.customTagOrder) ? json.data.customTagOrder.map(cleanSingleTag).filter(Boolean) : [];
-        const cCustomPlatforms = Array.isArray(json.data.customPlatforms) ? migrateCustomPlatforms(json.data.customPlatforms) : [];
-        const cPlatformOrder = Array.isArray(json.data.platformOrder) ? json.data.platformOrder : [];
-
-        showConfirmModal({
-          title: '從雲端下載資料',
-          message: `雲端共有 ${cFolders.length} 個資料夾、${cBookmarks.length} 筆收藏。請問要如何套用？`,
-          customActions: [
-            { label: '取消', className: 'px-3 py-2 rounded-xl text-xs text-inkLight hover:bg-sand', onClick: () => closeModal('confirmModal') },
-            {
-              label: '依網址合併',
-              className: 'sketch-btn bg-white text-ink px-3 py-2 rounded-xl text-xs font-semibold',
-              onClick: () => {
-                const fIds = new Set(state.folders.map(f => f.id));
-                cFolders.forEach(f => { if (!fIds.has(f.id)) state.folders.push(f); });
-                const pKeys = new Set(state.customPlatforms.map(p => p.key));
-                cCustomPlatforms.forEach(p => { if (!pKeys.has(p.key)) state.customPlatforms.push(p); });
-                state.platformOrder = normalizePlatformOrder([...state.platformOrder, ...cPlatformOrder], state.customPlatforms);
-                const urls = new Set(state.bookmarks.map(b => canonicalUrl(b.url)).filter(Boolean));
-                let added = 0;
-                cBookmarks.forEach(b => {
-                  const u = canonicalUrl(b.url);
-                  if (!u || !urls.has(u)) { state.bookmarks.push(b); if (u) urls.add(u); added++; }
-                });
-                cTagOrder.forEach(t => { if (!state.customTagOrder.includes(t)) state.customTagOrder.push(t); });
-                state.syncConfig.lastSyncAt = Date.now();
-                state.syncConfig.lastSyncAction = 'download';
-                saveData(); saveSyncConfig(); renderAll(); closeModal('confirmModal');
-                if (fromModal) closeModal('syncModal');
-                showToast(`已合併匯入 ${added} 筆新收藏！`);
-              }
-            },
-            {
-              label: '覆蓋本機',
-              className: 'px-3 py-2 rounded-xl text-xs font-semibold bg-berry text-white',
-              onClick: () => {
-                state.folders = cFolders;
-                state.bookmarks = cBookmarks;
-                state.trash = cTrash;
-                state.customTagOrder = cTagOrder;
-                state.customPlatforms = cCustomPlatforms;
-                state.platformOrder = normalizePlatformOrder(cPlatformOrder, cCustomPlatforms);
-                state.activeView = 'all';
-                state.syncConfig.lastSyncAt = Date.now();
-                state.syncConfig.lastSyncAction = 'download';
-                saveData(); saveSyncConfig(); renderAll(); closeModal('confirmModal');
-                if (fromModal) closeModal('syncModal');
-                showToast(`已完整還原 ${cBookmarks.length} 筆收藏！`);
-              }
-            }
-          ]
-        });
+        const parsedCloud = parseCloudPayload(json.data);
+        promptCloudDataApply(parsedCloud, { closeSyncModal: true });
       } catch (err) {
         showToast(`下載失敗：${err.message || '連線異常'}`, 'error');
       } finally {
@@ -5757,6 +6121,7 @@
         closeMobileSidebar();
         return;
       }
+      if (state.isLoginScreenOpen) return;
       const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
       if (e.key === '/' && !inInput) {
         e.preventDefault();
@@ -5781,7 +6146,7 @@
       initTouchFolderDrag();
       initTouchPillDrag();
       loadData();
-      renderAll();
+      initAuthGate();
 
       // 視窗尺寸變動時同步更新主資料夾 Bento 總覽格局
       window.addEventListener('resize', () => {

@@ -783,3 +783,62 @@ html.dark .fab-backdrop {
     bottom: 1.125rem;
   }
 }
+
+/* =========================================================
+   獨立登入與雲端驗證頁（Login Screen）
+========================================================= */
+.login-screen {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+}
+
+.login-screen.hidden {
+  display: none !important;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  border-radius: 1.75rem;
+  background-color: rgb(var(--c-surface));
+  border: 1.5px solid rgb(var(--c-sand-border));
+  box-shadow: 5px 6px 0px var(--card-shadow);
+  animation: loginCardIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes loginCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.login-status-box {
+  border-radius: 1rem;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  border: 1.5px solid rgb(var(--c-sand-border));
+  background-color: rgb(var(--c-sand) / 0.65);
+  color: rgb(var(--c-ink));
+}
+
+.login-status-box.is-error {
+  border-color: rgb(var(--c-berry) / 0.45);
+  background-color: rgb(var(--c-berry-soft));
+  color: rgb(var(--c-berry));
+}
+
+.login-status-box.is-loading {
+  border-color: rgb(var(--c-sage) / 0.45);
+  background-color: rgb(var(--c-sage-soft));
+  color: rgb(var(--c-ink));
+}
