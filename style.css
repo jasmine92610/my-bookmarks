@@ -1500,6 +1500,72 @@ html.dark .card-spotlight-dots {
   }
 }
 
+/* ==========================================
+   膠囊式分頁控制列（溫潤手帳風）
+========================================== */
+.pagination-pill-dock {
+  background-color: rgb(var(--c-surface));
+  border: 1.5px solid rgb(var(--c-sand-border));
+  box-shadow: 0 2px 6px rgba(61, 53, 46, 0.05), 0 10px 28px rgba(61, 53, 46, 0.07);
+}
+html.dark .pagination-pill-dock {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+}
+
+.pagination-pill-arrow {
+  color: rgb(var(--c-ink));
+  transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+}
+.pagination-pill-arrow:hover:not(:disabled) {
+  background-color: rgb(var(--c-sand));
+}
+.pagination-pill-arrow:active:not(:disabled) {
+  transform: scale(0.9);
+}
+.pagination-pill-arrow:focus-visible,
+.pagination-pill-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgb(var(--c-sage) / 0.45);
+}
+
+.pagination-pill-btn {
+  color: rgb(var(--c-ink-light));
+  transition: color 0.2s ease, background-color 0.18s ease;
+}
+.pagination-pill-btn:hover:not([aria-current="page"]) {
+  color: rgb(var(--c-ink));
+  background-color: rgb(var(--c-sand) / 0.7);
+}
+.pagination-pill-btn[aria-current="page"] {
+  color: #FFFFFF;
+}
+html.dark .pagination-pill-btn[aria-current="page"] {
+  color: #161816;
+  font-weight: 700;
+}
+
+.pagination-active-pill {
+  background-color: rgb(var(--c-sage));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 8px rgb(var(--c-sage) / 0.35);
+  will-change: transform;
+}
+
+.pagination-digit-slot {
+  position: relative;
+  display: inline-block;
+  height: 1.25em;
+  width: 0.62em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.pagination-digit-char {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  will-change: transform;
+}
+
+
 
 
 

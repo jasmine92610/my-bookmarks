@@ -380,8 +380,8 @@
           <!-- 收藏卡片／清單容器 -->
           <div id="bookmarksContainer"></div>
 
-          <!-- 分頁控制列（每次顯示 30 / 50 筆，含頁碼與上一頁／下一頁） -->
-          <div id="paginationBar" class="hidden pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-dashed border-sandBorder"></div>
+          <!-- 分頁控制列（膠囊式頁碼導覽） -->
+          <nav id="paginationBar" aria-label="分頁導覽" tabindex="0" onkeydown="handlePaginationKeydown(event)" class="hidden pt-4 flex max-w-full flex-col items-center gap-2.5 border-t border-dashed border-sandBorder outline-none"></nav>
 
           <!-- 空狀態 -->
           <div id="emptyState" class="hidden py-14 px-4 text-center">
@@ -3069,50 +3069,122 @@
       renderPaginationBar(totalItems, totalPages);
     }
 
+    const _paginationState = { prevPage: 1, totalPages: 1 };
+
+    function paginationWindow(page, total) {
+      if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+      if (page <= 4) return [1, 2, 3, 4, 5, 'gap', total];
+      if (page >= total - 3) return [1, 'gap', total - 4, total - 3, total - 2, total - 1, total];
+      return [1, 'gap', page - 1, page, page + 1, 'gap', total];
+    }
+
+    function handlePaginationKeydown(e) {
+      const total = _paginationState.totalPages;
+      const page = state.currentPage;
+      const keys = {
+        ArrowLeft: page - 1,
+        ArrowRight: page + 1,
+        Home: 1,
+        End: total
+      };
+      const to = keys[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      goToPage(to);
+    }
+
     function renderPaginationBar(totalItems, totalPages) {
       const bar = document.getElementById('paginationBar');
       if (!bar) return;
+      _paginationState.totalPages = totalPages;
+
       if (totalItems <= 15) {
         bar.classList.add('hidden');
+        _paginationState.prevPage = state.currentPage;
         return;
       }
+
+      // 紀錄上一次啟用膠囊的位置與頁碼方向，供滑動與數字滾動動畫使用
+      const oldPill = bar.querySelector('.pagination-active-pill');
+      const prevPillRect = oldPill ? oldPill.getBoundingClientRect() : null;
+      const prevPage = _paginationState.prevPage;
+      const page = Math.min(state.currentPage, totalPages);
+      const dir = page > prevPage ? 1 : (page < prevPage ? -1 : 0);
+      _paginationState.prevPage = page;
+
       bar.classList.remove('hidden');
 
-      const startNum = (state.currentPage - 1) * state.pageSize + 1;
-      const endNum = Math.min(totalItems, state.currentPage * state.pageSize);
-
-      // 產生頁碼按鈕（最多顯示 5 個連續頁碼與首尾頁）
-      const pages = [];
-      for (let p = 1; p <= totalPages; p++) {
-        if (p === 1 || p === totalPages || Math.abs(p - state.currentPage) <= 1) {
-          pages.push(p);
-        } else if (pages[pages.length - 1] !== '...') {
-          pages.push('...');
-        }
-      }
+      const pages = paginationWindow(page, totalPages);
+      const digitsHtml = String(page).split('').map(d =>
+        `<span class="pagination-digit-slot"><span class="pagination-digit-char">${d}</span></span>`
+      ).join('');
 
       bar.innerHTML = `
-        <div class="flex items-center gap-2 text-xs text-inkLight">
-          <span>顯示第 <strong class="text-ink">${startNum}–${endNum}</strong> 筆，共 <strong class="text-ink">${totalItems}</strong> 筆</span>
-          <select onchange="changePageSize(Number(this.value))" class="bg-white border border-sandBorder rounded-lg px-2 py-1 text-xs text-ink focus:outline-none">
+        <div class="pagination-pill-dock flex max-w-full items-center gap-0.5 rounded-full p-1 overflow-x-auto">
+          <button type="button" aria-label="上一頁" ${page <= 1 ? 'disabled' : ''} onclick="goToPage(${page - 1})" class="pagination-pill-arrow grid h-9 w-9 shrink-0 place-items-center rounded-full disabled:pointer-events-none disabled:opacity-25">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <ol class="flex items-center">
+            ${pages.map(p => p === 'gap'
+              ? `<li aria-hidden="true" class="grid h-9 w-6 shrink-0 place-items-center text-[13px] text-inkLight/70 select-none">···</li>`
+              : `<li>
+                  <button type="button" onclick="goToPage(${p})" aria-label="第 ${p} 頁" ${p === page ? 'aria-current="page"' : ''} class="pagination-pill-btn relative grid h-9 min-w-8 place-items-center rounded-full px-1.5 text-[13px] font-medium tabular-nums">
+                    ${p === page ? '<span class="pagination-active-pill absolute inset-0 rounded-full" aria-hidden="true"></span>' : ''}
+                    <span class="relative z-10">${p}</span>
+                  </button>
+                </li>`
+            ).join('')}
+          </ol>
+          <button type="button" aria-label="下一頁" ${page >= totalPages ? 'disabled' : ''} onclick="goToPage(${page + 1})" class="pagination-pill-arrow grid h-9 w-9 shrink-0 place-items-center rounded-full disabled:pointer-events-none disabled:opacity-25">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs text-inkLight">
+          <p aria-live="polite" class="inline-flex items-center">
+            第&nbsp;<span class="font-semibold text-ink inline-flex tabular-nums">${digitsHtml}</span>&nbsp;頁，共 ${totalPages} 頁
+          </p>
+          <span class="text-sandBorder" aria-hidden="true">•</span>
+          <span>共 <strong class="text-ink">${totalItems}</strong> 筆</span>
+          <select onchange="changePageSize(Number(this.value))" aria-label="每頁顯示筆數" class="bg-white border border-sandBorder rounded-full px-2.5 py-0.5 text-xs text-ink focus:outline-none focus:border-sage">
             <option value="30" ${state.pageSize === 30 ? 'selected' : ''}>每頁 30 筆</option>
             <option value="50" ${state.pageSize === 50 ? 'selected' : ''}>每頁 50 筆</option>
           </select>
         </div>
-
-        <div class="flex items-center gap-1 flex-wrap">
-          <button type="button" onclick="goToPage(${state.currentPage - 1})" ${state.currentPage <= 1 ? 'disabled' : ''} class="sketch-btn bg-white text-ink text-xs font-medium px-2.5 py-1.5 rounded-xl disabled:opacity-40 inline-flex items-center gap-1"><i class="ti ti-chevron-left text-xs leading-none"></i><span>上一頁</span></button>
-          ${pages.map(p => p === '...'
-            ? `<span class="px-1.5 text-xs text-inkLight">…</span>`
-            : `<button type="button" onclick="goToPage(${p})" class="w-8 h-8 rounded-xl text-xs font-semibold border transition-colors ${p === state.currentPage ? 'bg-sage text-white border-sage shadow-xs' : 'bg-white text-ink border-sandBorder hover:border-sage'}">${p}</button>`
-          ).join('')}
-          <button type="button" onclick="goToPage(${state.currentPage + 1})" ${state.currentPage >= totalPages ? 'disabled' : ''} class="sketch-btn bg-white text-ink text-xs font-medium px-2.5 py-1.5 rounded-xl disabled:opacity-40 inline-flex items-center gap-1"><span>下一頁</span><i class="ti ti-chevron-right text-xs leading-none"></i></button>
-        </div>
       `;
+
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (dir !== 0 && !reduceMotion) {
+        const newPill = bar.querySelector('.pagination-active-pill');
+        if (newPill && prevPillRect) {
+          const nextRect = newPill.getBoundingClientRect();
+          const dx = prevPillRect.left - nextRect.left;
+          const sx = nextRect.width > 0 ? prevPillRect.width / nextRect.width : 1;
+          if (Math.abs(dx) > 0.5 || Math.abs(sx - 1) > 0.01) {
+            newPill.animate(
+              [
+                { transform: `translateX(${dx}px) scaleX(${sx})` },
+                { transform: 'translateX(0) scaleX(1)' }
+              ],
+              { duration: 320, easing: 'cubic-bezier(0.22, 1.18, 0.36, 1)' }
+            );
+          }
+        }
+        bar.querySelectorAll('.pagination-digit-char').forEach(el => {
+          el.animate(
+            [
+              { transform: `translateY(${dir > 0 ? '100%' : '-100%'})`, opacity: 0.4 },
+              { transform: 'translateY(0%)', opacity: 1 }
+            ],
+            { duration: 280, easing: 'cubic-bezier(0.22, 1.18, 0.36, 1)' }
+          );
+        });
+      }
     }
 
     function goToPage(page) {
-      state.currentPage = Math.max(1, page);
+      const next = Math.max(1, Math.min(_paginationState.totalPages || 1, page));
+      if (next === state.currentPage) return;
+      state.currentPage = next;
       renderBookmarksView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
