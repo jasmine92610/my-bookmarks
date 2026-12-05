@@ -63,7 +63,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="style.css?v=20261204d" />
+  <link rel="stylesheet" href="style.css?v=20261205a" />
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sageSoft selection:text-ink">
 
@@ -3120,7 +3120,7 @@
       ).join('');
 
       bar.innerHTML = `
-        <div class="pagination-pill-dock flex max-w-full items-center gap-0.5 rounded-full p-1 overflow-x-auto">
+        <div class="pagination-pill-dock flex max-w-full items-center gap-0.5 rounded-full p-1">
           <button type="button" aria-label="上一頁" ${page <= 1 ? 'disabled' : ''} onclick="goToPage(${page - 1})" class="pagination-pill-arrow grid h-9 w-9 shrink-0 place-items-center rounded-full disabled:pointer-events-none disabled:opacity-25">
             <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
           </button>

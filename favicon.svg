@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="拾光書籤">
+  <title>拾光書籤</title>
+  <style>
+    /* 日間手帳色票 */
+    .bg     { fill: #F4EFE6; }
+    .sun    { fill: #E6A972; }
+    .ribbon { fill: #6B8E78; stroke: #6B8E78; }
+    .spark  { fill: #FDF1E5; }
+    .dot    { fill: #E6A972; }
+    /* 深色模式：暖深炭灰 */
+    @media (prefers-color-scheme: dark) {
+      .bg     { fill: #26231F; }
+      .sun    { fill: #E5B567; }
+      .ribbon { fill: #82A890; stroke: #82A890; }
+      .spark  { fill: #FDF1E5; }
+      .dot    { fill: #E5B567; }
+    }
+  </style>
+
+  <!-- 手帳紙底 -->
+  <rect class="bg" x="2" y="2" width="60" height="60" rx="15"/>
+
+  <!-- 一抹暖光（從書籤後方透出） -->
+  <circle class="sun" cx="47" cy="17" r="10"/>
+
+  <!-- 書籤緞帶 -->
+  <path class="ribbon" stroke-width="2" stroke-linejoin="round"
+        d="M21 9 H42 A3 3 0 0 1 45 12 V54 L31.5 45 L18 54 V12 A3 3 0 0 1 21 9 Z"/>
+
+  <!-- 拾起的光點 -->
+  <path class="spark"
+        d="M31.5 19 C32.5 25.5 34.5 27.5 41 28.5 C34.5 29.5 32.5 31.5 31.5 38 C30.5 31.5 28.5 29.5 22 28.5 C28.5 27.5 30.5 25.5 31.5 19 Z"/>
+  <circle class="dot" cx="38.5" cy="36.5" r="2"/>
+</svg>
