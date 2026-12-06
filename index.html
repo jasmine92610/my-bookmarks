@@ -64,7 +64,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="style.css?v=20261206a" />
+  <link rel="stylesheet" href="style.css?v=20261206b" />
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sageSoft selection:text-ink">
 
@@ -6962,17 +6962,203 @@
       document.getElementById('sidebar').classList.add('-translate-x-full');
       document.getElementById('mobileOverlay').classList.add('hidden');
     }
+    const ALL_MODAL_IDS = ['folderModal', 'duplicateModal', 'syncModal', 'bookmarkModal', 'excelModal', 'batchModal', 'confirmModal', 'platformModal'];
+    const MODAL_FOCUSABLE_SEL = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+    const _modalFlipOrigins = new Map();
+    let _modalTriggerSnapshot = { el: null, rect: null, ts: 0 };
+
+    // 紀錄最近一次點擊／觸發的卡片或按鈕位置，供 FLIP 展開／收回定位
+    document.addEventListener('pointerdown', (e) => {
+      const target = e.target && e.target.closest ? e.target.closest('button, a, article, [role="button"], .bm-card-wrap') : null;
+      if (!target || target.closest('.modal-enter')) return;
+      const rect = target.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        _modalTriggerSnapshot = { el: target, rect, ts: Date.now() };
+      }
+    }, true);
+
+    // 點擊彈窗半透明遮罩外部時關閉該彈窗
+    ALL_MODAL_IDS.forEach(id => {
+      const modalEl = document.getElementById(id);
+      if (modalEl) {
+        modalEl.addEventListener('click', (e) => {
+          if (e.target === modalEl) closeModal(id);
+        });
+      }
+    });
+
+    function getActiveModalTriggerSnapshot() {
+      if (_modalTriggerSnapshot.el && (Date.now() - _modalTriggerSnapshot.ts) < 800) {
+        return _modalTriggerSnapshot;
+      }
+      const active = document.activeElement;
+      if (active && active !== document.body && !active.closest('.modal-enter')) {
+        const rect = active.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          return { el: active, rect, ts: Date.now() };
+        }
+      }
+      return null;
+    }
+
+    function computeFlipDelta(fromRect, toRect) {
+      const dx = (fromRect.left + fromRect.width / 2) - (toRect.left + toRect.width / 2);
+      const dy = (fromRect.top + fromRect.height / 2) - (toRect.top + toRect.height / 2);
+      const sx = Math.max(0.2, Math.min(0.94, fromRect.width / Math.max(1, toRect.width)));
+      const sy = Math.max(0.2, Math.min(0.94, fromRect.height / Math.max(1, toRect.height)));
+      return { dx, dy, sx, sy };
+    }
+
     function openModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
+      el._closing = false;
+      if (el._closeAnim) {
+        try { el._closeAnim.cancel(); } catch {}
+        el._closeAnim = null;
+      }
+
+      const previousFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+      const trigger = getActiveModalTriggerSnapshot();
+      _modalFlipOrigins.set(id, {
+        triggerEl: trigger ? trigger.el : null,
+        rect: trigger ? trigger.rect : null,
+        previousFocus
+      });
+
       el.classList.remove('hidden');
       el.classList.add('flex');
+      el.style.backdropFilter = 'blur(6px)';
+
+      const panel = el.querySelector('.modal-enter');
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (panel) {
+        if (panel._flipAnim) {
+          try { panel._flipAnim.cancel(); } catch {}
+          panel._flipAnim = null;
+        }
+        if (!reduceMotion) {
+          el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+
+          const lastRect = panel.getBoundingClientRect();
+          if (trigger && trigger.rect && lastRect.width > 0 && lastRect.height > 0) {
+            const { dx, dy, sx, sy } = computeFlipDelta(trigger.rect, lastRect);
+            panel._flipAnim = panel.animate(
+              [
+                { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0.35 },
+                { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 }
+              ],
+              { duration: 430, easing: 'cubic-bezier(0.22, 1.18, 0.36, 1)' }
+            );
+          } else {
+            panel._flipAnim = panel.animate(
+              [
+                { transform: 'translate3d(0, 18px, 0) scale(0.9)', opacity: 0 },
+                { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 }
+              ],
+              { duration: 360, easing: 'cubic-bezier(0.22, 1.18, 0.36, 1)' }
+            );
+          }
+
+          // 內文區塊微延遲浮現，呈現卡片展開層次
+          const bodyEl = panel.children[1];
+          if (bodyEl) {
+            bodyEl.animate(
+              [
+                { opacity: 0, transform: 'translateY(8px)' },
+                { opacity: 1, transform: 'translateY(0)' }
+              ],
+              { duration: 220, delay: 90, easing: 'ease-out', fill: 'backwards' }
+            );
+          }
+        }
+
+        // 無障礙聚焦：優先聚焦 [data-autofocus] 或第一個可聚焦控制項
+        requestAnimationFrame(() => {
+          const firstFocus = panel.querySelector('[data-autofocus]') || panel.querySelector(MODAL_FOCUSABLE_SEL);
+          if (firstFocus && typeof firstFocus.focus === 'function') {
+            firstFocus.focus({ preventScroll: true });
+          }
+        });
+      }
     }
+
     function closeModal(id) {
       const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.add('hidden');
-      el.classList.remove('flex');
+      if (!el || el.classList.contains('hidden') || el._closing) return;
+
+      const origin = _modalFlipOrigins.get(id);
+      const panel = el.querySelector('.modal-enter');
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const finishClose = () => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+        el._closing = false;
+        el._closeAnim = null;
+        if (panel && panel._flipAnim) {
+          try { panel._flipAnim.cancel(); } catch {}
+          panel._flipAnim = null;
+        }
+        if (origin && origin.previousFocus && origin.previousFocus.isConnected && typeof origin.previousFocus.focus === 'function') {
+          try { origin.previousFocus.focus({ preventScroll: true }); } catch {}
+        }
+        _modalFlipOrigins.delete(id);
+      };
+
+      if (reduceMotion || !panel) {
+        finishClose();
+        return;
+      }
+
+      el._closing = true;
+      if (panel._flipAnim) {
+        try { panel._flipAnim.cancel(); } catch {}
+      }
+
+      // 優先取得原觸發元素目前位置（若已隱藏則退回當時快照或 FAB 主按鈕）
+      let targetRect = null;
+      if (origin && origin.triggerEl && origin.triggerEl.isConnected) {
+        const r = origin.triggerEl.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) targetRect = r;
+      }
+      if (!targetRect && origin && origin.rect) {
+        targetRect = origin.rect;
+      }
+      if (!targetRect) {
+        const fabBtn = document.getElementById('fabMainBtn');
+        if (fabBtn) {
+          const r = fabBtn.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) targetRect = r;
+        }
+      }
+
+      const currentRect = panel.getBoundingClientRect();
+      el._closeAnim = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 230, easing: 'ease-in', fill: 'forwards' });
+
+      if (targetRect && currentRect.width > 0 && currentRect.height > 0) {
+        const { dx, dy, sx, sy } = computeFlipDelta(targetRect, currentRect);
+        panel._flipAnim = panel.animate(
+          [
+            { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
+            { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0 }
+          ],
+          { duration: 260, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }
+        );
+      } else {
+        panel._flipAnim = panel.animate(
+          [
+            { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
+            { transform: 'translate3d(0, 14px, 0) scale(0.92)', opacity: 0 }
+          ],
+          { duration: 220, easing: 'ease-in', fill: 'forwards' }
+        );
+      }
+
+      panel._flipAnim.onfinish = () => {
+        if (el._closing) finishClose();
+      };
     }
     function showConfirmModal({ title, message, confirmText = '確定', danger = false, onConfirm, customActions = null }) {
       document.getElementById('confirmTitle').textContent = title;
@@ -7014,12 +7200,37 @@
       openModal('confirmModal');
     }
 
-    // 鍵盤快捷鍵（含 斷捨離.ᐟ 方向鍵、Z / Backspace 復原與 [ 切換側欄固定／收合）
+    // 鍵盤快捷鍵（含彈窗 Tab 焦點鎖定、Esc 關閉、斷捨離方向鍵與 [ 切換側欄）
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        const openModals = ALL_MODAL_IDS.map(id => document.getElementById(id)).filter(el => el && !el.classList.contains('hidden') && !el._closing);
+        const topModal = openModals[openModals.length - 1];
+        if (topModal) {
+          const panel = topModal.querySelector('.modal-enter');
+          if (panel) {
+            const items = Array.from(panel.querySelectorAll(MODAL_FOCUSABLE_SEL)).filter(el => el.offsetParent !== null);
+            if (items.length > 0) {
+              const first = items[0];
+              const last = items[items.length - 1];
+              if (!panel.contains(document.activeElement)) {
+                e.preventDefault();
+                first.focus();
+              } else if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+              } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+              }
+            }
+          }
+          return;
+        }
+      }
       if (e.key === 'Escape') {
         closeSpeedDial();
         closeHeaderSyncPopover();
-        ['folderModal', 'duplicateModal', 'syncModal', 'bookmarkModal', 'excelModal', 'batchModal', 'confirmModal', 'platformModal'].forEach(closeModal);
+        ALL_MODAL_IDS.forEach(closeModal);
         if (state.declutter.folderPickerOpen) toggleDeclutterFolderPicker(false);
         closeMobileSidebar();
         return;
@@ -7032,7 +7243,7 @@
         return;
       }
 
-      const anyModalOpen = ['folderModal', 'duplicateModal', 'syncModal', 'bookmarkModal', 'excelModal', 'batchModal', 'confirmModal', 'platformModal']
+      const anyModalOpen = ALL_MODAL_IDS
         .some(id => !document.getElementById(id).classList.contains('hidden'));
       if (e.key === '[' && !inInput && !anyModalOpen && !e.ctrlKey && !e.metaKey && !e.altKey && window.innerWidth >= 1024) {
         e.preventDefault();

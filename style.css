@@ -2362,3 +2362,12 @@ html.dark .uvr05-mc--tag {
   }
 }
 
+/* =========================================================
+   彈窗 FLIP 彈簧展開／收回動畫輔助樣式
+========================================================= */
+.modal-enter {
+  will-change: transform, opacity;
+  transform-origin: center center;
+}
+
+
