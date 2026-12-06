@@ -7013,10 +7013,12 @@
       const el = document.getElementById(id);
       if (!el) return;
       el._closing = false;
-      if (el._closeAnim) {
-        try { el._closeAnim.cancel(); } catch {}
-        el._closeAnim = null;
+      if (el._closeTimer) {
+        clearTimeout(el._closeTimer);
+        el._closeTimer = null;
       }
+      try { el.getAnimations().forEach(a => a.cancel()); } catch {}
+      el._closeAnim = null;
 
       const previousFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
       const trigger = getActiveModalTriggerSnapshot();
@@ -7034,10 +7036,12 @@
       const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       if (panel) {
-        if (panel._flipAnim) {
-          try { panel._flipAnim.cancel(); } catch {}
-          panel._flipAnim = null;
+        try { panel.getAnimations().forEach(a => a.cancel()); } catch {}
+        panel._flipAnim = null;
+        if (panel.children[1]) {
+          try { panel.children[1].getAnimations().forEach(a => a.cancel()); } catch {}
         }
+
         if (!reduceMotion) {
           el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
 
@@ -7093,13 +7097,25 @@
       const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       const finishClose = () => {
+        if (el._closeTimer) {
+          clearTimeout(el._closeTimer);
+          el._closeTimer = null;
+        }
         el.classList.add('hidden');
         el.classList.remove('flex');
+        el.style.backdropFilter = '';
         el._closing = false;
-        el._closeAnim = null;
-        if (panel && panel._flipAnim) {
-          try { panel._flipAnim.cancel(); } catch {}
-          panel._flipAnim = null;
+        if (el._closeAnim) {
+          try { el._closeAnim.cancel(); } catch {}
+          el._closeAnim = null;
+        }
+        try { el.getAnimations().forEach(a => a.cancel()); } catch {}
+        if (panel) {
+          if (panel._flipAnim) {
+            try { panel._flipAnim.cancel(); } catch {}
+            panel._flipAnim = null;
+          }
+          try { panel.getAnimations().forEach(a => a.cancel()); } catch {}
         }
         if (origin && origin.previousFocus && origin.previousFocus.isConnected && typeof origin.previousFocus.focus === 'function') {
           try { origin.previousFocus.focus({ preventScroll: true }); } catch {}
@@ -7159,6 +7175,9 @@
       panel._flipAnim.onfinish = () => {
         if (el._closing) finishClose();
       };
+      el._closeTimer = setTimeout(() => {
+        if (el._closing) finishClose();
+      }, 320);
     }
     function showConfirmModal({ title, message, confirmText = '確定', danger = false, onConfirm, customActions = null }) {
       document.getElementById('confirmTitle').textContent = title;
