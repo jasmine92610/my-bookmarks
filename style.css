@@ -1579,7 +1579,7 @@ html.dark .pagination-pill-btn[aria-current="page"] {
 .folder-coverflow-stage {
   position: relative;
   width: 100%;
-  height: 252px;
+  height: 304px;
   perspective: 1150px;
   perspective-origin: 50% 50%;
   overflow: hidden;
@@ -1645,13 +1645,13 @@ html.dark .folder-coverflow-pill {
 .folder-coverflow-card {
   --cf-offset: 0;
   --cf-abs: 0;
-  --cf-step-x: 158px;
+  --cf-step-x: 184px;
   --cf-drag-x: 0px;
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 262px;
-  height: 210px;
+  width: 304px;
+  height: 244px;
   display: flex;
   flex-direction: column;
   transform-style: preserve-3d;
@@ -1659,12 +1659,12 @@ html.dark .folder-coverflow-pill {
   transform:
     translate3d(
       calc(-50% + var(--cf-offset) * var(--cf-step-x) + var(--cf-drag-x)),
-      calc(-50% + var(--cf-abs) * 8px),
-      calc(var(--cf-abs) * -95px)
+      calc(-50% + var(--cf-abs) * 9px),
+      calc(var(--cf-abs) * -105px)
     )
-    rotateY(calc(var(--cf-offset) * -13deg))
-    rotateZ(calc(var(--cf-offset) * 2.4deg))
-    scale(calc(1 - var(--cf-abs) * 0.095));
+    rotateY(calc(var(--cf-offset) * -15deg))
+    rotateZ(calc(var(--cf-offset) * 3deg))
+    scale(calc(1 - var(--cf-abs) * 0.09));
   opacity: calc(1 - var(--cf-abs) * 0.2);
   cursor: pointer;
   will-change: transform, opacity;
@@ -2008,14 +2008,14 @@ html.dark .folder-coverflow-preview-item {
 /* 手機與窄螢幕觸控尺寸適配 */
 @media (max-width: 639px) {
   .folder-coverflow-stage {
-    height: 228px;
+    height: 264px;
     perspective: 900px;
   }
 
   .folder-coverflow-card {
-    --cf-step-x: 108px;
-    width: 214px;
-    height: 186px;
+    --cf-step-x: 126px;
+    width: 246px;
+    height: 212px;
   }
 
   .folder-coverflow-tab {

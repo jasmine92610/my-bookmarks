@@ -64,7 +64,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="style.css?v=20261205e" />
+  <link rel="stylesheet" href="style.css?v=20261205f" />
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sageSoft selection:text-ink">
 
@@ -2854,6 +2854,16 @@
       return getChildFolders(null);
     }
 
+    function getCoverflowCircularOffset(idx, activeIdx, total) {
+      let offset = idx - activeIdx;
+      if (total > 1) {
+        const half = total / 2;
+        if (offset > half) offset -= total;
+        if (offset < -half) offset += total;
+      }
+      return offset;
+    }
+
     function updateCoverflowDOM(roots) {
       const sec = document.getElementById('folderShowcaseSection');
       if (!sec) return;
@@ -2861,12 +2871,13 @@
       if (!stage) return;
 
       const total = roots.length;
-      const activeIdx = Math.max(0, Math.min(total - 1, state.coverflowIndex || 0));
+      if (total === 0) return;
+      const activeIdx = ((state.coverflowIndex || 0) % total + total) % total;
       state.coverflowIndex = activeIdx;
 
       const cards = stage.querySelectorAll('.folder-coverflow-card');
       cards.forEach((card, idx) => {
-        const offset = idx - activeIdx;
+        const offset = getCoverflowCircularOffset(idx, activeIdx, total);
         const absOffset = Math.abs(offset);
         card.style.setProperty('--cf-offset', String(offset));
         card.style.setProperty('--cf-abs', String(absOffset));
@@ -2879,8 +2890,8 @@
 
       const prevBtn = stage.querySelector('.folder-coverflow-nav-btn--prev');
       const nextBtn = stage.querySelector('.folder-coverflow-nav-btn--next');
-      if (prevBtn) prevBtn.disabled = activeIdx <= 0;
-      if (nextBtn) nextBtn.disabled = activeIdx >= total - 1;
+      if (prevBtn) prevBtn.disabled = total <= 1;
+      if (nextBtn) nextBtn.disabled = total <= 1;
 
       const dots = sec.querySelectorAll('.folder-coverflow-dot');
       dots.forEach((dot, idx) => {
@@ -2892,10 +2903,11 @@
 
     function setCoverflowIndex(newIndex) {
       const roots = getCoverflowRootFolders();
-      if (roots.length === 0) return;
-      const clamped = Math.max(0, Math.min(roots.length - 1, newIndex));
-      if (clamped === state.coverflowIndex) return;
-      state.coverflowIndex = clamped;
+      const total = roots.length;
+      if (total === 0) return;
+      const wrapped = ((newIndex % total) + total) % total;
+      if (wrapped === state.coverflowIndex) return;
+      state.coverflowIndex = wrapped;
       updateCoverflowDOM(roots);
     }
 
@@ -3007,10 +3019,8 @@
         }
 
         const roots = getCoverflowRootFolders();
-        const atStart = state.coverflowIndex <= 0 && dx > 0;
-        const atEnd = state.coverflowIndex >= roots.length - 1 && dx < 0;
-        const dampened = (atStart || atEnd) ? dx * 0.35 : dx;
-        const clampedDx = Math.max(-180, Math.min(180, dampened));
+        const dampened = roots.length <= 1 ? dx * 0.25 : dx;
+        const clampedDx = Math.max(-210, Math.min(210, dampened));
         lastDx = dx;
 
         stage.querySelectorAll('.folder-coverflow-card').forEach(card => {
@@ -3044,25 +3054,19 @@
 
       const isFolderView = state.folders.some(f => f.id === state.activeView);
 
-      // 1. 「全部收藏」頁（無搜尋字串時）：顯示 3D 堆疊扇形資料夾輪播（常駐展開）
+      // 1. 「全部收藏」頁（無搜尋字串時）：顯示 3D 堆疊扇形資料夾輪播（無標題文字、無限循環滑動）
       if (state.activeView === 'all' && !state.searchQuery.trim()) {
         const roots = getCoverflowRootFolders();
-        if (roots.length === 0) {
+        const total = roots.length;
+        if (total === 0) {
           sec.classList.add('hidden');
           return;
         }
         sec.classList.remove('hidden');
-        const activeIdx = Math.max(0, Math.min(roots.length - 1, state.coverflowIndex || 0));
+        const activeIdx = ((state.coverflowIndex || 0) % total + total) % total;
         state.coverflowIndex = activeIdx;
 
         sec.innerHTML = `
-          <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-inkLight px-0.5">
-            <div class="inline-flex items-center gap-1.5">
-              <i class="ti ti-pin text-xs text-sage leading-none"></i>
-              <span>常用主資料夾快捷入口</span>
-              <span class="font-normal opacity-75 hidden sm:inline">（左右滑動或方向鍵切換・點擊開啟）</span>
-            </div>
-          </div>
           <div class="folder-coverflow-wrap">
             <div class="folder-coverflow-stage" tabindex="0" role="region" aria-label="主資料夾 3D 輪播" onkeydown="handleCoverflowKeydown(event)" onwheel="handleCoverflowWheel(event)">
 
@@ -3075,7 +3079,7 @@
                   .slice()
                   .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
                   .slice(0, 2);
-                const offset = idx - activeIdx;
+                const offset = getCoverflowCircularOffset(idx, activeIdx, total);
                 const absOffset = Math.abs(offset);
                 const isActive = offset === 0;
                 const isFar = absOffset >= 3;
@@ -3116,20 +3120,20 @@
               <button class="folder-coverflow-nav-btn folder-coverflow-nav-btn--prev"
                       type="button"
                       aria-label="上一個資料夾"
-                      ${activeIdx <= 0 ? 'disabled' : ''}
+                      ${total <= 1 ? 'disabled' : ''}
                       onclick="stepCoverflow(-1)">
                 <i class="ti ti-chevron-left text-lg leading-none"></i>
               </button>
               <button class="folder-coverflow-nav-btn folder-coverflow-nav-btn--next"
                       type="button"
                       aria-label="下一個資料夾"
-                      ${activeIdx >= roots.length - 1 ? 'disabled' : ''}
+                      ${total <= 1 ? 'disabled' : ''}
                       onclick="stepCoverflow(1)">
                 <i class="ti ti-chevron-right text-lg leading-none"></i>
               </button>
             </div>
 
-            ${roots.length > 1 ? `
+            ${total > 1 ? `
               <div class="folder-coverflow-dots" role="tablist" aria-label="資料夾頁碼">
                 ${roots.map((f, idx) => `
                   <button class="folder-coverflow-dot${idx === activeIdx ? ' is-active' : ''}"
