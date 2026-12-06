@@ -677,8 +677,8 @@ html.dark .fab-backdrop {
   transform: translateY(18px) scale(0.65);
   transform-origin: right center;
   transition:
-    transform 0.24s cubic-bezier(0.4, 0, 1, 1) calc((3 - var(--i, 0)) * 35ms),
-    opacity 0.2s ease calc((3 - var(--i, 0)) * 35ms);
+    transform 0.24s cubic-bezier(0.4, 0, 1, 1) calc((2 - var(--i, 0)) * 35ms),
+    opacity 0.2s ease calc((2 - var(--i, 0)) * 35ms);
 }
 
 .speed-dial.open .fab-action-item {
@@ -1460,43 +1460,91 @@ html.dark .card-spotlight-dots {
   }
 }
 
-/* 精選星號切換：暖杏色光環擴散閃耀動畫 */
-.star-halo-wrap {
+/* 精選星號／按讚爆開（Like Burst）動態效果（依網站主題色） */
+.like-burst-btn {
+  --lb-color: rgb(var(--c-apricot-dark));
+  --lb-dot: rgb(var(--c-apricot));
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
 }
 
-.star-halo-wrap.is-star-burst > i {
-  animation: starPopBounce 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+.like-burst-btn--heart {
+  --lb-color: rgb(var(--c-berry));
+  --lb-dot: rgb(var(--c-berry));
 }
 
-.star-halo-wrap.is-star-burst::after {
-  content: '';
+.like-burst-btn .lb-icon {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.like-burst-btn.on .lb-icon {
+  color: var(--lb-color);
+  animation: lbPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.like-burst-btn .lb-ring {
   position: absolute;
   inset: -4px;
   border-radius: 9999px;
-  border: 2px solid rgb(var(--c-apricot-dark));
-  background: radial-gradient(circle, rgb(var(--c-apricot) / 0.35) 0%, transparent 70%);
+  border: 2px solid var(--lb-color);
+  opacity: 0;
   pointer-events: none;
-  animation: starHaloRing 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  z-index: 1;
 }
 
-@keyframes starPopBounce {
-  0% { transform: scale(0.6) rotate(-18deg); }
-  45% { transform: scale(1.38) rotate(8deg); }
+.like-burst-btn.on .lb-ring {
+  animation: lbRing 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.like-burst-btn .lb-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 9999px;
+  background-color: var(--lb-dot);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.like-burst-btn.on .lb-dot {
+  animation: lbDot 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes lbPop {
+  0%   { transform: scale(0.55) rotate(-14deg); }
+  45%  { transform: scale(1.36) rotate(6deg); }
+  75%  { transform: scale(0.92) rotate(-2deg); }
   100% { transform: scale(1) rotate(0deg); }
 }
 
-@keyframes starHaloRing {
-  0% {
-    opacity: 0.95;
-    transform: scale(0.45);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(2.45);
+@keyframes lbRing {
+  0%   { opacity: 0.92; transform: scale(0.35); }
+  100% { opacity: 0; transform: scale(2.2); }
+}
+
+@keyframes lbDot {
+  0%   { opacity: 1; transform: rotate(var(--r, 0deg)) translateY(0) scale(1); }
+  65%  { opacity: 0.95; }
+  100% { opacity: 0; transform: rotate(var(--r, 0deg)) translateY(-20px) scale(0.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .like-burst-btn.on .lb-icon,
+  .like-burst-btn.on .lb-ring,
+  .like-burst-btn.on .lb-dot {
+    animation: none !important;
   }
 }
 

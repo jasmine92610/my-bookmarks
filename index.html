@@ -64,7 +64,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="style.css?v=20261205f" />
+  <link rel="stylesheet" href="style.css?v=20261206a" />
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sageSoft selection:text-ink">
 
@@ -100,7 +100,9 @@
         </div>
         <!-- 桌機側欄收合／展開按鈕 -->
         <button id="sidebarCollapseBtn" type="button" onclick="toggleSidebarCollapse()" class="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-xl text-inkLight hover:text-ink hover:bg-sand/80 border border-transparent hover:border-sandBorder transition-colors shrink-0" title="收合側邊欄（快捷鍵 [ ）" aria-label="收合側邊欄" aria-expanded="true">
-          <i id="sidebarCollapseIcon" class="ti ti-layout-sidebar-left-collapse text-[20px] leading-none"></i>
+          <span id="sidebarCollapseIcon" class="inline-flex items-center justify-center">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5 -1.5l1.5 -4l4 -4"/><path d="M9 15l-4.5 4.5"/><path d="M14.5 4l5.5 5.5"/></svg>
+          </span>
         </button>
         <!-- 手機抽屜關閉按鈕 -->
         <button type="button" onclick="closeMobileSidebar()" class="lg:hidden p-2 rounded-xl text-inkLight hover:bg-sand shrink-0" aria-label="關閉選單">
@@ -200,7 +202,7 @@
       <!-- 隱藏的檔案選擇器 -->
       <input type="file" id="jsonImportInput" accept=".json" class="hidden" onchange="handleJsonImportFile(event)" />
       <input type="file" id="htmlBookmarkInput" accept=".html,.htm" class="hidden" onchange="handleHtmlBookmarkFile(event)" />
-      <input type="file" id="excelQuickInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelFileSelected(event)" />
+      <input type="file" id="excelQuickInput" accept=".xlsx,.xls,.csv,.html,.htm" class="hidden" onchange="handleExcelFileSelected(event)" />
     </aside>
 
     <!-- ==========================================
@@ -392,7 +394,7 @@
             <h3 id="emptyStateTitle" class="font-display font-bold text-lg text-ink mb-1">這裡還空空的喔</h3>
             <p id="emptyStateDesc" class="text-sm text-inkLight max-w-md mx-auto mb-5">你可以直接匯入 Excel / CSV 收藏檔、批次貼上網址，或新增單筆收藏！</p>
             <div class="flex items-center justify-center gap-2.5 flex-wrap">
-              <button onclick="openExcelModal()" class="sketch-btn-apricot text-sm font-semibold px-4 py-2.5 rounded-2xl inline-flex items-center gap-1.5"><i class="ti ti-file-spreadsheet text-base leading-none"></i><span>匯入 Excel / CSV</span></button>
+              <button onclick="openExcelModal()" class="sketch-btn-apricot text-sm font-semibold px-4 py-2.5 rounded-2xl inline-flex items-center gap-1.5"><i class="ti ti-file-import text-base leading-none"></i><span>匯入書籤 / Excel</span></button>
               <button onclick="openBookmarkModal()" class="sketch-btn-primary text-sm font-medium px-4 py-2.5 rounded-2xl inline-flex items-center gap-1.5"><i class="ti ti-plus text-base leading-none"></i><span>新增收藏</span></button>
             </div>
           </div>
@@ -689,12 +691,14 @@
     <div class="modal-enter bg-paper border-2 border-sandBorder rounded-3xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-dashed border-sandBorder flex items-center justify-between bg-sand/40">
         <h3 id="bookmarkModalTitle" class="font-display font-bold text-lg text-ink flex items-center gap-2">
-          <span>📌</span> 新增收藏
+          <i class="ti ti-bookmark-plus text-sage text-lg leading-none"></i><span>新增收藏</span>
         </h3>
         <div class="flex items-center gap-1.5">
-          <!-- 精選星號切換鈕（移至標題列右側） -->
-          <button type="button" id="bmStarToggleBtn" onclick="toggleModalStar()" class="w-9 h-9 rounded-xl flex items-center justify-center text-xl transition-all hover:bg-sand text-inkLight/50" title="加入精選星號">
-            ☆
+          <!-- 精選星號切換鈕（含 Like Burst 爆開動畫） -->
+          <button type="button" id="bmStarToggleBtn" onclick="toggleModalStar()" class="like-burst-btn w-9 h-9 rounded-xl flex items-center justify-center transition-colors text-inkLight/60 hover:text-apricotDark hover:bg-sand" title="加入精選星號">
+            <span class="lb-ring" aria-hidden="true"></span>
+            <span class="lb-dot" style="--r:0deg" aria-hidden="true"></span><span class="lb-dot" style="--r:45deg" aria-hidden="true"></span><span class="lb-dot" style="--r:90deg" aria-hidden="true"></span><span class="lb-dot" style="--r:135deg" aria-hidden="true"></span><span class="lb-dot" style="--r:180deg" aria-hidden="true"></span><span class="lb-dot" style="--r:225deg" aria-hidden="true"></span><span class="lb-dot" style="--r:270deg" aria-hidden="true"></span><span class="lb-dot" style="--r:315deg" aria-hidden="true"></span>
+            <span class="lb-icon"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z"/></svg></span>
           </button>
           <button onclick="closeModal('bookmarkModal')" class="p-1.5 rounded-xl text-inkLight hover:bg-sand hover:text-ink" title="關閉">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -812,8 +816,8 @@
         </div>
 
         <div class="pt-3 flex items-center justify-between gap-2 border-t border-dashed border-sandBorder">
-          <button type="button" id="bmDeleteBtn" onclick="handleBookmarkModalDelete()" class="sketch-btn bg-berrySoft text-berry text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1">
-            <span>🗑️</span><span id="bmDeleteBtnText">清空表單</span>
+          <button type="button" id="bmDeleteBtn" onclick="handleBookmarkModalDelete()" class="sketch-btn bg-berrySoft text-berry text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+            <i id="bmDeleteBtnIcon" class="ti ti-trash text-sm leading-none"></i><span id="bmDeleteBtnText">清空表單</span>
           </button>
           <div class="flex items-center gap-2">
             <button type="button" onclick="closeModal('bookmarkModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-inkLight hover:bg-sand">取消</button>
@@ -830,7 +834,7 @@
   <div id="excelModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/40 backdrop-blur-[2px]">
     <div class="modal-enter bg-paper border-2 border-sandBorder rounded-3xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-dashed border-sandBorder flex items-center justify-between bg-sand/40">
-        <h3 class="font-display font-bold text-lg text-ink flex items-center gap-2"><span>📊</span> 匯入 Excel / CSV 收藏清單</h3>
+        <h3 class="font-display font-bold text-lg text-ink flex items-center gap-2"><i class="ti ti-file-import text-sage text-lg leading-none"></i><span>匯入書籤 / Excel / CSV</span></h3>
         <button onclick="closeModal('excelModal')" class="p-1.5 rounded-xl text-inkLight hover:bg-sand hover:text-ink">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
@@ -841,9 +845,9 @@
              ondragleave="handleDropzoneDragLeave(event, this)"
              ondrop="handleModalExcelDrop(event, this)"
              class="cursor-pointer rounded-2xl border-2 border-dashed border-sandBorder hover:border-sage bg-white p-7 text-center transition-all">
-          <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-apricotSoft text-2xl flex items-center justify-center">📂</div>
-          <p class="font-display font-bold text-sm text-ink mb-1">點擊選擇檔案，或將 Excel / CSV 拖曳到此處</p>
-          <p class="text-xs text-inkLight">支援 .xlsx、.xls、.csv（自動將「主分類/子分類」建立為多層資料夾）</p>
+          <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-apricotSoft text-apricotDark flex items-center justify-center"><i class="ti ti-folder-up text-2xl leading-none"></i></div>
+          <p class="font-display font-bold text-sm text-ink mb-1">點擊選擇檔案，或將 HTML 書籤 / Excel / CSV 拖曳到此處</p>
+          <p class="text-xs text-inkLight">支援 .html、.htm、.xlsx、.xls、.csv（自動依格式匯入並去重）</p>
         </div>
         <div class="bg-sand/60 border border-sandBorder rounded-2xl p-3.5 text-xs text-inkLight leading-relaxed">
           自動辨識欄位：<span class="text-ink font-medium">貼文連結、內文、發文者、主題分類、二次分類、備註、貼文發布時間、按讚數</span>；自動去重、去除多餘空白並合併「其它」→「其他」。
@@ -994,10 +998,10 @@
   <!-- 右下角浮動展開選單（Speed Dial FAB） -->
   <div id="speedDialFab" class="speed-dial hidden" role="region" aria-label="快速新增與匯入選單">
     <div id="fabActionsMenu" class="fab-actions" aria-hidden="true">
-      <!-- --i: 0（最下方，離拇指最近） -->
-      <button type="button" class="fab-action-item" style="--i: 0" onclick="triggerSpeedDialAction(openBookmarkModal)">
-        <span class="fab-action-label">新增收藏</span>
-        <span class="fab-action-circle fab-action-circle--sage"><i class="ti ti-bookmark-plus text-[20px] leading-none"></i></span>
+      <!-- --i: 0（最下方，離拇指最近：整合匯入 HTML / Excel / CSV） -->
+      <button type="button" class="fab-action-item" style="--i: 0" onclick="triggerSpeedDialAction(openExcelModal)">
+        <span class="fab-action-label">匯入檔案</span>
+        <span class="fab-action-circle fab-action-circle--apricot"><i class="ti ti-file-import text-[20px] leading-none"></i></span>
       </button>
 
       <!-- --i: 1 -->
@@ -1006,16 +1010,10 @@
         <span class="fab-action-circle fab-action-circle--surface"><i class="ti ti-clipboard-list text-[20px] leading-none"></i></span>
       </button>
 
-      <!-- --i: 2 -->
-      <button type="button" class="fab-action-item" style="--i: 2" onclick="triggerSpeedDialAction(openExcelModal)">
-        <span class="fab-action-label">匯入 Excel</span>
-        <span class="fab-action-circle fab-action-circle--apricot"><i class="ti ti-file-spreadsheet text-[20px] leading-none"></i></span>
-      </button>
-
-      <!-- --i: 3（最上方） -->
-      <button type="button" class="fab-action-item" style="--i: 3" onclick="triggerSpeedDialAction(triggerHtmlBookmarkImport)">
-        <span class="fab-action-label">匯入書籤</span>
-        <span class="fab-action-circle fab-action-circle--surface"><i class="ti ti-file-import text-[20px] leading-none"></i></span>
+      <!-- --i: 2（最上方：新增收藏） -->
+      <button type="button" class="fab-action-item" style="--i: 2" onclick="triggerSpeedDialAction(openBookmarkModal)">
+        <span class="fab-action-label">新增收藏</span>
+        <span class="fab-action-circle fab-action-circle--sage"><i class="ti ti-bookmark-plus text-[20px] leading-none"></i></span>
       </button>
     </div>
 
@@ -2068,11 +2066,20 @@
         }
       });
 
-      const starredIcon = document.getElementById('navIconStarred');
-      if (starredIcon) {
-        starredIcon.className = state.activeView === 'starred' ? 'ti ti-star-filled' : 'ti ti-star';
+      const starredWrap = document.getElementById('navIconStarred');
+      if (starredWrap) {
+        starredWrap.innerHTML = state.activeView === 'starred'
+          ? '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.243 7.34l-6.38 .925l-.113 .023a1 1 0 0 0 -.44 1.684l4.622 4.499l-1.09 6.355l-.013 .11a1 1 0 0 0 1.464 .944l5.706 -3l5.693 3l.1 .046a1 1 0 0 0 1.352 -1.1l-1.091 -6.355l4.624 -4.5l.078 -.085a1 1 0 0 0 -.633 -1.62l-6.38 -.926l-2.852 -5.78a1 1 0 0 0 -1.794 0l-2.853 5.78z"/></svg>'
+          : '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z"/></svg>';
+        starredWrap.className = 'inline-flex items-center justify-center';
       }
     }
+
+    const ICON_STAR_OUTLINE_SVG = '<svg class="w-[16px] h-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z"/></svg>';
+    const ICON_STAR_FILLED_SVG = '<svg class="w-[16px] h-[16px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.243 7.34l-6.38 .925l-.113 .023a1 1 0 0 0 -.44 1.684l4.622 4.499l-1.09 6.355l-.013 .11a1 1 0 0 0 1.464 .944l5.706 -3l5.693 3l.1 .046a1 1 0 0 0 1.352 -1.1l-1.091 -6.355l4.624 -4.5l.078 -.085a1 1 0 0 0 -.633 -1.62l-6.38 -.926l-2.852 -5.78a1 1 0 0 0 -1.794 0l-2.853 5.78z"/></svg>';
+    const ICON_HEART_OUTLINE_SVG = '<svg class="w-[13px] h-[13px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"/></svg>';
+    const ICON_HEART_FILLED_SVG = '<svg class="w-[13px] h-[13px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.979 3.074a6 6 0 0 1 4.988 1.425l.037 .033l.034 -.03a6 6 0 0 1 4.733 -1.44l.246 .036a6 6 0 0 1 3.364 10.008l-.18 .185l-.048 .041l-7.45 7.379a1 1 0 0 1 -1.313 .082l-.094 -.082l-7.493 -7.422a6 6 0 0 1 3.176 -10.215z"/></svg>';
+    const LB_BURST_LAYERS_HTML = '<span class="lb-ring" aria-hidden="true"></span><span class="lb-dot" style="--r:0deg" aria-hidden="true"></span><span class="lb-dot" style="--r:45deg" aria-hidden="true"></span><span class="lb-dot" style="--r:90deg" aria-hidden="true"></span><span class="lb-dot" style="--r:135deg" aria-hidden="true"></span><span class="lb-dot" style="--r:180deg" aria-hidden="true"></span><span class="lb-dot" style="--r:225deg" aria-hidden="true"></span><span class="lb-dot" style="--r:270deg" aria-hidden="true"></span><span class="lb-dot" style="--r:315deg" aria-hidden="true"></span>';
 
     // 側邊欄只顯示主資料夾（子資料夾點進主資料夾才顯示）；前 5 名顯眼方塊＋純拖曳排序（附六點手把）
     function renderFolderTree() {
@@ -3262,7 +3269,7 @@
         viewTitle = '精選星號';
         if (emojiBox) {
           emojiBox.className = 'w-9 h-9 rounded-2xl bg-apricotSoft border border-apricot/30 flex items-center justify-center text-apricotDark shrink-0';
-          emojiBox.innerHTML = '<i class="ti ti-star-filled text-[20px] leading-none"></i>';
+          emojiBox.innerHTML = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.243 7.34l-6.38 .925l-.113 .023a1 1 0 0 0 -.44 1.684l4.622 4.499l-1.09 6.355l-.013 .11a1 1 0 0 0 1.464 .944l5.706 -3l5.693 3l.1 .046a1 1 0 0 0 1.352 -1.1l-1.091 -6.355l4.624 -4.5l.078 -.085a1 1 0 0 0 -.633 -1.62l-6.38 -.926l-2.852 -5.78a1 1 0 0 0 -1.794 0l-2.853 5.78z"/></svg>';
         }
       } else if (state.activeView === 'stray') {
         viewTitle = '流浪收藏（未分類）';
@@ -3560,10 +3567,9 @@
                 </a>
                 <span class="text-xs text-sandBorder select-none">|</span>
               ` : ''}
-              <button type="button" onclick="toggleStar('${bm.id}')" class="w-8 h-8 rounded-full flex items-center justify-center transition-colors ${bm.starred ? 'text-apricotDark bg-apricotSoft' : 'text-inkLight hover:text-apricotDark hover:bg-sand'}" title="${bm.starred ? '取消精選' : '加入精選'}">
-                <span class="star-halo-wrap ${isStarBurst ? 'is-star-burst' : ''}">
-                  <i class="ti ${bm.starred ? 'ti-star-filled' : 'ti-star'} text-[16px] leading-none"></i>
-                </span>
+              <button type="button" onclick="toggleStar('${bm.id}', this)" class="like-burst-btn w-8 h-8 rounded-full flex items-center justify-center transition-colors ${bm.starred ? 'text-apricotDark bg-apricotSoft' : 'text-inkLight hover:text-apricotDark hover:bg-sand'} ${isStarBurst ? 'on' : ''}" title="${bm.starred ? '取消精選' : '加入精選'}">
+                ${LB_BURST_LAYERS_HTML}
+                <span class="lb-icon">${bm.starred ? ICON_STAR_FILLED_SVG : ICON_STAR_OUTLINE_SVG}</span>
               </button>
               ${safeUrl ? `
                 <span class="text-xs text-sandBorder select-none">|</span>
@@ -3603,8 +3609,9 @@
               <div class="flex items-center gap-1.5 shrink-0">
                 ${renderFolderBadge(bm.folderId)}
                 ${bm.starred ? `
-                  <span class="card-static-star star-halo-wrap pointer-events-none text-apricotDark text-sm leading-none ${isStarBurst ? 'is-star-burst' : ''}" title="已精選">
-                    <i class="ti ti-star-filled"></i>
+                  <span class="card-static-star like-burst-btn pointer-events-none text-apricotDark leading-none ${isStarBurst ? 'on' : ''}" title="已精選">
+                    ${LB_BURST_LAYERS_HTML}
+                    <span class="lb-icon">${ICON_STAR_FILLED_SVG}</span>
                   </span>
                 ` : ''}
               </div>
@@ -3647,7 +3654,11 @@
           <div class="bm-card-footer relative z-[2]">
             <div class="flex items-center gap-2 shrink-0">
               <span>${formatDate(bm.postDate || bm.createdAt)}</span>
-              ${bm.likes > 0 ? `<span class="text-berry font-medium inline-flex items-center gap-0.5"><i class="ti ti-heart-filled text-[11px] leading-none"></i>${formatLikes(bm.likes)}</span>` : ''}
+              <button type="button" onclick="event.stopPropagation(); toggleCardHeart('${bm.id}', this)" class="like-burst-btn like-burst-btn--heart inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 transition-colors ${bm._userLiked ? 'text-berry bg-berrySoft font-semibold' : (bm.likes > 0 ? 'text-berry/85 hover:bg-berrySoft/60 font-medium' : 'text-inkLight/60 hover:text-berry hover:bg-berrySoft/50')}" title="${bm._userLiked ? '取消喜歡' : '喜歡 +1'}">
+                ${LB_BURST_LAYERS_HTML}
+                <span class="lb-icon">${(bm._userLiked || bm.likes > 0) ? ICON_HEART_FILLED_SVG : ICON_HEART_OUTLINE_SVG}</span>
+                <span class="lb-count tabular-nums text-[11px]">${bm.likes > 0 ? formatLikes(bm.likes) : '0'}</span>
+              </button>
             </div>
             ${tags.length > 0 ? `
               <div class="flex items-center justify-end gap-1 flex-wrap min-w-0">
@@ -3685,7 +3696,7 @@
           </div>
           <div class="flex items-center gap-2 shrink-0 text-xs text-inkLight self-end sm:self-auto">
             <span>${formatDate(bm.postDate || bm.createdAt)}</span>
-            ${bm.likes > 0 ? `<span class="text-berry inline-flex items-center gap-0.5"><i class="ti ti-heart-filled text-xs leading-none"></i>${formatLikes(bm.likes)}</span>` : ''}
+            ${bm.likes > 0 ? `<span class="text-berry inline-flex items-center gap-0.5">${ICON_HEART_FILLED_SVG}${formatLikes(bm.likes)}</span>` : ''}
             <button type="button" onclick="event.stopPropagation(); openBookmarkModal('${bm.id}')" class="p-1.5 rounded-lg text-inkLight hover:text-ink hover:bg-sand inline-flex items-center justify-center" title="編輯"><i class="ti ti-pencil text-sm leading-none"></i></button>
             <button type="button" onclick="event.stopPropagation(); moveBookmarkToTrash('${bm.id}')" class="p-1.5 rounded-lg text-inkLight hover:text-berry hover:bg-berrySoft inline-flex items-center justify-center" title="移至垃圾桶"><i class="ti ti-trash text-sm leading-none"></i></button>
           </div>
@@ -5731,25 +5742,34 @@
     /* =========================================================
        11. 單筆新增／編輯、批次貼上、Excel/CSV、HTML 書籤與 JSON 備份
     ========================================================= */
-    function syncModalStarUI(isStarred) {
+    function syncModalStarUI(isStarred, playBurst = false) {
       const valInput = document.getElementById('bmStarredValue');
       const btn = document.getElementById('bmStarToggleBtn');
       if (valInput) valInput.value = isStarred ? 'true' : 'false';
       if (!btn) return;
+      const iconWrap = btn.querySelector('.lb-icon');
+      if (iconWrap) {
+        iconWrap.innerHTML = isStarred
+          ? '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.243 7.34l-6.38 .925l-.113 .023a1 1 0 0 0 -.44 1.684l4.622 4.499l-1.09 6.355l-.013 .11a1 1 0 0 0 1.464 .944l5.706 -3l5.693 3l.1 .046a1 1 0 0 0 1.352 -1.1l-1.091 -6.355l4.624 -4.5l.078 -.085a1 1 0 0 0 -.633 -1.62l-6.38 -.926l-2.852 -5.78a1 1 0 0 0 -1.794 0l-2.853 5.78z"/></svg>'
+          : '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z"/></svg>';
+      }
+      btn.classList.remove('on');
       if (isStarred) {
-        btn.textContent = '★';
-        btn.className = 'w-9 h-9 rounded-xl flex items-center justify-center text-xl transition-all bg-amber-50 text-amber-500 hover:bg-amber-100';
+        btn.className = 'like-burst-btn w-9 h-9 rounded-xl flex items-center justify-center transition-colors bg-apricotSoft text-apricotDark hover:bg-apricot/25';
         btn.title = '取消精選星號';
+        if (playBurst) {
+          void btn.offsetWidth;
+          btn.classList.add('on');
+        }
       } else {
-        btn.textContent = '☆';
-        btn.className = 'w-9 h-9 rounded-xl flex items-center justify-center text-xl transition-all text-inkLight/50 hover:text-amber-400 hover:bg-sand';
+        btn.className = 'like-burst-btn w-9 h-9 rounded-xl flex items-center justify-center transition-colors text-inkLight/60 hover:text-apricotDark hover:bg-sand';
         btn.title = '加入精選星號';
       }
     }
 
     function toggleModalStar() {
       const current = document.getElementById('bmStarredValue').value === 'true';
-      syncModalStarUI(!current);
+      syncModalStarUI(!current, !current);
     }
 
     // 智慧擷取內文第一行作為標題（自動跳過空白行，限制約 40 字）
@@ -6359,10 +6379,11 @@
       document.getElementById('bookmarkForm').reset();
       toggleInlineFolderCreator(false);
       const delText = document.getElementById('bmDeleteBtnText');
+      const delIcon = document.getElementById('bmDeleteBtnIcon');
       if (editId) {
         const bm = state.bookmarks.find(b => b.id === editId);
         if (!bm) return;
-        document.getElementById('bookmarkModalTitle').innerHTML = '<span>✏️</span> 編輯收藏';
+        document.getElementById('bookmarkModalTitle').innerHTML = '<i class="ti ti-pencil text-sage text-lg leading-none"></i><span>編輯收藏</span>';
         document.getElementById('bmId').value = bm.id;
         document.getElementById('bmUrl').value = bm.url || '';
         document.getElementById('bmTitle').value = bm.title || '';
@@ -6376,8 +6397,9 @@
         document.getElementById('bmNote').value = bm.note || '';
         syncModalStarUI(!!bm.starred);
         delText.textContent = '移至垃圾桶';
+        if (delIcon) delIcon.className = 'ti ti-trash text-sm leading-none';
       } else {
-        document.getElementById('bookmarkModalTitle').innerHTML = '<span>📌</span> 新增收藏';
+        document.getElementById('bookmarkModalTitle').innerHTML = '<i class="ti ti-bookmark-plus text-sage text-lg leading-none"></i><span>新增收藏</span>';
         document.getElementById('bmId').value = '';
         const defaultF = state.folders.some(f => f.id === state.activeView) ? state.activeView : '';
         populateBookmarkFolderSelectWithCreateOption(defaultF);
@@ -6386,6 +6408,7 @@
         state.modalTags = [];
         syncModalStarUI(false);
         delText.textContent = '清空表單';
+        if (delIcon) delIcon.className = 'ti ti-eraser text-sm leading-none';
       }
       const box = document.getElementById('bmTagSuggestions');
       if (box) box.classList.add('hidden');
@@ -6435,14 +6458,23 @@
     function triggerExcelFilePicker() { const i = document.getElementById('excelQuickInput'); i.value = ''; i.click(); }
     function handleDropzoneDragOver(e, el) { e.preventDefault(); el.classList.add('dropzone-active'); }
     function handleDropzoneDragLeave(e, el) { e.preventDefault(); el.classList.remove('dropzone-active'); }
+    function processImportFile(file) {
+      if (!file) return;
+      const name = (file.name || '').toLowerCase();
+      if (name.endsWith('.html') || name.endsWith('.htm') || file.type === 'text/html') {
+        processHtmlBookmarkFile(file);
+      } else {
+        processExcelFile(file);
+      }
+    }
     function handleModalExcelDrop(e, el) {
       e.preventDefault(); el.classList.remove('dropzone-active');
       const f = e.dataTransfer?.files?.[0];
-      if (f) { closeModal('excelModal'); processExcelFile(f); }
+      if (f) { closeModal('excelModal'); processImportFile(f); }
     }
     function handleExcelFileSelected(e) {
       const f = e.target.files?.[0];
-      if (f) { closeModal('excelModal'); processExcelFile(f); }
+      if (f) { closeModal('excelModal'); processImportFile(f); }
     }
 
     function findCol(headers, cands) {
@@ -6609,6 +6641,9 @@
     function triggerHtmlBookmarkImport() { const i = document.getElementById('htmlBookmarkInput'); i.value = ''; i.click(); }
     function handleHtmlBookmarkFile(ev) {
       const file = ev.target.files?.[0];
+      if (file) processHtmlBookmarkFile(file);
+    }
+    function processHtmlBookmarkFile(file) {
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -6726,9 +6761,35 @@
       if (justStarredId) {
         justStarredTimer = setTimeout(() => {
           justStarredId = null;
-        }, 780);
+        }, 620);
       }
       saveData(); renderAll();
+    }
+
+    function toggleCardHeart(id, btnEl) {
+      const bm = state.bookmarks.find(b => b.id === id);
+      if (!bm) return;
+      const nextLiked = !bm._userLiked;
+      bm._userLiked = nextLiked;
+      bm.likes = Math.max(0, (Number(bm.likes) || 0) + (nextLiked ? 1 : -1));
+      saveData();
+
+      if (btnEl) {
+        const iconWrap = btnEl.querySelector('.lb-icon');
+        const countEl = btnEl.querySelector('.lb-count');
+        if (iconWrap) {
+          iconWrap.innerHTML = (bm._userLiked || bm.likes > 0) ? ICON_HEART_FILLED_SVG : ICON_HEART_OUTLINE_SVG;
+        }
+        if (countEl) {
+          countEl.textContent = bm.likes > 0 ? formatLikes(bm.likes) : '0';
+        }
+        btnEl.className = `like-burst-btn like-burst-btn--heart inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 transition-colors ${bm._userLiked ? 'text-berry bg-berrySoft font-semibold' : (bm.likes > 0 ? 'text-berry/85 hover:bg-berrySoft/60 font-medium' : 'text-inkLight/60 hover:text-berry hover:bg-berrySoft/50')}`;
+        btnEl.title = bm._userLiked ? '取消喜歡' : '喜歡 +1';
+        if (nextLiked) {
+          void btnEl.offsetWidth;
+          btnEl.classList.add('on');
+        }
+      }
     }
     function toggleExpandCard(id) {
       if (state.expandedCards.has(id)) state.expandedCards.delete(id);
@@ -6823,11 +6884,11 @@
       }
       if (icon) {
         if (sidebarPinned) {
-          icon.className = 'ti ti-pinned-filled text-[19px] leading-none';
+          icon.innerHTML = '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.113 3.21l.094 .083l5.5 5.5a1 1 0 0 1 -1.175 1.59l-3.172 3.171l-1.424 3.797a1 1 0 0 1 -.158 .277l-.07 .08l-1.5 1.5a1 1 0 0 1 -1.32 .082l-.095 -.083l-2.793 -2.792l-3.793 3.792a1 1 0 0 1 -1.497 -1.32l.083 -.094l3.792 -3.793l-2.792 -2.793a1 1 0 0 1 -.083 -1.32l.083 -.094l1.5 -1.5a1 1 0 0 1 .258 -.187l.098 -.042l3.796 -1.425l3.171 -3.17a1 1 0 0 1 1.497 -1.26z"/></svg>';
         } else if (collapsed) {
-          icon.className = 'ti ti-layout-sidebar-left-expand text-[20px] leading-none';
+          icon.innerHTML = '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/><path d="M9 4v16"/><path d="M14 10l2 2l-2 2"/></svg>';
         } else {
-          icon.className = 'ti ti-pin text-[19px] leading-none';
+          icon.innerHTML = '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5 -1.5l1.5 -4l4 -4"/><path d="M9 15l-4.5 4.5"/><path d="M14.5 4l5.5 5.5"/></svg>';
         }
       }
     }
