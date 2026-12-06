@@ -1579,9 +1579,9 @@ html.dark .pagination-pill-btn[aria-current="page"] {
 .folder-coverflow-stage {
   position: relative;
   width: 100%;
-  height: 292px;
+  height: 252px;
   perspective: 1150px;
-  perspective-origin: 50% 48%;
+  perspective-origin: 50% 50%;
   overflow: hidden;
   touch-action: pan-y;
   cursor: grab;
@@ -1649,7 +1649,7 @@ html.dark .folder-coverflow-pill {
   --cf-drag-x: 0px;
   position: absolute;
   left: 50%;
-  top: 56%;
+  top: 50%;
   width: 262px;
   height: 210px;
   display: flex;
@@ -2008,7 +2008,7 @@ html.dark .folder-coverflow-preview-item {
 /* 手機與窄螢幕觸控尺寸適配 */
 @media (max-width: 639px) {
   .folder-coverflow-stage {
-    height: 266px;
+    height: 228px;
     perspective: 900px;
   }
 

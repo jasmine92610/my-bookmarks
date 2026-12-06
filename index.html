@@ -64,7 +64,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="style.css?v=20261205b" />
+  <link rel="stylesheet" href="style.css?v=20261205c" />
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sageSoft selection:text-ink">
 
@@ -2846,19 +2846,6 @@
         card.setAttribute('aria-selected', offset === 0 ? 'true' : 'false');
       });
 
-      const activeFolder = roots[activeIdx];
-      const pill = stage.querySelector('.folder-coverflow-pill');
-      if (pill && activeFolder) {
-        const pillDot = pill.querySelector('.folder-coverflow-pill-dot');
-        const pillLabel = pill.querySelector('.folder-coverflow-pill-label');
-        if (pillDot) {
-          pillDot.style.backgroundColor = activeFolder.textColor || '';
-        }
-        if (pillLabel) {
-          pillLabel.textContent = `${activeFolder.emoji || '📁'} ${activeFolder.name}（${activeIdx + 1} / ${total}）· 點擊開啟`;
-        }
-      }
-
       const prevBtn = stage.querySelector('.folder-coverflow-nav-btn--prev');
       const nextBtn = stage.querySelector('.folder-coverflow-nav-btn--next');
       if (prevBtn) prevBtn.disabled = activeIdx <= 0;
@@ -3037,7 +3024,6 @@
         const collapsed = !!state.showcaseCollapsed;
         const activeIdx = Math.max(0, Math.min(roots.length - 1, state.coverflowIndex || 0));
         state.coverflowIndex = activeIdx;
-        const activeFolder = roots[activeIdx];
 
         sec.innerHTML = `
           <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-inkLight px-0.5">
@@ -3047,23 +3033,10 @@
               <span class="font-normal opacity-75 hidden sm:inline">${collapsed ? `（已收合 · ${roots.length} 個）` : '（左右滑動或方向鍵切換・點擊開啟）'}</span>
               <i class="ti ${collapsed ? 'ti-chevron-down' : 'ti-chevron-up'} text-xs leading-none ml-0.5"></i>
             </button>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="toggleFolderShowcase()" class="text-inkLight hover:text-ink transition-colors inline-flex items-center gap-0.5">
-                <span>${collapsed ? '展開' : '收合'}</span>
-              </button>
-              <span class="text-sandBorder">|</span>
-              <button type="button" onclick="openFolderModal()" class="text-sage hover:underline inline-flex items-center gap-0.5">
-                <i class="ti ti-plus text-xs leading-none"></i><span>新增資料夾</span>
-              </button>
-            </div>
           </div>
           ${collapsed ? '' : `
             <div class="folder-coverflow-wrap">
               <div class="folder-coverflow-stage" tabindex="0" role="region" aria-label="主資料夾 3D 輪播" onkeydown="handleCoverflowKeydown(event)" onwheel="handleCoverflowWheel(event)">
-                <div class="folder-coverflow-pill">
-                  <span class="folder-coverflow-pill-dot" style="background-color:${escapeHtml(activeFolder.textColor || '')}"></span>
-                  <span class="folder-coverflow-pill-label">${escapeHtml(activeFolder.emoji || '📁')} ${escapeHtml(activeFolder.name)}（${activeIdx + 1} / ${roots.length}）· 點擊開啟</span>
-                </div>
 
                 ${roots.map((f, idx) => {
                   const descIds = getDescendantFolderIds(f.id);
