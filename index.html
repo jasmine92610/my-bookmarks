@@ -64,7 +64,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="style.css?v=20261205d" />
+  <link rel="stylesheet" href="style.css?v=20261205e" />
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sageSoft selection:text-ink">
 
@@ -319,6 +319,9 @@
 
         <!-- 視圖 A：一般收藏列表視圖（全部 / 星號 / 資料夾 / 流浪清單模式） -->
         <section id="bookmarksViewSection" class="space-y-4">
+          <!-- 主資料夾 3D 輪播（全部收藏頁） / 子資料夾與麵包屑（點進主資料夾後顯示） -->
+          <div id="folderShowcaseSection" class="hidden space-y-2.5"></div>
+
           <!-- 當前視圖標題 + 工具列 -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -371,9 +374,6 @@
               <i class="ti ti-chevron-right text-sm leading-none"></i>
             </button>
           </div>
-
-          <!-- 前 5 大主資料夾顯眼方塊（全部收藏頁，可收合） / 子資料夾與麵包屑（點進主資料夾後顯示） -->
-          <div id="folderShowcaseSection" class="hidden space-y-2.5"></div>
 
           <!-- 標籤篩選列（支援多選重複點選、超過 10 個自動折疊） -->
           <div id="tagFilterBar" class="hidden bg-sand/55 border border-sandBorder rounded-2xl px-3.5 py-2.5 space-y-2"></div>
@@ -2448,7 +2448,6 @@
           <label class="sortable-pill shrink-0" ${dragAttrs} title="${isAll ? '顯示全部平台' : '點擊篩選・長按或拖曳調整順序'}">
             <input type="radio" name="platformFilter" value="${escapeHtml(p.key)}" ${active ? 'checked' : ''} onchange="selectPlatform('${escapeHtml(p.key)}')" />
             <span><span>${escapeHtml(p.icon)}</span><span>${escapeHtml(p.label)}</span><span class="opacity-70 text-[11px]">${cnt}</span></span>
-            <i class="uvr05-badge" aria-hidden="true">${UVR05_CHECK_SVG}</i>
           </label>
         `;
       }).join('');
@@ -3045,7 +3044,7 @@
 
       const isFolderView = state.folders.some(f => f.id === state.activeView);
 
-      // 1. 「全部收藏」頁（無搜尋字串時）：顯示 3D 堆疊扇形資料夾輪播（支援收合並記住狀態）
+      // 1. 「全部收藏」頁（無搜尋字串時）：顯示 3D 堆疊扇形資料夾輪播（常駐展開）
       if (state.activeView === 'all' && !state.searchQuery.trim()) {
         const roots = getCoverflowRootFolders();
         if (roots.length === 0) {
@@ -3053,104 +3052,98 @@
           return;
         }
         sec.classList.remove('hidden');
-        const collapsed = !!state.showcaseCollapsed;
         const activeIdx = Math.max(0, Math.min(roots.length - 1, state.coverflowIndex || 0));
         state.coverflowIndex = activeIdx;
 
         sec.innerHTML = `
           <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-inkLight px-0.5">
-            <button type="button" onclick="toggleFolderShowcase()" class="inline-flex items-center gap-1.5 hover:text-ink transition-colors" aria-expanded="${!collapsed}">
+            <div class="inline-flex items-center gap-1.5">
               <i class="ti ti-pin text-xs text-sage leading-none"></i>
               <span>常用主資料夾快捷入口</span>
-              <span class="font-normal opacity-75 hidden sm:inline">${collapsed ? `（已收合 · ${roots.length} 個）` : '（左右滑動或方向鍵切換・點擊開啟）'}</span>
-              <i class="ti ${collapsed ? 'ti-chevron-down' : 'ti-chevron-up'} text-xs leading-none ml-0.5"></i>
-            </button>
+              <span class="font-normal opacity-75 hidden sm:inline">（左右滑動或方向鍵切換・點擊開啟）</span>
+            </div>
           </div>
-          ${collapsed ? '' : `
-            <div class="folder-coverflow-wrap">
-              <div class="folder-coverflow-stage" tabindex="0" role="region" aria-label="主資料夾 3D 輪播" onkeydown="handleCoverflowKeydown(event)" onwheel="handleCoverflowWheel(event)">
+          <div class="folder-coverflow-wrap">
+            <div class="folder-coverflow-stage" tabindex="0" role="region" aria-label="主資料夾 3D 輪播" onkeydown="handleCoverflowKeydown(event)" onwheel="handleCoverflowWheel(event)">
 
-                ${roots.map((f, idx) => {
-                  const descIds = getDescendantFolderIds(f.id);
-                  const folderBookmarks = state.bookmarks.filter(b => descIds.has(b.folderId));
-                  const cnt = folderBookmarks.length;
-                  const subCnt = getChildFolders(f.id).length;
-                  const previewItems = folderBookmarks
-                    .slice()
-                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-                    .slice(0, 2);
-                  const offset = idx - activeIdx;
-                  const absOffset = Math.abs(offset);
-                  const isActive = offset === 0;
-                  const isFar = absOffset >= 3;
+              ${roots.map((f, idx) => {
+                const descIds = getDescendantFolderIds(f.id);
+                const folderBookmarks = state.bookmarks.filter(b => descIds.has(b.folderId));
+                const cnt = folderBookmarks.length;
+                const subCnt = getChildFolders(f.id).length;
+                const previewItems = folderBookmarks
+                  .slice()
+                  .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+                  .slice(0, 2);
+                const offset = idx - activeIdx;
+                const absOffset = Math.abs(offset);
+                const isActive = offset === 0;
+                const isFar = absOffset >= 3;
 
-                  return `
-                    <div class="folder-coverflow-card${isActive ? ' is-active' : ''}${isFar ? ' is-far' : ''}"
-                         tabindex="0"
-                         role="option"
-                         aria-selected="${isActive ? 'true' : 'false'}"
-                         aria-label="${escapeHtml(f.name)}（${cnt} 則收藏）"
-                         style="--folder-bg:${escapeHtml(f.bgColor || '#E9F1EC')};--folder-text:${escapeHtml(f.textColor || '#3D5A47')};--cf-offset:${offset};--cf-abs:${absOffset};--cf-drag-x:0px;z-index:${10 - absOffset};"
-                         onclick="handleCoverflowCardClick(${idx}, '${f.id}')"
-                         onkeydown="handleCoverflowCardKeydown(event, ${idx}, '${f.id}')">
-                      <div class="folder-coverflow-tab">
-                        <span class="folder-coverflow-tab-label">${escapeHtml(f.name)}</span>
+                return `
+                  <div class="folder-coverflow-card${isActive ? ' is-active' : ''}${isFar ? ' is-far' : ''}"
+                       tabindex="0"
+                       role="option"
+                       aria-selected="${isActive ? 'true' : 'false'}"
+                       aria-label="${escapeHtml(f.name)}（${cnt} 則收藏）"
+                       style="--folder-bg:${escapeHtml(f.bgColor || '#E9F1EC')};--folder-text:${escapeHtml(f.textColor || '#3D5A47')};--cf-offset:${offset};--cf-abs:${absOffset};--cf-drag-x:0px;z-index:${10 - absOffset};"
+                       onclick="handleCoverflowCardClick(${idx}, '${f.id}')"
+                       onkeydown="handleCoverflowCardKeydown(event, ${idx}, '${f.id}')">
+                    <div class="folder-coverflow-tab">
+                      <span class="folder-coverflow-tab-label">${escapeHtml(f.name)}</span>
+                    </div>
+                    <div class="folder-coverflow-body">
+                      <div class="folder-coverflow-top">
+                        <span class="folder-coverflow-emoji">${escapeHtml(f.emoji || '📁')}</span>
+                        <span class="folder-coverflow-badge">${cnt} 則</span>
                       </div>
-                      <div class="folder-coverflow-body">
-                        <div class="folder-coverflow-top">
-                          <span class="folder-coverflow-emoji">${escapeHtml(f.emoji || '📁')}</span>
-                          <span class="folder-coverflow-badge">${cnt} 則</span>
-                        </div>
-                        <div class="folder-coverflow-title">${escapeHtml(f.name)}</div>
-                        <div class="folder-coverflow-previews">
-                          ${previewItems.length > 0
-                            ? previewItems.map(bm => `<div class="folder-coverflow-preview-item">${escapeHtml(bm.title || bm.url || '未命名書籤')}</div>`).join('')
-                            : `<div class="folder-coverflow-preview-item opacity-65">尚無收藏書籤</div>`
-                          }
-                        </div>
-                        <div class="folder-coverflow-footer">
-                          <span>${subCnt > 0 ? `含 ${subCnt} 個子資料夾` : '主資料夾'}</span>
-                          <span class="folder-coverflow-enter-hint">點擊進入 →</span>
-                        </div>
+                      <div class="folder-coverflow-title">${escapeHtml(f.name)}</div>
+                      <div class="folder-coverflow-previews">
+                        ${previewItems.length > 0
+                          ? previewItems.map(bm => `<div class="folder-coverflow-preview-item">${escapeHtml(bm.title || bm.url || '未命名書籤')}</div>`).join('')
+                          : `<div class="folder-coverflow-preview-item opacity-65">尚無收藏書籤</div>`
+                        }
+                      </div>
+                      <div class="folder-coverflow-footer">
+                        <span>${subCnt > 0 ? `含 ${subCnt} 個子資料夾` : '主資料夾'}</span>
+                        <span class="folder-coverflow-enter-hint">點擊進入 →</span>
                       </div>
                     </div>
-                  `;
-                }).join('')}
+                  </div>
+                `;
+              }).join('')}
 
-                <button class="folder-coverflow-nav-btn folder-coverflow-nav-btn--prev"
-                        type="button"
-                        aria-label="上一個資料夾"
-                        ${activeIdx <= 0 ? 'disabled' : ''}
-                        onclick="stepCoverflow(-1)">
-                  <i class="ti ti-chevron-left text-lg leading-none"></i>
-                </button>
-                <button class="folder-coverflow-nav-btn folder-coverflow-nav-btn--next"
-                        type="button"
-                        aria-label="下一個資料夾"
-                        ${activeIdx >= roots.length - 1 ? 'disabled' : ''}
-                        onclick="stepCoverflow(1)">
-                  <i class="ti ti-chevron-right text-lg leading-none"></i>
-                </button>
-              </div>
-
-              ${roots.length > 1 ? `
-                <div class="folder-coverflow-dots" role="tablist" aria-label="資料夾頁碼">
-                  ${roots.map((f, idx) => `
-                    <button class="folder-coverflow-dot${idx === activeIdx ? ' is-active' : ''}"
-                            type="button"
-                            aria-label="切換至 ${escapeHtml(f.name)}"
-                            aria-current="${idx === activeIdx ? 'true' : 'false'}"
-                            onclick="setCoverflowIndex(${idx})"></button>
-                  `).join('')}
-                </div>
-              ` : ''}
+              <button class="folder-coverflow-nav-btn folder-coverflow-nav-btn--prev"
+                      type="button"
+                      aria-label="上一個資料夾"
+                      ${activeIdx <= 0 ? 'disabled' : ''}
+                      onclick="stepCoverflow(-1)">
+                <i class="ti ti-chevron-left text-lg leading-none"></i>
+              </button>
+              <button class="folder-coverflow-nav-btn folder-coverflow-nav-btn--next"
+                      type="button"
+                      aria-label="下一個資料夾"
+                      ${activeIdx >= roots.length - 1 ? 'disabled' : ''}
+                      onclick="stepCoverflow(1)">
+                <i class="ti ti-chevron-right text-lg leading-none"></i>
+              </button>
             </div>
-          `}
+
+            ${roots.length > 1 ? `
+              <div class="folder-coverflow-dots" role="tablist" aria-label="資料夾頁碼">
+                ${roots.map((f, idx) => `
+                  <button class="folder-coverflow-dot${idx === activeIdx ? ' is-active' : ''}"
+                          type="button"
+                          aria-label="切換至 ${escapeHtml(f.name)}"
+                          aria-current="${idx === activeIdx ? 'true' : 'false'}"
+                          onclick="setCoverflowIndex(${idx})"></button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
         `;
 
-        if (!collapsed) {
-          initCoverflowPointerEvents(sec.querySelector('.folder-coverflow-stage'));
-        }
+        initCoverflowPointerEvents(sec.querySelector('.folder-coverflow-stage'));
         return;
       }
 

@@ -2114,7 +2114,7 @@ html.dark .uvr05-mc {
 .uvr05-mc--platform {
   flex-wrap: nowrap;
   gap: 0.55em;
-  padding: 9px 8px 8px 4px;
+  padding: 4px 4px 6px;
 }
 
 .uvr05-mc--tag {
