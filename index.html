@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>拾光書籤｜個人收藏夾與雲端同步</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
 
   <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -61,7 +64,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="style.css?v=20261204d" />
+  <link rel="stylesheet" href="style.css?v=20261205d" />
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sageSoft selection:text-ink">
 
@@ -80,8 +83,15 @@
       <!-- 品牌標題區 + 桌機收合鈕 -->
       <div class="sidebar-brand-header px-4 pt-4 pb-3.5 flex items-center justify-between gap-2 border-b border-dashed border-sandBorder">
         <div class="sidebar-brand-lockup flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-2xl bg-sageSoft border border-sage/30 flex items-center justify-center text-xl shadow-sm shrink-0">
-            📑
+          <div class="w-10 h-10 rounded-2xl bg-sageSoft border border-sage/30 flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+            <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none">
+              <circle cx="47" cy="17" r="10" style="fill: rgb(var(--c-apricot))"/>
+              <path style="fill: rgb(var(--c-sage)); stroke: rgb(var(--c-sage))" stroke-width="2" stroke-linejoin="round"
+                    d="M21 9 H42 A3 3 0 0 1 45 12 V54 L31.5 45 L18 54 V12 A3 3 0 0 1 21 9 Z"/>
+              <path fill="#FDF1E5"
+                    d="M31.5 19 C32.5 25.5 34.5 27.5 41 28.5 C34.5 29.5 32.5 31.5 31.5 38 C30.5 31.5 28.5 29.5 22 28.5 C28.5 27.5 30.5 25.5 31.5 19 Z"/>
+              <circle cx="38.5" cy="36.5" r="2" style="fill: rgb(var(--c-apricot))"/>
+            </svg>
           </div>
           <div class="min-w-0">
             <h1 class="font-display font-bold text-lg tracking-wide text-ink leading-tight truncate">拾光書籤</h1>
@@ -356,7 +366,7 @@
             <button id="platformScrollLeft" type="button" onclick="scrollPlatformFilters(-220)" class="platform-scroll-btn platform-scroll-btn--left is-hidden" aria-label="向左捲動平台列">
               <i class="ti ti-chevron-left text-sm leading-none"></i>
             </button>
-            <div id="platformFilters" class="platform-scroll-track" onscroll="updatePlatformScrollUI()"></div>
+            <div id="platformFilters" class="platform-scroll-track uvr05-mc uvr05-mc--platform" onscroll="updatePlatformScrollUI()"></div>
             <button id="platformScrollRight" type="button" onclick="scrollPlatformFilters(220)" class="platform-scroll-btn platform-scroll-btn--right is-hidden" aria-label="向右捲動平台列">
               <i class="ti ti-chevron-right text-sm leading-none"></i>
             </button>
@@ -371,8 +381,8 @@
           <!-- 收藏卡片／清單容器 -->
           <div id="bookmarksContainer"></div>
 
-          <!-- 分頁控制列（每次顯示 30 / 50 筆，含頁碼與上一頁／下一頁） -->
-          <div id="paginationBar" class="hidden pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-dashed border-sandBorder"></div>
+          <!-- 分頁控制列（膠囊式頁碼導覽） -->
+          <nav id="paginationBar" aria-label="分頁導覽" tabindex="0" onkeydown="handlePaginationKeydown(event)" class="hidden pt-4 flex max-w-full flex-col items-center gap-2.5 border-t border-dashed border-sandBorder outline-none"></nav>
 
           <!-- 空狀態 -->
           <div id="emptyState" class="hidden py-14 px-4 text-center">
@@ -953,6 +963,31 @@
     </div>
   </div>
 
+  <!-- 剪貼簿網址自動偵測浮動提示卡片 -->
+  <div id="clipboardPromptBanner" class="hidden fixed bottom-5 left-4 right-4 sm:left-auto sm:right-24 sm:w-[360px] z-40 sketch-card rounded-2xl p-3.5 space-y-2.5 transition-all" role="dialog" aria-live="polite" aria-label="偵測到剪貼簿網址">
+    <div class="flex items-start justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-8 h-8 rounded-xl bg-sageSoft text-sage border border-sage/30 flex items-center justify-center shrink-0">
+          <i class="ti ti-clipboard-check text-base leading-none"></i>
+        </span>
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-ink leading-tight">偵測到剪貼簿有新網址</p>
+          <p id="clipboardPromptHost" class="text-[11px] text-inkLight truncate mt-0.5"></p>
+        </div>
+      </div>
+      <button type="button" onclick="dismissClipboardPrompt()" class="p-1 rounded-lg text-inkLight hover:text-ink hover:bg-sand transition-colors shrink-0" aria-label="略過此網址">
+        <i class="ti ti-x text-sm leading-none"></i>
+      </button>
+    </div>
+    <p id="clipboardPromptUrl" class="text-[11px] text-inkLight bg-sand/70 border border-sandBorder rounded-xl px-2.5 py-1.5 truncate select-all"></p>
+    <div class="flex items-center justify-end gap-2">
+      <button type="button" onclick="dismissClipboardPrompt()" class="sketch-btn bg-white text-inkLight hover:text-ink text-xs font-medium px-3 py-1.5 rounded-xl">略過</button>
+      <button type="button" onclick="acceptClipboardBookmark()" class="sketch-btn-primary text-xs font-semibold px-3.5 py-1.5 rounded-xl inline-flex items-center gap-1">
+        <i class="ti ti-plus text-xs leading-none"></i><span>帶入新增書籤</span>
+      </button>
+    </div>
+  </div>
+
   <!-- 右下角浮動選單半透明遮罩 -->
   <div id="fabBackdrop" class="fab-backdrop" onclick="closeSpeedDial()" aria-hidden="true"></div>
 
@@ -1181,6 +1216,7 @@
       expandedCards: new Set(),
       expandedCardTags: new Set(),
       showcaseCollapsed: (() => { try { return localStorage.getItem('shiguang_showcase_collapsed') === 'true'; } catch { return false; } })(),
+      coverflowIndex: 0,
       batchSelectMode: false,
       selectedIds: new Set(),
       tagSuggestIndex: -1,        // 標籤自動補全鍵盤選取索引
@@ -2388,6 +2424,8 @@
       return items;
     }
 
+    const UVR05_CHECK_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 5"/></svg>';
+
     function renderPlatformFilters() {
       const container = document.getElementById('platformFilters');
       const viewItems = getBookmarksInActiveView();
@@ -2407,14 +2445,16 @@
           : `data-pill-drag-scope="platform" data-pill-key="${escapeHtml(p.key)}" data-pill-index="${idx - 1}" draggable="true" ondragstart="handlePillDragStart(event, 'platform', '${escapeHtml(p.key)}', ${idx - 1})" ondragover="handlePillDragOver(event, 'platform', '${escapeHtml(p.key)}', ${idx - 1})" ondragleave="handlePillDragLeave(event)" ondrop="handlePillDrop(event, 'platform', '${escapeHtml(p.key)}', ${idx - 1})" ondragend="handlePillDragEnd()"`;
 
         return `
-          <button type="button" ${dragAttrs} onclick="selectPlatform('${escapeHtml(p.key)}')" class="sortable-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${active ? 'bg-ink text-paper border-ink shadow-sm' : 'bg-white text-inkLight border-sandBorder hover:border-milktea hover:text-ink'}" title="${isAll ? '顯示全部平台' : '點擊篩選・長按或拖曳調整順序'}">
-            <span>${escapeHtml(p.icon)}</span><span>${escapeHtml(p.label)}</span><span class="opacity-70 text-[11px]">${cnt}</span>
-          </button>
+          <label class="sortable-pill shrink-0" ${dragAttrs} title="${isAll ? '顯示全部平台' : '點擊篩選・長按或拖曳調整順序'}">
+            <input type="radio" name="platformFilter" value="${escapeHtml(p.key)}" ${active ? 'checked' : ''} onchange="selectPlatform('${escapeHtml(p.key)}')" />
+            <span><span>${escapeHtml(p.icon)}</span><span>${escapeHtml(p.label)}</span><span class="opacity-70 text-[11px]">${cnt}</span></span>
+            <i class="uvr05-badge" aria-hidden="true">${UVR05_CHECK_SVG}</i>
+          </label>
         `;
       }).join('');
 
       const addBtnHtml = `
-        <button type="button" onclick="openPlatformModal()" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold border border-dashed border-sage/60 text-sage hover:bg-sageSoft hover:border-sage transition-all" title="新增或管理自訂平台">
+        <button type="button" onclick="openPlatformModal()" class="mb shrink-0" title="新增或管理自訂平台">
           <i class="ti ti-plus text-xs leading-none"></i><span>新增平台</span>
         </button>
       `;
@@ -2673,28 +2713,25 @@
       return true;
     }
 
-    // 純粹化頂部標籤膠囊（只保留點擊篩選與拖曳排序，無 Hover 編輯／刪除遮罩）
-    function renderGlobalTagPill(tag, count, isActive) {
-      const pillClass = isActive
-        ? 'bg-apricot text-ink border-apricotDark shadow-sm font-bold'
-        : 'bg-white text-ink border-sandBorder hover:border-apricot hover:bg-apricotSoft/50 font-medium';
-
+    // 純粹化頂部標籤膠囊（.uvr05-mc 貼紙風多選 + 拖曳排序）
+    function renderGlobalTagPill(tag, count, isActive, extraClass = '', staggerIdx = 0) {
       return `
-        <button type="button"
-                class="sortable-pill text-xs px-2.5 py-1 rounded-xl border transition-all ${pillClass}"
-                data-pill-drag-scope="global"
-                data-pill-key="${escapeHtml(tag)}"
-                data-pill-index="-1"
-                draggable="true"
-                ondragstart="handlePillDragStart(event, 'global', this.dataset.pillKey, -1)"
-                ondragover="handlePillDragOver(event, 'global', this.dataset.pillKey, -1)"
-                ondragleave="handlePillDragLeave(event)"
-                ondrop="handlePillDrop(event, 'global', this.dataset.pillKey, -1)"
-                ondragend="handlePillDragEnd()"
-                onclick="toggleTagFilter(this.dataset.pillKey)"
-                title="點擊篩選・長按或拖曳調整順序">
-          ${isActive ? '✓ ' : ''}#${escapeHtml(tag)}${typeof count === 'number' ? ` <span class="opacity-70 text-[10px]">${count}</span>` : ''}
-        </button>
+        <label class="sortable-pill${extraClass ? ' ' + extraClass : ''}"
+               ${extraClass ? `style="--i:${staggerIdx}"` : ''}
+               data-pill-drag-scope="global"
+               data-pill-key="${escapeHtml(tag)}"
+               data-pill-index="-1"
+               draggable="true"
+               ondragstart="handlePillDragStart(event, 'global', this.dataset.pillKey, -1)"
+               ondragover="handlePillDragOver(event, 'global', this.dataset.pillKey, -1)"
+               ondragleave="handlePillDragLeave(event)"
+               ondrop="handlePillDrop(event, 'global', this.dataset.pillKey, -1)"
+               ondragend="handlePillDragEnd()"
+               title="點擊篩選・長按或拖曳調整順序">
+          <input type="checkbox" ${isActive ? 'checked' : ''} onchange="toggleTagFilter(this.closest('label').dataset.pillKey)" />
+          <span>#${escapeHtml(tag)}${typeof count === 'number' ? ` <small class="opacity-70 text-[10px]">${count}</small>` : ''}</span>
+          <i class="uvr05-badge" aria-hidden="true">${UVR05_CHECK_SVG}</i>
+        </label>
       `;
     }
 
@@ -2729,8 +2766,12 @@
               <button type="button" onclick="clearRecentTags()" class="text-[11px] text-inkLight hover:text-berry transition-colors">清除紀錄</button>
             </div>
           </div>
-          <div class="flex items-center flex-wrap gap-1.5">
-            <button type="button" onclick="toggleTagFilter('all')" class="text-xs px-2.5 py-1 rounded-xl border transition-all font-medium ${allActive ? 'bg-sage text-white border-sage shadow-sm' : 'bg-white text-inkLight border-sandBorder hover:border-sage hover:text-ink'}">全部標籤</button>
+          <div class="uvr05-mc uvr05-mc--tag">
+            <label title="顯示全部標籤">
+              <input type="checkbox" ${allActive ? 'checked' : ''} onchange="toggleTagFilter('all')" />
+              <span>全部標籤</span>
+              <i class="uvr05-badge" aria-hidden="true">${UVR05_CHECK_SVG}</i>
+            </label>
             ${orderedRecent.map(tag => renderGlobalTagPill(tag, null, state.activeTags.includes(tag))).join('')}
           </div>
         `;
@@ -2754,7 +2795,7 @@
         bar.classList.remove('hidden');
         const allActive = state.activeTags.length === 0;
         const needFold = sortedTags.length > TAG_FOLD_LIMIT;
-        const visibleTags = (needFold && !state.tagsExpanded) ? sortedTags.slice(0, TAG_FOLD_LIMIT) : sortedTags;
+        const hiddenCount = Math.max(0, sortedTags.length - TAG_FOLD_LIMIT);
         bar.dataset.visibleTagOrder = JSON.stringify(sortedTags.map(([t]) => t));
 
         bar.innerHTML = `
@@ -2770,20 +2811,22 @@
                 </button>
               ` : ''}
               ${!allActive ? `<button type="button" onclick="toggleTagFilter('all')" class="text-[11px] text-apricotDark hover:underline font-medium">清除已選</button>` : ''}
-              ${needFold ? `
-                <button type="button" onclick="toggleTagsExpanded()" class="text-[11px] font-semibold text-sage hover:text-ink px-2 py-0.5 rounded-lg bg-white border border-sandBorder inline-flex items-center gap-1">
-                  <span>${state.tagsExpanded ? '收合標籤' : `展開全部 (${sortedTags.length})`}</span>
-                  <i class="ti ${state.tagsExpanded ? 'ti-chevron-up' : 'ti-chevron-down'} text-xs leading-none"></i>
-                </button>
-              ` : ''}
             </div>
           </div>
-          <div class="flex items-center flex-wrap gap-1.5">
-            <button type="button" onclick="toggleTagFilter('all')" class="text-xs px-2.5 py-1 rounded-xl border transition-all font-medium ${allActive ? 'bg-sage text-white border-sage shadow-sm' : 'bg-white text-inkLight border-sandBorder hover:border-sage hover:text-ink'}">全部 (${items.length})</button>
-            ${visibleTags.map(([tag, cnt]) => renderGlobalTagPill(tag, cnt, state.activeTags.includes(tag))).join('')}
-            ${needFold && !state.tagsExpanded ? `
-              <button type="button" onclick="toggleTagsExpanded()" class="text-xs px-2.5 py-1 rounded-xl border border-dashed border-sage/50 text-sage hover:bg-sageSoft font-medium inline-flex items-center gap-1">
-                <i class="ti ti-plus text-xs leading-none"></i><span>還有 ${sortedTags.length - TAG_FOLD_LIMIT} 個標籤…</span>
+          <div class="uvr05-mc uvr05-mc--tag${state.tagsExpanded ? ' open' : ''}">
+            <label title="顯示全部標籤">
+              <input type="checkbox" ${allActive ? 'checked' : ''} onchange="toggleTagFilter('all')" />
+              <span>全部 <small class="opacity-70 text-[10px]">${items.length}</small></span>
+              <i class="uvr05-badge" aria-hidden="true">${UVR05_CHECK_SVG}</i>
+            </label>
+            ${sortedTags.map(([tag, cnt], idx) => {
+              const isExtra = needFold && idx >= TAG_FOLD_LIMIT;
+              return renderGlobalTagPill(tag, cnt, state.activeTags.includes(tag), isExtra ? 'x' : '', isExtra ? (idx - TAG_FOLD_LIMIT) : 0);
+            }).join('')}
+            ${needFold ? `
+              <button type="button" class="mb" aria-expanded="${state.tagsExpanded ? 'true' : 'false'}" onclick="toggleTagsExpanded()">
+                <span class="a">+<b>${hiddenCount}</b> 更多</span>
+                <span class="b">收合</span>
               </button>
             ` : ''}
           </div>
@@ -2805,68 +2848,309 @@
       renderFolderShowcaseAndSubfolders();
     }
 
+    let coverflowSuppressClickUntil = 0;
+    let coverflowWheelCooldownUntil = 0;
+
+    function getCoverflowRootFolders() {
+      return getChildFolders(null);
+    }
+
+    function updateCoverflowDOM(roots) {
+      const sec = document.getElementById('folderShowcaseSection');
+      if (!sec) return;
+      const stage = sec.querySelector('.folder-coverflow-stage');
+      if (!stage) return;
+
+      const total = roots.length;
+      const activeIdx = Math.max(0, Math.min(total - 1, state.coverflowIndex || 0));
+      state.coverflowIndex = activeIdx;
+
+      const cards = stage.querySelectorAll('.folder-coverflow-card');
+      cards.forEach((card, idx) => {
+        const offset = idx - activeIdx;
+        const absOffset = Math.abs(offset);
+        card.style.setProperty('--cf-offset', String(offset));
+        card.style.setProperty('--cf-abs', String(absOffset));
+        card.style.setProperty('--cf-drag-x', '0px');
+        card.style.zIndex = String(10 - absOffset);
+        card.classList.toggle('is-active', offset === 0);
+        card.classList.toggle('is-far', absOffset >= 3);
+        card.setAttribute('aria-selected', offset === 0 ? 'true' : 'false');
+      });
+
+      const prevBtn = stage.querySelector('.folder-coverflow-nav-btn--prev');
+      const nextBtn = stage.querySelector('.folder-coverflow-nav-btn--next');
+      if (prevBtn) prevBtn.disabled = activeIdx <= 0;
+      if (nextBtn) nextBtn.disabled = activeIdx >= total - 1;
+
+      const dots = sec.querySelectorAll('.folder-coverflow-dot');
+      dots.forEach((dot, idx) => {
+        const isAct = idx === activeIdx;
+        dot.classList.toggle('is-active', isAct);
+        dot.setAttribute('aria-current', isAct ? 'true' : 'false');
+      });
+    }
+
+    function setCoverflowIndex(newIndex) {
+      const roots = getCoverflowRootFolders();
+      if (roots.length === 0) return;
+      const clamped = Math.max(0, Math.min(roots.length - 1, newIndex));
+      if (clamped === state.coverflowIndex) return;
+      state.coverflowIndex = clamped;
+      updateCoverflowDOM(roots);
+    }
+
+    function stepCoverflow(delta) {
+      setCoverflowIndex((state.coverflowIndex || 0) + delta);
+    }
+
+    function handleCoverflowCardClick(idx, folderId) {
+      if (Date.now() < coverflowSuppressClickUntil) return;
+      if (idx !== state.coverflowIndex) {
+        setCoverflowIndex(idx);
+        return;
+      }
+      selectView(folderId);
+    }
+
+    function handleCoverflowCardKeydown(event, idx, folderId) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        event.stopPropagation();
+        if (idx !== state.coverflowIndex) {
+          setCoverflowIndex(idx);
+        } else {
+          selectView(folderId);
+        }
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        event.stopPropagation();
+        stepCoverflow(-1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        event.stopPropagation();
+        stepCoverflow(1);
+      }
+    }
+
+    function handleCoverflowKeydown(event) {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        stepCoverflow(-1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        stepCoverflow(1);
+      } else if ((event.key === 'Enter' || event.key === ' ') && event.target && event.target.classList.contains('folder-coverflow-stage')) {
+        event.preventDefault();
+        const roots = getCoverflowRootFolders();
+        const activeFolder = roots[state.coverflowIndex || 0];
+        if (activeFolder) selectView(activeFolder.id);
+      }
+    }
+
+    function handleCoverflowWheel(event) {
+      const absX = Math.abs(event.deltaX);
+      const absY = Math.abs(event.deltaY);
+      const delta = absX > absY ? event.deltaX : (event.shiftKey ? event.deltaY : 0);
+      if (Math.abs(delta) < 16) return;
+      event.preventDefault();
+      const now = Date.now();
+      if (now < coverflowWheelCooldownUntil) return;
+      coverflowWheelCooldownUntil = now + 220;
+      stepCoverflow(delta > 0 ? 1 : -1);
+    }
+
+    function initCoverflowPointerEvents(stage) {
+      if (!stage || stage.dataset.cfBound === 'true') return;
+      stage.dataset.cfBound = 'true';
+
+      let activePointerId = null;
+      let startX = 0;
+      let startY = 0;
+      let lastDx = 0;
+      let isDragging = false;
+
+      const resetDrag = () => {
+        activePointerId = null;
+        isDragging = false;
+        lastDx = 0;
+        stage.classList.remove('is-dragging');
+        stage.querySelectorAll('.folder-coverflow-card').forEach(card => {
+          card.style.setProperty('--cf-drag-x', '0px');
+        });
+      };
+
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target && e.target.closest('button')) return;
+        activePointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        lastDx = 0;
+        isDragging = false;
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        if (activePointerId === null || e.pointerId !== activePointerId) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        if (!isDragging) {
+          if (Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(dy)) {
+            isDragging = true;
+            stage.classList.add('is-dragging');
+          } else if (Math.abs(dy) > 10) {
+            activePointerId = null;
+            return;
+          } else {
+            return;
+          }
+        }
+
+        const roots = getCoverflowRootFolders();
+        const atStart = state.coverflowIndex <= 0 && dx > 0;
+        const atEnd = state.coverflowIndex >= roots.length - 1 && dx < 0;
+        const dampened = (atStart || atEnd) ? dx * 0.35 : dx;
+        const clampedDx = Math.max(-180, Math.min(180, dampened));
+        lastDx = dx;
+
+        stage.querySelectorAll('.folder-coverflow-card').forEach(card => {
+          card.style.setProperty('--cf-drag-x', `${clampedDx.toFixed(1)}px`);
+        });
+      });
+
+      const finishDrag = (e) => {
+        if (activePointerId === null || e.pointerId !== activePointerId) return;
+        const wasDragging = isDragging;
+        const dx = lastDx;
+        resetDrag();
+
+        if (wasDragging) {
+          coverflowSuppressClickUntil = Date.now() + 140;
+          if (dx < -42) {
+            stepCoverflow(1);
+          } else if (dx > 42) {
+            stepCoverflow(-1);
+          }
+        }
+      };
+
+      stage.addEventListener('pointerup', finishDrag);
+      stage.addEventListener('pointercancel', finishDrag);
+    }
+
     function renderFolderShowcaseAndSubfolders() {
       const sec = document.getElementById('folderShowcaseSection');
       if (!sec) return;
 
       const isFolderView = state.folders.some(f => f.id === state.activeView);
 
-      // 1. 「全部收藏」頁（無搜尋字串時）：顯示前 5 大主資料夾顯眼方塊（支援收合並記住狀態）
+      // 1. 「全部收藏」頁（無搜尋字串時）：顯示 3D 堆疊扇形資料夾輪播（支援收合並記住狀態）
       if (state.activeView === 'all' && !state.searchQuery.trim()) {
-        const roots = getChildFolders(null).slice(0, 5);
+        const roots = getCoverflowRootFolders();
         if (roots.length === 0) {
           sec.classList.add('hidden');
           return;
         }
         sec.classList.remove('hidden');
         const collapsed = !!state.showcaseCollapsed;
+        const activeIdx = Math.max(0, Math.min(roots.length - 1, state.coverflowIndex || 0));
+        state.coverflowIndex = activeIdx;
+
         sec.innerHTML = `
           <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-inkLight px-0.5">
             <button type="button" onclick="toggleFolderShowcase()" class="inline-flex items-center gap-1.5 hover:text-ink transition-colors" aria-expanded="${!collapsed}">
               <i class="ti ti-pin text-xs text-sage leading-none"></i>
               <span>常用主資料夾快捷入口</span>
-              <span class="font-normal opacity-75 hidden sm:inline">${collapsed ? `（已收合 · ${roots.length} 個）` : '（可拖曳調整排序）'}</span>
+              <span class="font-normal opacity-75 hidden sm:inline">${collapsed ? `（已收合 · ${roots.length} 個）` : '（左右滑動或方向鍵切換・點擊開啟）'}</span>
               <i class="ti ${collapsed ? 'ti-chevron-down' : 'ti-chevron-up'} text-xs leading-none ml-0.5"></i>
             </button>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="toggleFolderShowcase()" class="text-inkLight hover:text-ink transition-colors inline-flex items-center gap-0.5">
-                <span>${collapsed ? '展開' : '收合'}</span>
-              </button>
-              <span class="text-sandBorder">|</span>
-              <button type="button" onclick="openFolderModal()" class="text-sage hover:underline inline-flex items-center gap-0.5">
-                <i class="ti ti-plus text-xs leading-none"></i><span>新增資料夾</span>
-              </button>
-            </div>
           </div>
           ${collapsed ? '' : `
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-              ${roots.map(f => {
-                const descIds = getDescendantFolderIds(f.id);
-                const cnt = state.bookmarks.filter(b => descIds.has(b.folderId)).length;
-                const subCnt = getChildFolders(f.id).length;
-                return `
-                  <div data-folder-drag-id="${f.id}"
-                       draggable="true"
-                       ondragstart="handleFolderDragStart(event, '${f.id}')"
-                       ondragover="handleFolderDragOver(event, '${f.id}')"
-                       ondragleave="handleFolderDragLeave(event)"
-                       ondrop="handleFolderDrop(event, '${f.id}')"
-                       ondragend="handleFolderDragEnd(event)"
-                       onclick="selectView('${f.id}')"
-                       style="background-color:${escapeHtml(f.bgColor)};color:${escapeHtml(f.textColor)};"
-                       class="group relative rounded-2xl p-3 cursor-pointer border border-black/5 shadow-xs hover:scale-[1.02] transition-all select-none">
-                    <div class="flex items-center justify-between gap-1">
-                      <span class="text-xl leading-none">${escapeHtml(f.emoji)}</span>
-                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/80 text-ink">${cnt}</span>
+            <div class="folder-coverflow-wrap">
+              <div class="folder-coverflow-stage" tabindex="0" role="region" aria-label="主資料夾 3D 輪播" onkeydown="handleCoverflowKeydown(event)" onwheel="handleCoverflowWheel(event)">
+
+                ${roots.map((f, idx) => {
+                  const descIds = getDescendantFolderIds(f.id);
+                  const folderBookmarks = state.bookmarks.filter(b => descIds.has(b.folderId));
+                  const cnt = folderBookmarks.length;
+                  const subCnt = getChildFolders(f.id).length;
+                  const previewItems = folderBookmarks
+                    .slice()
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+                    .slice(0, 2);
+                  const offset = idx - activeIdx;
+                  const absOffset = Math.abs(offset);
+                  const isActive = offset === 0;
+                  const isFar = absOffset >= 3;
+
+                  return `
+                    <div class="folder-coverflow-card${isActive ? ' is-active' : ''}${isFar ? ' is-far' : ''}"
+                         tabindex="0"
+                         role="option"
+                         aria-selected="${isActive ? 'true' : 'false'}"
+                         aria-label="${escapeHtml(f.name)}（${cnt} 則收藏）"
+                         style="--folder-bg:${escapeHtml(f.bgColor || '#E9F1EC')};--folder-text:${escapeHtml(f.textColor || '#3D5A47')};--cf-offset:${offset};--cf-abs:${absOffset};--cf-drag-x:0px;z-index:${10 - absOffset};"
+                         onclick="handleCoverflowCardClick(${idx}, '${f.id}')"
+                         onkeydown="handleCoverflowCardKeydown(event, ${idx}, '${f.id}')">
+                      <div class="folder-coverflow-tab">
+                        <span class="folder-coverflow-tab-label">${escapeHtml(f.name)}</span>
+                      </div>
+                      <div class="folder-coverflow-body">
+                        <div class="folder-coverflow-top">
+                          <span class="folder-coverflow-emoji">${escapeHtml(f.emoji || '📁')}</span>
+                          <span class="folder-coverflow-badge">${cnt} 則</span>
+                        </div>
+                        <div class="folder-coverflow-title">${escapeHtml(f.name)}</div>
+                        <div class="folder-coverflow-previews">
+                          ${previewItems.length > 0
+                            ? previewItems.map(bm => `<div class="folder-coverflow-preview-item">${escapeHtml(bm.title || bm.url || '未命名書籤')}</div>`).join('')
+                            : `<div class="folder-coverflow-preview-item opacity-65">尚無收藏書籤</div>`
+                          }
+                        </div>
+                        <div class="folder-coverflow-footer">
+                          <span>${subCnt > 0 ? `含 ${subCnt} 個子資料夾` : '主資料夾'}</span>
+                          <span class="folder-coverflow-enter-hint">點擊進入 →</span>
+                        </div>
+                      </div>
                     </div>
-                    <div class="mt-2 font-bold text-sm truncate">${escapeHtml(f.name)}</div>
-                    <div class="text-[10px] opacity-75 mt-0.5">${subCnt > 0 ? `含 ${subCnt} 個子資料夾` : '點擊瀏覽'}</div>
-                  </div>
-                `;
-              }).join('')}
+                  `;
+                }).join('')}
+
+                <button class="folder-coverflow-nav-btn folder-coverflow-nav-btn--prev"
+                        type="button"
+                        aria-label="上一個資料夾"
+                        ${activeIdx <= 0 ? 'disabled' : ''}
+                        onclick="stepCoverflow(-1)">
+                  <i class="ti ti-chevron-left text-lg leading-none"></i>
+                </button>
+                <button class="folder-coverflow-nav-btn folder-coverflow-nav-btn--next"
+                        type="button"
+                        aria-label="下一個資料夾"
+                        ${activeIdx >= roots.length - 1 ? 'disabled' : ''}
+                        onclick="stepCoverflow(1)">
+                  <i class="ti ti-chevron-right text-lg leading-none"></i>
+                </button>
+              </div>
+
+              ${roots.length > 1 ? `
+                <div class="folder-coverflow-dots" role="tablist" aria-label="資料夾頁碼">
+                  ${roots.map((f, idx) => `
+                    <button class="folder-coverflow-dot${idx === activeIdx ? ' is-active' : ''}"
+                            type="button"
+                            aria-label="切換至 ${escapeHtml(f.name)}"
+                            aria-current="${idx === activeIdx ? 'true' : 'false'}"
+                            onclick="setCoverflowIndex(${idx})"></button>
+                  `).join('')}
+                </div>
+              ` : ''}
             </div>
           `}
         `;
+
+        if (!collapsed) {
+          initCoverflowPointerEvents(sec.querySelector('.folder-coverflow-stage'));
+        }
         return;
       }
 
@@ -3060,50 +3344,122 @@
       renderPaginationBar(totalItems, totalPages);
     }
 
+    const _paginationState = { prevPage: 1, totalPages: 1 };
+
+    function paginationWindow(page, total) {
+      if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+      if (page <= 4) return [1, 2, 3, 4, 5, 'gap', total];
+      if (page >= total - 3) return [1, 'gap', total - 4, total - 3, total - 2, total - 1, total];
+      return [1, 'gap', page - 1, page, page + 1, 'gap', total];
+    }
+
+    function handlePaginationKeydown(e) {
+      const total = _paginationState.totalPages;
+      const page = state.currentPage;
+      const keys = {
+        ArrowLeft: page - 1,
+        ArrowRight: page + 1,
+        Home: 1,
+        End: total
+      };
+      const to = keys[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      goToPage(to);
+    }
+
     function renderPaginationBar(totalItems, totalPages) {
       const bar = document.getElementById('paginationBar');
       if (!bar) return;
+      _paginationState.totalPages = totalPages;
+
       if (totalItems <= 15) {
         bar.classList.add('hidden');
+        _paginationState.prevPage = state.currentPage;
         return;
       }
+
+      // 紀錄上一次啟用膠囊的位置與頁碼方向，供滑動與數字滾動動畫使用
+      const oldPill = bar.querySelector('.pagination-active-pill');
+      const prevPillRect = oldPill ? oldPill.getBoundingClientRect() : null;
+      const prevPage = _paginationState.prevPage;
+      const page = Math.min(state.currentPage, totalPages);
+      const dir = page > prevPage ? 1 : (page < prevPage ? -1 : 0);
+      _paginationState.prevPage = page;
+
       bar.classList.remove('hidden');
 
-      const startNum = (state.currentPage - 1) * state.pageSize + 1;
-      const endNum = Math.min(totalItems, state.currentPage * state.pageSize);
-
-      // 產生頁碼按鈕（最多顯示 5 個連續頁碼與首尾頁）
-      const pages = [];
-      for (let p = 1; p <= totalPages; p++) {
-        if (p === 1 || p === totalPages || Math.abs(p - state.currentPage) <= 1) {
-          pages.push(p);
-        } else if (pages[pages.length - 1] !== '...') {
-          pages.push('...');
-        }
-      }
+      const pages = paginationWindow(page, totalPages);
+      const digitsHtml = String(page).split('').map(d =>
+        `<span class="pagination-digit-slot"><span class="pagination-digit-char">${d}</span></span>`
+      ).join('');
 
       bar.innerHTML = `
-        <div class="flex items-center gap-2 text-xs text-inkLight">
-          <span>顯示第 <strong class="text-ink">${startNum}–${endNum}</strong> 筆，共 <strong class="text-ink">${totalItems}</strong> 筆</span>
-          <select onchange="changePageSize(Number(this.value))" class="bg-white border border-sandBorder rounded-lg px-2 py-1 text-xs text-ink focus:outline-none">
+        <div class="pagination-pill-dock flex max-w-full items-center gap-0.5 rounded-full p-1">
+          <button type="button" aria-label="上一頁" ${page <= 1 ? 'disabled' : ''} onclick="goToPage(${page - 1})" class="pagination-pill-arrow grid h-9 w-9 shrink-0 place-items-center rounded-full disabled:pointer-events-none disabled:opacity-25">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <ol class="flex items-center">
+            ${pages.map(p => p === 'gap'
+              ? `<li aria-hidden="true" class="grid h-9 w-6 shrink-0 place-items-center text-[13px] text-inkLight/70 select-none">···</li>`
+              : `<li>
+                  <button type="button" onclick="goToPage(${p})" aria-label="第 ${p} 頁" ${p === page ? 'aria-current="page"' : ''} class="pagination-pill-btn relative grid h-9 min-w-8 place-items-center rounded-full px-1.5 text-[13px] font-medium tabular-nums">
+                    ${p === page ? '<span class="pagination-active-pill absolute inset-0 rounded-full" aria-hidden="true"></span>' : ''}
+                    <span class="relative z-10">${p}</span>
+                  </button>
+                </li>`
+            ).join('')}
+          </ol>
+          <button type="button" aria-label="下一頁" ${page >= totalPages ? 'disabled' : ''} onclick="goToPage(${page + 1})" class="pagination-pill-arrow grid h-9 w-9 shrink-0 place-items-center rounded-full disabled:pointer-events-none disabled:opacity-25">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs text-inkLight">
+          <p aria-live="polite" class="inline-flex items-center">
+            第&nbsp;<span class="font-semibold text-ink inline-flex tabular-nums">${digitsHtml}</span>&nbsp;頁，共 ${totalPages} 頁
+          </p>
+          <span class="text-sandBorder" aria-hidden="true">•</span>
+          <span>共 <strong class="text-ink">${totalItems}</strong> 筆</span>
+          <select onchange="changePageSize(Number(this.value))" aria-label="每頁顯示筆數" class="bg-white border border-sandBorder rounded-full px-2.5 py-0.5 text-xs text-ink focus:outline-none focus:border-sage">
             <option value="30" ${state.pageSize === 30 ? 'selected' : ''}>每頁 30 筆</option>
             <option value="50" ${state.pageSize === 50 ? 'selected' : ''}>每頁 50 筆</option>
           </select>
         </div>
-
-        <div class="flex items-center gap-1 flex-wrap">
-          <button type="button" onclick="goToPage(${state.currentPage - 1})" ${state.currentPage <= 1 ? 'disabled' : ''} class="sketch-btn bg-white text-ink text-xs font-medium px-2.5 py-1.5 rounded-xl disabled:opacity-40 inline-flex items-center gap-1"><i class="ti ti-chevron-left text-xs leading-none"></i><span>上一頁</span></button>
-          ${pages.map(p => p === '...'
-            ? `<span class="px-1.5 text-xs text-inkLight">…</span>`
-            : `<button type="button" onclick="goToPage(${p})" class="w-8 h-8 rounded-xl text-xs font-semibold border transition-colors ${p === state.currentPage ? 'bg-sage text-white border-sage shadow-xs' : 'bg-white text-ink border-sandBorder hover:border-sage'}">${p}</button>`
-          ).join('')}
-          <button type="button" onclick="goToPage(${state.currentPage + 1})" ${state.currentPage >= totalPages ? 'disabled' : ''} class="sketch-btn bg-white text-ink text-xs font-medium px-2.5 py-1.5 rounded-xl disabled:opacity-40 inline-flex items-center gap-1"><span>下一頁</span><i class="ti ti-chevron-right text-xs leading-none"></i></button>
-        </div>
       `;
+
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (dir !== 0 && !reduceMotion) {
+        const newPill = bar.querySelector('.pagination-active-pill');
+        if (newPill && prevPillRect) {
+          const nextRect = newPill.getBoundingClientRect();
+          const dx = prevPillRect.left - nextRect.left;
+          const sx = nextRect.width > 0 ? prevPillRect.width / nextRect.width : 1;
+          if (Math.abs(dx) > 0.5 || Math.abs(sx - 1) > 0.01) {
+            newPill.animate(
+              [
+                { transform: `translateX(${dx}px) scaleX(${sx})` },
+                { transform: 'translateX(0) scaleX(1)' }
+              ],
+              { duration: 320, easing: 'cubic-bezier(0.22, 1.18, 0.36, 1)' }
+            );
+          }
+        }
+        bar.querySelectorAll('.pagination-digit-char').forEach(el => {
+          el.animate(
+            [
+              { transform: `translateY(${dir > 0 ? '100%' : '-100%'})`, opacity: 0.4 },
+              { transform: 'translateY(0%)', opacity: 1 }
+            ],
+            { duration: 280, easing: 'cubic-bezier(0.22, 1.18, 0.36, 1)' }
+          );
+        });
+      }
     }
 
     function goToPage(page) {
-      state.currentPage = Math.max(1, page);
+      const next = Math.max(1, Math.min(_paginationState.totalPages || 1, page));
+      if (next === state.currentPage) return;
+      state.currentPage = next;
       renderBookmarksView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -4724,8 +5080,15 @@
           <!-- 品牌標頭 + 深淺色模式切換鈕 -->
           <div class="flex items-start justify-between gap-3">
             <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-sageSoft border border-sage/30 flex items-center justify-center text-2xl shadow-sm shrink-0">
-                📑
+              <div class="w-12 h-12 rounded-2xl bg-sageSoft border border-sage/30 flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+                <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none">
+                  <circle cx="47" cy="17" r="10" style="fill: rgb(var(--c-apricot))"/>
+                  <path style="fill: rgb(var(--c-sage)); stroke: rgb(var(--c-sage))" stroke-width="2" stroke-linejoin="round"
+                        d="M21 9 H42 A3 3 0 0 1 45 12 V54 L31.5 45 L18 54 V12 A3 3 0 0 1 21 9 Z"/>
+                  <path fill="#FDF1E5"
+                        d="M31.5 19 C32.5 25.5 34.5 27.5 41 28.5 C34.5 29.5 32.5 31.5 31.5 38 C30.5 31.5 28.5 29.5 22 28.5 C28.5 27.5 30.5 25.5 31.5 19 Z"/>
+                  <circle cx="38.5" cy="36.5" r="2" style="fill: rgb(var(--c-apricot))"/>
+                </svg>
               </div>
               <div>
                 <h1 class="font-display font-bold text-2xl tracking-wide text-ink leading-tight">拾光書籤</h1>
@@ -4809,6 +5172,111 @@
       }, 60);
     }
 
+    const CLIPBOARD_DISMISSED_KEY = 'shiguang_clipboard_dismissed_v1';
+    let _detectedClipboardUrl = '';
+    let _lastCheckedClipboardText = '';
+
+    function normalizeUrlForCompare(raw) {
+      try {
+        const u = new URL(raw.trim());
+        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'igsh', 'igshid'].forEach(k => u.searchParams.delete(k));
+        return (u.origin + u.pathname.replace(/\/+$/, '') + u.search).toLowerCase();
+      } catch {
+        return raw.trim().toLowerCase();
+      }
+    }
+
+    function getDismissedClipboardUrls() {
+      try {
+        return JSON.parse(sessionStorage.getItem(CLIPBOARD_DISMISSED_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function rememberDismissedClipboardUrl(url) {
+      try {
+        const list = getDismissedClipboardUrls();
+        const norm = normalizeUrlForCompare(url);
+        if (!list.includes(norm)) {
+          list.push(norm);
+          sessionStorage.setItem(CLIPBOARD_DISMISSED_KEY, JSON.stringify(list.slice(-30)));
+        }
+      } catch {}
+    }
+
+    function showClipboardPrompt(url) {
+      const banner = document.getElementById('clipboardPromptBanner');
+      if (!banner) return;
+      _detectedClipboardUrl = url;
+      let hostText = url;
+      try { hostText = new URL(url).hostname.replace(/^www\./, ''); } catch {}
+      const hostEl = document.getElementById('clipboardPromptHost');
+      const urlEl = document.getElementById('clipboardPromptUrl');
+      if (hostEl) hostEl.textContent = hostText;
+      if (urlEl) urlEl.textContent = url;
+      banner.classList.remove('hidden');
+    }
+
+    function dismissClipboardPrompt() {
+      const banner = document.getElementById('clipboardPromptBanner');
+      if (banner) banner.classList.add('hidden');
+      if (_detectedClipboardUrl) {
+        rememberDismissedClipboardUrl(_detectedClipboardUrl);
+      }
+      _detectedClipboardUrl = '';
+    }
+
+    function acceptClipboardBookmark() {
+      const url = _detectedClipboardUrl;
+      const banner = document.getElementById('clipboardPromptBanner');
+      if (banner) banner.classList.add('hidden');
+      if (!url) return;
+      rememberDismissedClipboardUrl(url);
+      _detectedClipboardUrl = '';
+      openBookmarkModal();
+      const urlInput = document.getElementById('bmUrl');
+      if (urlInput) {
+        urlInput.value = url;
+        autoDetectBookmarkMeta(url, true);
+      }
+    }
+
+    async function checkClipboardForBookmarkUrl() {
+      if (state.isLoginScreenOpen) return;
+      if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') return;
+      if (document.querySelector('.modal-backdrop:not(.hidden)')) return;
+
+      try {
+        const text = (await navigator.clipboard.readText() || '').trim();
+        if (!text || text === _lastCheckedClipboardText) return;
+        _lastCheckedClipboardText = text;
+
+        // 僅偵測單純的 http(s) 網址（不含換行或空白）
+        if (!/^https?:\/\/[^\s]+$/i.test(text)) return;
+        let parsed;
+        try { parsed = new URL(text); } catch { return; }
+        if (!parsed.hostname) return;
+
+        const norm = normalizeUrlForCompare(text);
+        if (getDismissedClipboardUrls().includes(norm)) return;
+
+        // 若書籤庫中已存在相同網址，不再跳出提醒
+        const alreadySaved = (state.bookmarks || []).some(b => !b.deletedAt && normalizeUrlForCompare(b.url || '') === norm);
+        if (alreadySaved) return;
+
+        showClipboardPrompt(text);
+      } catch {
+        // 權限尚未允許或瀏覽器限制（例如 iOS Safari 未透過點擊觸發）時靜默略過
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && !state.isLoginScreenOpen) {
+        setTimeout(checkClipboardForBookmarkUrl, 300);
+      }
+    });
+
     function enterAppShell() {
       state.isLoginScreenOpen = false;
       const screen = document.getElementById('loginScreen');
@@ -4828,6 +5296,7 @@
 
       updateThemeToggleUI();
       renderAll();
+      setTimeout(checkClipboardForBookmarkUrl, 450);
     }
 
     function enterLocalMode() {
