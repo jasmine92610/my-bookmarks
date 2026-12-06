@@ -3583,7 +3583,7 @@
                 <i class="ti ti-pencil text-[16px] leading-none"></i>
               </button>
               <span class="text-xs text-sandBorder select-none">|</span>
-              <button type="button" onclick="moveBookmarkToTrash('${bm.id}')" class="w-8 h-8 rounded-full flex items-center justify-center text-inkLight hover:text-berry hover:bg-berrySoft transition-colors" title="移至垃圾桶">
+              <button type="button" onclick="confirmMoveBookmarkToTrash('${bm.id}')" class="w-8 h-8 rounded-full flex items-center justify-center text-inkLight hover:text-berry hover:bg-berrySoft transition-colors" title="移至垃圾桶">
                 <i class="ti ti-trash text-[16px] leading-none"></i>
               </button>
               <button type="button" onclick="toggleCardTouchToolbar(this, true)" class="card-touch-close w-7 h-7 rounded-full flex items-center justify-center text-inkLight hover:text-ink hover:bg-sand ml-0.5 border-l border-sandBorder/70 pl-0.5" aria-label="收合工具列">
@@ -3700,7 +3700,7 @@
             <span>${formatDate(bm.postDate || bm.createdAt)}</span>
             ${bm.likes > 0 ? `<span class="text-berry inline-flex items-center gap-0.5">${ICON_HEART_FILLED_SVG}${formatLikes(bm.likes)}</span>` : ''}
             <button type="button" onclick="event.stopPropagation(); openBookmarkModal('${bm.id}')" class="p-1.5 rounded-lg text-inkLight hover:text-ink hover:bg-sand inline-flex items-center justify-center" title="編輯"><i class="ti ti-pencil text-sm leading-none"></i></button>
-            <button type="button" onclick="event.stopPropagation(); moveBookmarkToTrash('${bm.id}')" class="p-1.5 rounded-lg text-inkLight hover:text-berry hover:bg-berrySoft inline-flex items-center justify-center" title="移至垃圾桶"><i class="ti ti-trash text-sm leading-none"></i></button>
+            <button type="button" onclick="event.stopPropagation(); confirmMoveBookmarkToTrash('${bm.id}')" class="p-1.5 rounded-lg text-inkLight hover:text-berry hover:bg-berrySoft inline-flex items-center justify-center" title="移至垃圾桶"><i class="ti ti-trash text-sm leading-none"></i></button>
           </div>
         </article>
       `;
@@ -3772,10 +3772,34 @@
     function executeBatchDelete() {
       if (state.selectedIds.size === 0) return showToast('請先勾選要刪除的收藏', 'info');
       const ids = [...state.selectedIds];
-      ids.forEach(id => moveBookmarkToTrash(id, true));
-      toggleBatchSelectMode(false, true);
-      renderAll();
-      showToast(`已將 ${ids.length} 筆收藏移至 7 天垃圾桶`);
+      showConfirmModal({
+        title: `刪除這 ${ids.length} 筆收藏？`,
+        message: '這些收藏將移至 7 天垃圾桶，期間內隨時可復原。',
+        confirmText: '移至垃圾桶',
+        danger: true,
+        onConfirm: () => {
+          ids.forEach(id => moveBookmarkToTrash(id, true));
+          toggleBatchSelectMode(false, true);
+          renderAll();
+          showToast(`已將 ${ids.length} 筆收藏移至 7 天垃圾桶`);
+        }
+      });
+    }
+
+    function confirmMoveBookmarkToTrash(id, onAfterDelete = null) {
+      const bm = state.bookmarks.find(b => b.id === id);
+      if (!bm) return;
+      const label = (bm.title || bm.url || '此收藏').slice(0, 32);
+      showConfirmModal({
+        title: `刪除「${label}${(bm.title || '').length > 32 ? '…' : ''}」？`,
+        message: '此收藏將移至 7 天垃圾桶，期間內隨時可復原。',
+        confirmText: '移至垃圾桶',
+        danger: true,
+        onConfirm: () => {
+          moveBookmarkToTrash(id, false);
+          if (typeof onAfterDelete === 'function') onAfterDelete();
+        }
+      });
     }
 
     /* =========================================================
@@ -6287,8 +6311,7 @@
     function handleBookmarkModalDelete() {
       const id = document.getElementById('bmId').value;
       if (id) {
-        moveBookmarkToTrash(id, false);
-        closeModal('bookmarkModal');
+        confirmMoveBookmarkToTrash(id, () => closeModal('bookmarkModal'));
       } else {
         document.getElementById('bookmarkForm').reset();
         state.modalTags = [];
