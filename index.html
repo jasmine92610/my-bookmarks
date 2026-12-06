@@ -64,7 +64,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="style.css?v=20261205a" />
+  <link rel="stylesheet" href="style.css?v=20261205b" />
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sageSoft selection:text-ink">
 
@@ -1191,6 +1191,7 @@
       expandedCards: new Set(),
       expandedCardTags: new Set(),
       showcaseCollapsed: (() => { try { return localStorage.getItem('shiguang_showcase_collapsed') === 'true'; } catch { return false; } })(),
+      coverflowIndex: 0,
       batchSelectMode: false,
       selectedIds: new Set(),
       tagSuggestIndex: -1,        // 標籤自動補全鍵盤選取索引
@@ -2815,27 +2816,235 @@
       renderFolderShowcaseAndSubfolders();
     }
 
+    let coverflowSuppressClickUntil = 0;
+    let coverflowWheelCooldownUntil = 0;
+
+    function getCoverflowRootFolders() {
+      return getChildFolders(null);
+    }
+
+    function updateCoverflowDOM(roots) {
+      const sec = document.getElementById('folderShowcaseSection');
+      if (!sec) return;
+      const stage = sec.querySelector('.folder-coverflow-stage');
+      if (!stage) return;
+
+      const total = roots.length;
+      const activeIdx = Math.max(0, Math.min(total - 1, state.coverflowIndex || 0));
+      state.coverflowIndex = activeIdx;
+
+      const cards = stage.querySelectorAll('.folder-coverflow-card');
+      cards.forEach((card, idx) => {
+        const offset = idx - activeIdx;
+        const absOffset = Math.abs(offset);
+        card.style.setProperty('--cf-offset', String(offset));
+        card.style.setProperty('--cf-abs', String(absOffset));
+        card.style.setProperty('--cf-drag-x', '0px');
+        card.style.zIndex = String(10 - absOffset);
+        card.classList.toggle('is-active', offset === 0);
+        card.classList.toggle('is-far', absOffset >= 3);
+        card.setAttribute('aria-selected', offset === 0 ? 'true' : 'false');
+      });
+
+      const activeFolder = roots[activeIdx];
+      const pill = stage.querySelector('.folder-coverflow-pill');
+      if (pill && activeFolder) {
+        const pillDot = pill.querySelector('.folder-coverflow-pill-dot');
+        const pillLabel = pill.querySelector('.folder-coverflow-pill-label');
+        if (pillDot) {
+          pillDot.style.backgroundColor = activeFolder.textColor || '';
+        }
+        if (pillLabel) {
+          pillLabel.textContent = `${activeFolder.emoji || '📁'} ${activeFolder.name}（${activeIdx + 1} / ${total}）· 點擊開啟`;
+        }
+      }
+
+      const prevBtn = stage.querySelector('.folder-coverflow-nav-btn--prev');
+      const nextBtn = stage.querySelector('.folder-coverflow-nav-btn--next');
+      if (prevBtn) prevBtn.disabled = activeIdx <= 0;
+      if (nextBtn) nextBtn.disabled = activeIdx >= total - 1;
+
+      const dots = sec.querySelectorAll('.folder-coverflow-dot');
+      dots.forEach((dot, idx) => {
+        const isAct = idx === activeIdx;
+        dot.classList.toggle('is-active', isAct);
+        dot.setAttribute('aria-current', isAct ? 'true' : 'false');
+      });
+    }
+
+    function setCoverflowIndex(newIndex) {
+      const roots = getCoverflowRootFolders();
+      if (roots.length === 0) return;
+      const clamped = Math.max(0, Math.min(roots.length - 1, newIndex));
+      if (clamped === state.coverflowIndex) return;
+      state.coverflowIndex = clamped;
+      updateCoverflowDOM(roots);
+    }
+
+    function stepCoverflow(delta) {
+      setCoverflowIndex((state.coverflowIndex || 0) + delta);
+    }
+
+    function handleCoverflowCardClick(idx, folderId) {
+      if (Date.now() < coverflowSuppressClickUntil) return;
+      if (idx !== state.coverflowIndex) {
+        setCoverflowIndex(idx);
+        return;
+      }
+      selectView(folderId);
+    }
+
+    function handleCoverflowCardKeydown(event, idx, folderId) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        event.stopPropagation();
+        if (idx !== state.coverflowIndex) {
+          setCoverflowIndex(idx);
+        } else {
+          selectView(folderId);
+        }
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        event.stopPropagation();
+        stepCoverflow(-1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        event.stopPropagation();
+        stepCoverflow(1);
+      }
+    }
+
+    function handleCoverflowKeydown(event) {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        stepCoverflow(-1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        stepCoverflow(1);
+      } else if ((event.key === 'Enter' || event.key === ' ') && event.target && event.target.classList.contains('folder-coverflow-stage')) {
+        event.preventDefault();
+        const roots = getCoverflowRootFolders();
+        const activeFolder = roots[state.coverflowIndex || 0];
+        if (activeFolder) selectView(activeFolder.id);
+      }
+    }
+
+    function handleCoverflowWheel(event) {
+      const absX = Math.abs(event.deltaX);
+      const absY = Math.abs(event.deltaY);
+      const delta = absX > absY ? event.deltaX : (event.shiftKey ? event.deltaY : 0);
+      if (Math.abs(delta) < 16) return;
+      event.preventDefault();
+      const now = Date.now();
+      if (now < coverflowWheelCooldownUntil) return;
+      coverflowWheelCooldownUntil = now + 220;
+      stepCoverflow(delta > 0 ? 1 : -1);
+    }
+
+    function initCoverflowPointerEvents(stage) {
+      if (!stage || stage.dataset.cfBound === 'true') return;
+      stage.dataset.cfBound = 'true';
+
+      let activePointerId = null;
+      let startX = 0;
+      let startY = 0;
+      let lastDx = 0;
+      let isDragging = false;
+
+      const resetDrag = () => {
+        activePointerId = null;
+        isDragging = false;
+        lastDx = 0;
+        stage.classList.remove('is-dragging');
+        stage.querySelectorAll('.folder-coverflow-card').forEach(card => {
+          card.style.setProperty('--cf-drag-x', '0px');
+        });
+      };
+
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target && e.target.closest('button')) return;
+        activePointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        lastDx = 0;
+        isDragging = false;
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        if (activePointerId === null || e.pointerId !== activePointerId) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        if (!isDragging) {
+          if (Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(dy)) {
+            isDragging = true;
+            stage.classList.add('is-dragging');
+          } else if (Math.abs(dy) > 10) {
+            activePointerId = null;
+            return;
+          } else {
+            return;
+          }
+        }
+
+        const roots = getCoverflowRootFolders();
+        const atStart = state.coverflowIndex <= 0 && dx > 0;
+        const atEnd = state.coverflowIndex >= roots.length - 1 && dx < 0;
+        const dampened = (atStart || atEnd) ? dx * 0.35 : dx;
+        const clampedDx = Math.max(-180, Math.min(180, dampened));
+        lastDx = dx;
+
+        stage.querySelectorAll('.folder-coverflow-card').forEach(card => {
+          card.style.setProperty('--cf-drag-x', `${clampedDx.toFixed(1)}px`);
+        });
+      });
+
+      const finishDrag = (e) => {
+        if (activePointerId === null || e.pointerId !== activePointerId) return;
+        const wasDragging = isDragging;
+        const dx = lastDx;
+        resetDrag();
+
+        if (wasDragging) {
+          coverflowSuppressClickUntil = Date.now() + 140;
+          if (dx < -42) {
+            stepCoverflow(1);
+          } else if (dx > 42) {
+            stepCoverflow(-1);
+          }
+        }
+      };
+
+      stage.addEventListener('pointerup', finishDrag);
+      stage.addEventListener('pointercancel', finishDrag);
+    }
+
     function renderFolderShowcaseAndSubfolders() {
       const sec = document.getElementById('folderShowcaseSection');
       if (!sec) return;
 
       const isFolderView = state.folders.some(f => f.id === state.activeView);
 
-      // 1. 「全部收藏」頁（無搜尋字串時）：顯示前 5 大主資料夾顯眼方塊（支援收合並記住狀態）
+      // 1. 「全部收藏」頁（無搜尋字串時）：顯示 3D 堆疊扇形資料夾輪播（支援收合並記住狀態）
       if (state.activeView === 'all' && !state.searchQuery.trim()) {
-        const roots = getChildFolders(null).slice(0, 5);
+        const roots = getCoverflowRootFolders();
         if (roots.length === 0) {
           sec.classList.add('hidden');
           return;
         }
         sec.classList.remove('hidden');
         const collapsed = !!state.showcaseCollapsed;
+        const activeIdx = Math.max(0, Math.min(roots.length - 1, state.coverflowIndex || 0));
+        state.coverflowIndex = activeIdx;
+        const activeFolder = roots[activeIdx];
+
         sec.innerHTML = `
           <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-inkLight px-0.5">
             <button type="button" onclick="toggleFolderShowcase()" class="inline-flex items-center gap-1.5 hover:text-ink transition-colors" aria-expanded="${!collapsed}">
               <i class="ti ti-pin text-xs text-sage leading-none"></i>
               <span>常用主資料夾快捷入口</span>
-              <span class="font-normal opacity-75 hidden sm:inline">${collapsed ? `（已收合 · ${roots.length} 個）` : '（可拖曳調整排序）'}</span>
+              <span class="font-normal opacity-75 hidden sm:inline">${collapsed ? `（已收合 · ${roots.length} 個）` : '（左右滑動或方向鍵切換・點擊開啟）'}</span>
               <i class="ti ${collapsed ? 'ti-chevron-down' : 'ti-chevron-up'} text-xs leading-none ml-0.5"></i>
             </button>
             <div class="flex items-center gap-2 shrink-0">
@@ -2849,34 +3058,94 @@
             </div>
           </div>
           ${collapsed ? '' : `
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-              ${roots.map(f => {
-                const descIds = getDescendantFolderIds(f.id);
-                const cnt = state.bookmarks.filter(b => descIds.has(b.folderId)).length;
-                const subCnt = getChildFolders(f.id).length;
-                return `
-                  <div data-folder-drag-id="${f.id}"
-                       draggable="true"
-                       ondragstart="handleFolderDragStart(event, '${f.id}')"
-                       ondragover="handleFolderDragOver(event, '${f.id}')"
-                       ondragleave="handleFolderDragLeave(event)"
-                       ondrop="handleFolderDrop(event, '${f.id}')"
-                       ondragend="handleFolderDragEnd(event)"
-                       onclick="selectView('${f.id}')"
-                       style="background-color:${escapeHtml(f.bgColor)};color:${escapeHtml(f.textColor)};"
-                       class="group relative rounded-2xl p-3 cursor-pointer border border-black/5 shadow-xs hover:scale-[1.02] transition-all select-none">
-                    <div class="flex items-center justify-between gap-1">
-                      <span class="text-xl leading-none">${escapeHtml(f.emoji)}</span>
-                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/80 text-ink">${cnt}</span>
+            <div class="folder-coverflow-wrap">
+              <div class="folder-coverflow-stage" tabindex="0" role="region" aria-label="主資料夾 3D 輪播" onkeydown="handleCoverflowKeydown(event)" onwheel="handleCoverflowWheel(event)">
+                <div class="folder-coverflow-pill">
+                  <span class="folder-coverflow-pill-dot" style="background-color:${escapeHtml(activeFolder.textColor || '')}"></span>
+                  <span class="folder-coverflow-pill-label">${escapeHtml(activeFolder.emoji || '📁')} ${escapeHtml(activeFolder.name)}（${activeIdx + 1} / ${roots.length}）· 點擊開啟</span>
+                </div>
+
+                ${roots.map((f, idx) => {
+                  const descIds = getDescendantFolderIds(f.id);
+                  const folderBookmarks = state.bookmarks.filter(b => descIds.has(b.folderId));
+                  const cnt = folderBookmarks.length;
+                  const subCnt = getChildFolders(f.id).length;
+                  const previewItems = folderBookmarks
+                    .slice()
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+                    .slice(0, 2);
+                  const offset = idx - activeIdx;
+                  const absOffset = Math.abs(offset);
+                  const isActive = offset === 0;
+                  const isFar = absOffset >= 3;
+
+                  return `
+                    <div class="folder-coverflow-card${isActive ? ' is-active' : ''}${isFar ? ' is-far' : ''}"
+                         tabindex="0"
+                         role="option"
+                         aria-selected="${isActive ? 'true' : 'false'}"
+                         aria-label="${escapeHtml(f.name)}（${cnt} 則收藏）"
+                         style="--folder-bg:${escapeHtml(f.bgColor || '#E9F1EC')};--folder-text:${escapeHtml(f.textColor || '#3D5A47')};--cf-offset:${offset};--cf-abs:${absOffset};--cf-drag-x:0px;z-index:${10 - absOffset};"
+                         onclick="handleCoverflowCardClick(${idx}, '${f.id}')"
+                         onkeydown="handleCoverflowCardKeydown(event, ${idx}, '${f.id}')">
+                      <div class="folder-coverflow-tab">
+                        <span class="folder-coverflow-tab-label">${escapeHtml(f.name)}</span>
+                      </div>
+                      <div class="folder-coverflow-body">
+                        <div class="folder-coverflow-top">
+                          <span class="folder-coverflow-emoji">${escapeHtml(f.emoji || '📁')}</span>
+                          <span class="folder-coverflow-badge">${cnt} 則</span>
+                        </div>
+                        <div class="folder-coverflow-title">${escapeHtml(f.name)}</div>
+                        <div class="folder-coverflow-previews">
+                          ${previewItems.length > 0
+                            ? previewItems.map(bm => `<div class="folder-coverflow-preview-item">${escapeHtml(bm.title || bm.url || '未命名書籤')}</div>`).join('')
+                            : `<div class="folder-coverflow-preview-item opacity-65">尚無收藏書籤</div>`
+                          }
+                        </div>
+                        <div class="folder-coverflow-footer">
+                          <span>${subCnt > 0 ? `含 ${subCnt} 個子資料夾` : '主資料夾'}</span>
+                          <span class="folder-coverflow-enter-hint">點擊進入 →</span>
+                        </div>
+                      </div>
                     </div>
-                    <div class="mt-2 font-bold text-sm truncate">${escapeHtml(f.name)}</div>
-                    <div class="text-[10px] opacity-75 mt-0.5">${subCnt > 0 ? `含 ${subCnt} 個子資料夾` : '點擊瀏覽'}</div>
-                  </div>
-                `;
-              }).join('')}
+                  `;
+                }).join('')}
+
+                <button class="folder-coverflow-nav-btn folder-coverflow-nav-btn--prev"
+                        type="button"
+                        aria-label="上一個資料夾"
+                        ${activeIdx <= 0 ? 'disabled' : ''}
+                        onclick="stepCoverflow(-1)">
+                  <i class="ti ti-chevron-left text-lg leading-none"></i>
+                </button>
+                <button class="folder-coverflow-nav-btn folder-coverflow-nav-btn--next"
+                        type="button"
+                        aria-label="下一個資料夾"
+                        ${activeIdx >= roots.length - 1 ? 'disabled' : ''}
+                        onclick="stepCoverflow(1)">
+                  <i class="ti ti-chevron-right text-lg leading-none"></i>
+                </button>
+              </div>
+
+              ${roots.length > 1 ? `
+                <div class="folder-coverflow-dots" role="tablist" aria-label="資料夾頁碼">
+                  ${roots.map((f, idx) => `
+                    <button class="folder-coverflow-dot${idx === activeIdx ? ' is-active' : ''}"
+                            type="button"
+                            aria-label="切換至 ${escapeHtml(f.name)}"
+                            aria-current="${idx === activeIdx ? 'true' : 'false'}"
+                            onclick="setCoverflowIndex(${idx})"></button>
+                  `).join('')}
+                </div>
+              ` : ''}
             </div>
           `}
         `;
+
+        if (!collapsed) {
+          initCoverflowPointerEvents(sec.querySelector('.folder-coverflow-stage'));
+        }
         return;
       }
 
