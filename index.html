@@ -64,7 +64,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="style.css?v=20261206c" />
+  <link rel="stylesheet" href="style.css?v=20261206d" />
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sageSoft selection:text-ink">
 
@@ -916,7 +916,7 @@
     <div class="modal-enter bg-paper border-2 border-sandBorder rounded-3xl shadow-xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-dashed border-sandBorder flex items-center justify-between bg-sand/40">
         <h3 class="font-display font-bold text-lg text-ink flex items-center gap-2">
-          <span>🌐</span> 新增與管理來源平台
+          <i class="ti ti-world text-sage text-lg leading-none"></i><span>新增與管理來源平台</span>
         </h3>
         <button onclick="closeModal('platformModal')" class="p-1.5 rounded-xl text-inkLight hover:bg-sand hover:text-ink">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -926,18 +926,21 @@
       <div class="p-6 space-y-5 overflow-y-auto">
         <form onsubmit="handlePlatformSubmit(event)" class="space-y-3.5">
           <input type="hidden" id="platformEditKey" />
+          <input type="hidden" id="platformEmojiInput" value="ti:pin" />
           <div class="grid grid-cols-4 gap-2.5">
             <div>
               <label class="block text-xs font-semibold text-ink mb-1">圖示</label>
-              <input type="text" id="platformEmojiInput" maxlength="4" value="📌" class="w-full h-10 text-center text-xl bg-white border border-sandBorder rounded-xl focus:outline-none focus:border-sage" />
+              <div id="platformIconPreview" class="w-full h-10 bg-white border border-sandBorder rounded-xl flex items-center justify-center text-ink">
+                <i class="ti ti-pin text-lg leading-none"></i>
+              </div>
             </div>
             <div class="col-span-3">
               <label class="block text-xs font-semibold text-ink mb-1">平台名稱 <span class="text-berry">*</span></label>
-              <input type="text" id="platformNameInput" required maxlength="16" placeholder="例如：小紅書、TikTok、Pinterest" class="w-full h-10 px-3 bg-white border border-sandBorder rounded-xl text-sm focus:outline-none focus:border-sage" />
+              <input type="text" id="platformNameInput" data-autofocus required maxlength="16" placeholder="例如：小紅書、TikTok、Pinterest" class="w-full h-10 px-3 bg-white border border-sandBorder rounded-xl text-sm focus:outline-none focus:border-sage" />
             </div>
           </div>
 
-          <div id="platformEmojiGrid" class="grid grid-cols-8 gap-1 p-2 bg-sand/60 rounded-xl border border-sandBorder"></div>
+          <div id="platformEmojiGrid" class="grid grid-cols-8 gap-1.5 p-2.5 bg-sand/60 rounded-xl border border-sandBorder"></div>
 
           <div>
             <label class="block text-xs font-semibold text-ink mb-1">網址辨識關鍵字 <span class="text-inkLight font-normal">（選填，逗號分隔）</span></label>
@@ -955,7 +958,7 @@
         <div class="pt-4 border-t border-dashed border-sandBorder space-y-2">
           <div class="text-xs font-semibold text-inkLight flex items-center justify-between">
             <span>已建立的自訂平台</span>
-            <span class="text-[11px] font-normal">刪除時原收藏自動退回「🔗 網頁」</span>
+            <span class="text-[11px] font-normal inline-flex items-center gap-1">刪除時原收藏自動退回「<i class="ti ti-link text-xs leading-none"></i> 網頁」</span>
           </div>
           <div id="customPlatformsManageList" class="space-y-1.5"></div>
         </div>
@@ -2089,6 +2092,9 @@
 
     function renderPlatformIcon(p) {
       if (p && PLATFORM_ICON_SVGS[p.key]) return PLATFORM_ICON_SVGS[p.key];
+      if (p && typeof p.icon === 'string' && p.icon.startsWith('ti:')) {
+        return `<i class="ti ti-${escapeHtml(p.icon.slice(3))} text-[14px] leading-none shrink-0"></i>`;
+      }
       return `<span>${escapeHtml((p && p.icon) || '🔗')}</span>`;
     }
 
@@ -2529,11 +2535,46 @@
     /* =========================================================
        5.1 新增／管理自訂平台視窗
     ========================================================= */
+    const PLATFORM_ICON_CHOICES = [
+      { value: 'ti:brand-tiktok', label: 'TikTok' },
+      { value: 'ti:brand-x', label: 'X / Twitter' },
+      { value: 'ti:brand-pinterest', label: 'Pinterest' },
+      { value: 'ti:brand-reddit', label: 'Reddit' },
+      { value: 'ti:brand-discord', label: 'Discord' },
+      { value: 'ti:brand-github', label: 'GitHub' },
+      { value: 'ti:brand-spotify', label: 'Spotify' },
+      { value: 'ti:brand-notion', label: 'Notion' },
+      { value: 'ti:brand-twitch', label: 'Twitch' },
+      { value: 'ti:brand-telegram', label: 'Telegram' },
+      { value: 'ti:book', label: '閱讀' },
+      { value: 'ti:news', label: '新聞' },
+      { value: 'ti:headphones', label: '音訊' },
+      { value: 'ti:device-gamepad-2', label: '遊戲' },
+      { value: 'ti:palette', label: '設計' },
+      { value: 'ti:pin', label: '其他' }
+    ];
+
+    function setSelectedPlatformIcon(iconVal) {
+      const val = iconVal || 'ti:pin';
+      const input = document.getElementById('platformEmojiInput');
+      const preview = document.getElementById('platformIconPreview');
+      if (input) input.value = val;
+      if (preview) {
+        preview.innerHTML = val.startsWith('ti:')
+          ? `<i class="ti ti-${escapeHtml(val.slice(3))} text-lg leading-none"></i>`
+          : `<span class="text-lg leading-none">${escapeHtml(val)}</span>`;
+      }
+      document.querySelectorAll('#platformEmojiGrid [data-icon-val]').forEach(btn => {
+        const active = btn.dataset.iconVal === val;
+        btn.className = `h-8 rounded-lg flex items-center justify-center transition-colors border ${active ? 'bg-sageSoft text-sage border-sage' : 'border-transparent text-inkLight hover:text-ink hover:bg-white'}`;
+      });
+    }
+
     function initPlatformModalEmojiGrid() {
       const grid = document.getElementById('platformEmojiGrid');
       if (!grid) return;
-      grid.innerHTML = PLATFORM_PRESET_EMOJIS.map(em =>
-        `<button type="button" onclick="document.getElementById('platformEmojiInput').value='${em}'" class="h-8 rounded-lg hover:bg-white text-base flex items-center justify-center transition-colors">${em}</button>`
+      grid.innerHTML = PLATFORM_ICON_CHOICES.map(item =>
+        `<button type="button" data-icon-val="${escapeHtml(item.value)}" onclick="setSelectedPlatformIcon('${escapeHtml(item.value)}')" class="h-8 rounded-lg flex items-center justify-center transition-colors border border-transparent text-inkLight hover:text-ink hover:bg-white" title="${escapeHtml(item.label)}"><i class="ti ti-${escapeHtml(item.value.slice(3))} text-base leading-none"></i></button>`
       ).join('');
     }
 
@@ -2546,7 +2587,7 @@
 
     function resetPlatformForm() {
       document.getElementById('platformEditKey').value = '';
-      document.getElementById('platformEmojiInput').value = '📌';
+      setSelectedPlatformIcon('ti:pin');
       document.getElementById('platformNameInput').value = '';
       document.getElementById('platformKeywordsInput').value = '';
       document.getElementById('platformSubmitBtn').textContent = '＋ 新增平台';
@@ -2557,7 +2598,7 @@
       const cp = state.customPlatforms.find(p => p.key === key);
       if (!cp) return;
       document.getElementById('platformEditKey').value = cp.key;
-      document.getElementById('platformEmojiInput').value = cp.icon;
+      setSelectedPlatformIcon(cp.icon);
       document.getElementById('platformNameInput').value = cp.label;
       document.getElementById('platformKeywordsInput').value = (cp.keywords || []).join(', ');
       document.getElementById('platformSubmitBtn').textContent = '儲存修改';
@@ -2568,7 +2609,7 @@
     function handlePlatformSubmit(e) {
       e.preventDefault();
       const editKey = document.getElementById('platformEditKey').value;
-      const icon = document.getElementById('platformEmojiInput').value.trim() || '📌';
+      const icon = document.getElementById('platformEmojiInput').value.trim() || 'ti:pin';
       const label = document.getElementById('platformNameInput').value.trim();
       const rawKw = document.getElementById('platformKeywordsInput').value;
       const keywords = [...new Set(
@@ -2585,7 +2626,7 @@
           cp.icon = icon;
           cp.label = label;
           cp.keywords = keywords;
-          showToast(`已更新平台「${icon} ${label}」`);
+          showToast(`已更新平台「${label}」`);
         }
       } else {
         const newKey = generateId('plat');
@@ -2613,8 +2654,8 @@
           });
         }
         showToast(matchedCount > 0
-          ? `已新增「${icon} ${label}」，並自動歸類 ${matchedCount} 筆既有收藏！`
-          : `已新增平台「${icon} ${label}」`
+          ? `已新增「${label}」，並自動歸類 ${matchedCount} 筆既有收藏！`
+          : `已新增平台「${label}」`
         );
       }
 
@@ -2629,9 +2670,9 @@
       if (!cp) return;
       const affected = state.bookmarks.filter(b => b.platform === key).length;
       showConfirmModal({
-        title: `刪除自訂平台「${cp.icon} ${cp.label}」？`,
+        title: `刪除自訂平台「${cp.label}」？`,
         message: affected > 0
-          ? `原本屬於此平台的 ${affected} 筆收藏將自動退回「🔗 網頁」，不會遺失任何資料。`
+          ? `原本屬於此平台的 ${affected} 筆收藏將自動退回「網頁」，不會遺失任何資料。`
           : '確定要刪除此自訂平台嗎？',
         confirmText: '確定刪除',
         danger: true,
@@ -2645,7 +2686,7 @@
           saveData();
           renderCustomPlatformsManageList();
           renderAll();
-          showToast(`已刪除「${cp.label}」，原收藏已退回「🔗 網頁」`);
+          showToast(`已刪除「${cp.label}」，原收藏已退回「網頁」`);
         }
       });
     }
@@ -2663,7 +2704,7 @@
           <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-sandBorder text-xs">
             <div class="min-w-0 flex-1">
               <div class="font-bold text-ink flex items-center gap-1.5">
-                <span>${escapeHtml(cp.icon)}</span>
+                ${renderPlatformIcon(cp)}
                 <span class="truncate">${escapeHtml(cp.label)}</span>
                 <span class="text-[11px] font-normal text-inkLight">(${cnt} 筆)</span>
               </div>
@@ -2672,8 +2713,8 @@
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="editCustomPlatform('${escapeHtml(cp.key)}')" class="px-2 py-1 rounded-lg hover:bg-sand text-ink" title="編輯">✏️</button>
-              <button type="button" onclick="confirmDeleteCustomPlatform('${escapeHtml(cp.key)}')" class="px-2 py-1 rounded-lg hover:bg-berrySoft text-berry" title="刪除">🗑️</button>
+              <button type="button" onclick="editCustomPlatform('${escapeHtml(cp.key)}')" class="p-1.5 rounded-lg hover:bg-sand text-inkLight hover:text-ink inline-flex items-center justify-center" title="編輯"><i class="ti ti-pencil text-sm leading-none"></i></button>
+              <button type="button" onclick="confirmDeleteCustomPlatform('${escapeHtml(cp.key)}')" class="p-1.5 rounded-lg hover:bg-berrySoft text-inkLight hover:text-berry inline-flex items-center justify-center" title="刪除"><i class="ti ti-trash text-sm leading-none"></i></button>
             </div>
           </div>
         `;
@@ -6346,9 +6387,10 @@
       const platSel = document.getElementById('bmPlatform');
       if (!platSel) return;
       const ordered = getOrderedPlatforms().filter(p => p.key !== 'all');
-      platSel.innerHTML = ordered.map(p =>
-        `<option value="${escapeHtml(p.key)}">${escapeHtml(p.icon)} ${escapeHtml(p.label)}</option>`
-      ).join('');
+      platSel.innerHTML = ordered.map(p => {
+        const prefix = (p.icon && !String(p.icon).startsWith('ti:')) ? `${p.icon} ` : '';
+        return `<option value="${escapeHtml(p.key)}">${escapeHtml(prefix + p.label)}</option>`;
+      }).join('');
       platSel.value = ordered.some(p => p.key === selectedKey) ? selectedKey : 'web';
     }
 
