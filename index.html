@@ -7450,6 +7450,31 @@
         custom_xiaohongshu: { key: 'custom_xiaohongshu', label: '小紅書', icon: 'ti:book', keywords: ['xiaohongshu.com', 'xhslink.com'] }
       };
 
+      // 內建繁中主題語意詞庫：anchors 用於辨識資料夾主題，keywords 用於比對書籤內文（避免「工具」等泛用詞跨群組誤判）
+      const SEMANTIC_TOPIC_CLUSTERS = [
+        { anchors: ['旅遊', '旅行', '自由行', '獨旅', '出國', '景點', '住宿'], keywords: ['旅遊', '旅行', '自由行', '獨旅', '出國', '景點', '行程', '住宿', '飯店', '民宿', '機票', '散步', '打卡', '秘境'] },
+        { anchors: ['日本', '東京', '京都', '大阪', '北海道', '沖繩', '九州', '日旅', '關西', '關東'], keywords: ['日本', '東京', '京都', '大阪', '北海道', '沖繩', '九州', '福岡', '名古屋', '宇治', '奈良', '神戶', '鎌倉', '日旅', '關西', '關東'] },
+        { anchors: ['韓國', '首爾', '釜山', '濟州', '韓旅'], keywords: ['韓國', '首爾', '釜山', '濟州', '明洞', '弘大', '聖水洞', '韓旅'] },
+        { anchors: ['歐洲', '法國', '巴黎', '義大利', '英國', '倫敦', '瑞士', '德國'], keywords: ['歐洲', '法國', '巴黎', '義大利', '英國', '倫敦', '瑞士', '德國', '西班牙', '荷蘭', '捷克', '奧地利', '冰島'] },
+        { anchors: ['台灣', '台北', '宜蘭', '花蓮', '台東', '台中', '台南', '高雄'], keywords: ['台灣', '台北', '新北', '宜蘭', '羅東', '花蓮', '台東', '台中', '台南', '高雄', '新竹', '苗栗', '南投', '墾丁', '澎湖'] },
+        { anchors: ['美食', '餐廳', '小吃', '食記', '料理', '吃喝', '口袋名單'], keywords: ['美食', '餐廳', '小吃', '食堂', '料理', '早午餐', '拉麵', '火鍋', '燒肉', '居酒屋', '牛肉麵', '義大利麵', '壽司', '餐酒館', '食記', '口袋名單'] },
+        { anchors: ['咖啡', '咖啡廳', '甜點', '下午茶', '烘焙', '伴手禮'], keywords: ['咖啡', '咖啡廳', '咖啡店', '甜點', '蛋糕', '布丁', '抹茶', '焙茶', '麵包', '吐司', '可頌', '司康', '手搖', '下午茶', '茶屋', '伴手禮', '禮盒'] },
+        { anchors: ['香水', '香氛', '試香'], keywords: ['香水', '香氛', '擴香', '蠟燭', '木質調', '花香調', '專櫃', '試香', 'le labo', 'diptyque', 'jo malone', 'aesop', 'byredo'] },
+        { anchors: ['美妝', '保養', '護膚', '彩妝', '化妝'], keywords: ['美妝', '保養', '護膚', '彩妝', '防曬', '精華', '面膜', '口紅', '唇釉', '粉底', '腮紅', '眼影', '卸妝', '乳霜'] },
+        { anchors: ['電影', '影評', '戲院', '追劇', '劇集', '動畫', '影音'], keywords: ['電影', '影評', '戲院', '電影票', '影展', '光點', '威秀', '國賓', '秀泰', '特典', '影城', '片單', '日劇', '韓劇', '美劇', '動畫', '番劇', 'netflix'] },
+        { anchors: ['ai', '人工智慧', 'chatgpt', 'prompt', '提示詞', 'gpt'], keywords: ['ai', 'prompt', '提示詞', '指令', 'chatgpt', 'claude', 'gemini', 'midjourney', '生成式', '工作流', 'agent', 'llm', 'gpt', '返圖', '生圖'] },
+        { anchors: ['設計', '字體', '排版', '插畫', 'ui', 'ux', '平面', '攝影'], keywords: ['設計', '字體', '排版', '配色', '海報', '插畫', 'ui', 'ux', 'figma', 'canva', '平面', '視覺', '攝影'] },
+        { anchors: ['3c', '科技', 'ios', 'iphone', 'apple', 'mac', '捷徑', '軟體', 'app', '效率'], keywords: ['3c', '科技', 'ios', 'iphone', 'ipad', 'mac', 'apple', '捷徑', '自動化', '記帳', 'app', '軟體', '效率', '外掛', 'line pay'] },
+        { anchors: ['購物', '好物', '開箱', '團購', '收納', '文具', '敗家'], keywords: ['購物', '好物', '開箱', '團購', '收納', '文具', '蝦皮', '好市多', '無印', 'ikea', '淘寶', '代購', '省錢', '優惠'] },
+        { anchors: ['穿搭', '服飾', '時尚', 'ootd', '飾品'], keywords: ['穿搭', '服飾', '外套', '洋裝', '球鞋', '包包', '飾品', '耳環', '項鍊', '品牌', 'ootd'] },
+        { anchors: ['心理', '測驗', 'mbti', '占卜', '星座', '運勢', '情感', '成長'], keywords: ['心理', '測驗', 'mbti', '占卜', '星座', '運勢', '人間清醒', '情感', '人際', '自我成長', '金句'] },
+        { anchors: ['閱讀', '書單', '書籍', '讀書', '學習', '語言', '英文', '日文'], keywords: ['閱讀', '書單', '書籍', '讀書', '筆記', '知識', '學習', '英文', '日文', '語言', '課程'] },
+        { anchors: ['理財', '投資', '股票', '存錢', '信用卡', '財經'], keywords: ['理財', '投資', '股票', 'etf', '存錢', '信用卡', '回饋', '報稅', '被動收入'] },
+        { anchors: ['居家', '裝潢', '佈置', '租屋', '房間', '家電'], keywords: ['居家', '裝潢', '佈置', '租屋', '房間', '家具', '家電', '清潔'] },
+        { anchors: ['健身', '運動', '減脂', '重訓', '瑜珈', '健康', '養生'], keywords: ['健身', '運動', '減脂', '重訓', '瑜珈', '跑步', '飲食控制', '健康', '養生'] },
+        { anchors: ['音樂', '演唱會', '展覽', '市集', '藝文', '演出'], keywords: ['音樂', '演唱會', '歌單', '展覽', '市集', '藝文', '演出', '門票', '博物館', '美術館'] }
+      ];
+
       function extCanonicalKey(raw) {
         const base = canonicalUrl(raw);
         if (!base) return '';
@@ -7473,6 +7498,168 @@
 
       function getKnownUrlList() {
         return [...new Set(state.bookmarks.map(b => extCanonicalKey(b.url)).filter(Boolean))];
+      }
+
+      function getSyncedFolderList() {
+        return (state.folders || []).map(f => ({
+          id: f.id,
+          name: f.name,
+          parentId: f.parentId || null,
+          emoji: f.emoji || '📁',
+          path: getFolderPathLabel(f.id)
+        }));
+      }
+
+      // 建立資料夾智慧分類索引（結合：1. 資料夾名稱與父子層 2. 語意詞庫 3. 既有已分類書籤的標籤與作者偏好）
+      function buildFolderClassifier() {
+        const folders = state.folders || [];
+        if (!folders.length) return () => null;
+
+        const folderById = new Map(folders.map(f => [f.id, f]));
+
+        // 統計歷史已分類書籤中的 tag -> folderId 與 author -> folderId 分布
+        const tagFolderCounts = new Map();
+        const authorFolderCounts = new Map();
+        (state.bookmarks || []).forEach(b => {
+          if (!b.folderId || !folderById.has(b.folderId)) return;
+          (b.tags || []).forEach(t => {
+            const k = String(t || '').trim().toLowerCase();
+            if (!k || k.length < 2) return;
+            if (!tagFolderCounts.has(k)) tagFolderCounts.set(k, new Map());
+            const m = tagFolderCounts.get(k);
+            m.set(b.folderId, (m.get(b.folderId) || 0) + 1);
+          });
+          const au = String(b.author || '').trim().toLowerCase();
+          if (au) {
+            if (!authorFolderCounts.has(au)) authorFolderCounts.set(au, new Map());
+            const m = authorFolderCounts.get(au);
+            m.set(b.folderId, (m.get(b.folderId) || 0) + 1);
+          }
+        });
+
+        // 替每個資料夾整理名稱詞與語意擴充詞
+        const folderProfiles = folders.map(f => {
+          const nameLower = String(f.name || '').trim().toLowerCase();
+          const tokens = nameLower
+            .split(/[\s\/／・·、,&＋+\-_()（）]+/)
+            .map(s => s.trim())
+            .filter(s => s.length >= 2);
+          if (nameLower.length >= 2 && !tokens.includes(nameLower)) tokens.unshift(nameLower);
+
+          const parent = f.parentId ? folderById.get(f.parentId) : null;
+          const parentLower = parent ? String(parent.name || '').trim().toLowerCase() : '';
+
+          // 僅用明確的主題錨點比對資料夾名稱，避免泛用詞跨群組汙染
+          const semanticWords = new Set();
+          SEMANTIC_TOPIC_CLUSTERS.forEach(cluster => {
+            const matched = cluster.anchors.some(w =>
+              nameLower === w ||
+              (w.length >= 2 && nameLower.includes(w)) ||
+              (nameLower.length >= 2 && w.includes(nameLower))
+            );
+            if (matched) {
+              cluster.keywords.forEach(w => semanticWords.add(w));
+            }
+          });
+
+          return {
+            id: f.id,
+            nameLower,
+            tokens,
+            parentLower,
+            isChild: Boolean(f.parentId),
+            semanticWords: [...semanticWords]
+          };
+        });
+
+        return function classify(bm, topicTag = '') {
+          const titleL = String(bm.title || '').toLowerCase();
+          const contentL = String(bm.content || '').toLowerCase();
+          const fullText = `${titleL}\n${contentL}`;
+          const topicL = String(topicTag || '').trim().toLowerCase();
+          const tagsL = (bm.tags || []).map(t => String(t || '').trim().toLowerCase()).filter(Boolean);
+          if (topicL && !tagsL.includes(topicL)) tagsL.unshift(topicL);
+          const authorL = String(bm.author || '').trim().toLowerCase();
+
+          let bestId = null;
+          let bestScore = 0;
+
+          for (const fp of folderProfiles) {
+            let score = 0;
+
+            // 第 1 層：直接比對資料夾名稱（精準度最高）
+            if (fp.nameLower) {
+              if (topicL && (topicL === fp.nameLower || (fp.nameLower.length >= 2 && topicL.includes(fp.nameLower)))) {
+                score += 11;
+              }
+              if (tagsL.some(t => t === fp.nameLower || (fp.nameLower.length >= 2 && t.includes(fp.nameLower)))) {
+                score += 9;
+              }
+              if (fp.nameLower.length >= 2) {
+                if (titleL.includes(fp.nameLower)) score += 6;
+                else if (contentL.includes(fp.nameLower)) score += 4;
+              }
+            }
+
+            // 資料夾拆分關鍵詞（例如「AI 工具」拆出「ai」、「工具」）
+            for (const tok of fp.tokens) {
+              if (tok === fp.nameLower) continue;
+              if (tagsL.some(t => t === tok || t.includes(tok))) score += 5;
+              else if (titleL.includes(tok)) score += 3.5;
+              else if (contentL.includes(tok)) score += 2;
+            }
+
+            // 第 2 層：語意詞庫命中（累加但設上限，避免單一通用詞過度放大）
+            let semHits = 0;
+            for (const w of fp.semanticWords) {
+              if (w === fp.nameLower) continue;
+              const inTag = tagsL.some(t => t.includes(w));
+              const inTitle = titleL.includes(w);
+              const inContent = !inTitle && contentL.includes(w);
+              if (inTag) { score += 4; semHits++; }
+              else if (inTitle) { score += 3; semHits++; }
+              else if (inContent) { score += 1.8; semHits++; }
+              if (semHits >= 4) break;
+            }
+
+            // 第 3 層：從使用者既有已分類書籤學習標籤與作者偏好
+            for (const t of tagsL) {
+              const dist = tagFolderCounts.get(t);
+              if (!dist) continue;
+              const hit = dist.get(fp.id) || 0;
+              const total = [...dist.values()].reduce((a, b) => a + b, 0);
+              if (hit >= 1 && hit / total >= 0.5) {
+                score += hit >= 2 ? 7 : 5;
+              }
+            }
+            if (authorL) {
+              const aDist = authorFolderCounts.get(authorL);
+              if (aDist) {
+                const hit = aDist.get(fp.id) || 0;
+                const total = [...aDist.values()].reduce((a, b) => a + b, 0);
+                if (hit >= 2 && hit / total >= 0.65) {
+                  score += 6;
+                }
+              }
+            }
+
+            // 父子層協同加分：若子資料夾已有命中且父資料夾也相關，優先進精準的子資料夾
+            if (score > 0 && fp.isChild) {
+              score += 1.2;
+              if (fp.parentLower && fp.parentLower.length >= 2 && (fullText.includes(fp.parentLower) || tagsL.some(t => t.includes(fp.parentLower)))) {
+                score += 2;
+              }
+            }
+
+            if (score > bestScore) {
+              bestScore = score;
+              bestId = fp.id;
+            }
+          }
+
+          // 安全門檻：至少 >= 5 分才自動放入資料夾，其餘留待流浪收藏手動整理
+          return bestScore >= 5 ? bestId : null;
+        };
       }
 
       function resolveOrCreateExtPlatform(rawPlatform, url) {
@@ -7502,15 +7689,21 @@
           window.postMessage({
             source: 'SHIGUANG_APP',
             type: 'SHIGUANG_APP_PONG',
-            knownUrls: getKnownUrlList()
+            knownUrls: getKnownUrlList(),
+            folders: getSyncedFolderList()
           }, '*');
           return;
         }
 
         if (ev.data.type === 'SHIGUANG_EXT_IMPORT') {
           const incoming = Array.isArray(ev.data.items) ? ev.data.items : [];
+          const autoCategorize = ev.data.autoCategorize !== false;
           const existingSet = new Set(getKnownUrlList());
+          const validFolderIds = new Set((state.folders || []).map(f => f.id));
+          const classifyFolder = autoCategorize ? buildFolderClassifier() : () => null;
+
           let added = 0;
+          let categorized = 0;
           let skipped = 0;
 
           incoming.forEach((raw, idx) => {
@@ -7542,16 +7735,29 @@
               postDate: toTimestamp(raw.postDate) || now,
               createdAt: now
             };
+
+            // 若有明確指定資料夾則採用，否則執行智慧自動歸類
+            if (raw.folderId && validFolderIds.has(raw.folderId)) {
+              bm.folderId = raw.folderId;
+            } else if (autoCategorize) {
+              bm.folderId = classifyFolder(bm, raw._topicTag || '');
+            }
+            if (bm.folderId) categorized++;
+
             state.bookmarks.unshift(bm);
             added++;
           });
 
+          const uncategorized = added - categorized;
           if (added > 0) {
             saveData();
             if (!state.isLoginScreenOpen) {
               renderAll();
             }
-            showToast(`擴充功能匯入完成！新增 ${added} 筆至流浪收藏${skipped > 0 ? `（略過 ${skipped} 筆重複）` : ''}`);
+            const catSummary = categorized > 0
+              ? `（自動歸類 ${categorized} 筆${uncategorized > 0 ? `、流浪收藏 ${uncategorized} 筆` : ''}）`
+              : '（已放入流浪收藏）';
+            showToast(`擴充功能匯入完成！新增 ${added} 筆${catSummary}${skipped > 0 ? `，略過 ${skipped} 筆重複` : ''}`);
             if (ev.data.autoSyncCloud && isSyncConfigured()) {
               syncUploadToCloud();
             }
@@ -7564,9 +7770,12 @@
             type: 'SHIGUANG_APP_IMPORT_RESULT',
             requestId: ev.data.requestId,
             added,
+            categorized,
+            uncategorized,
             skipped,
             total: state.bookmarks.length,
-            knownUrls: getKnownUrlList()
+            knownUrls: getKnownUrlList(),
+            folders: getSyncedFolderList()
           }, '*');
         }
       });
@@ -7575,7 +7784,8 @@
       window.postMessage({
         source: 'SHIGUANG_APP',
         type: 'SHIGUANG_APP_READY',
-        knownUrls: getKnownUrlList()
+        knownUrls: getKnownUrlList(),
+        folders: getSyncedFolderList()
       }, '*');
     }
 

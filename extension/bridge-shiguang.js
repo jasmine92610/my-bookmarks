@@ -27,7 +27,8 @@
         type: 'SHIGUANG_EXT_IMPORT',
         requestId,
         items: batch.items || [],
-        autoSyncCloud: Boolean(batch.autoSyncCloud)
+        autoSyncCloud: Boolean(batch.autoSyncCloud),
+        autoCategorize: batch.autoCategorize !== false
       }, '*');
     });
   }
@@ -63,18 +64,28 @@
     }
   }
 
+  function syncAppMetadata(data) {
+    if (Array.isArray(data.knownUrls)) {
+      chrome.runtime.sendMessage({
+        type: 'SYNC_KNOWN_URLS',
+        knownUrls: data.knownUrls
+      }).catch(() => {});
+    }
+    if (Array.isArray(data.folders)) {
+      chrome.runtime.sendMessage({
+        type: 'SYNC_APP_FOLDERS',
+        folders: data.folders
+      }).catch(() => {});
+    }
+  }
+
   // 監聽來自拾光書籤頁面（index.html）的回應
   window.addEventListener('message', (ev) => {
     if (ev.source !== window || !ev.data || ev.data.source !== 'SHIGUANG_APP') return;
     const { type, requestId } = ev.data;
 
     if (type === 'SHIGUANG_APP_READY' || type === 'SHIGUANG_APP_PONG') {
-      if (Array.isArray(ev.data.knownUrls)) {
-        chrome.runtime.sendMessage({
-          type: 'SYNC_KNOWN_URLS',
-          knownUrls: ev.data.knownUrls
-        }).catch(() => {});
-      }
+      syncAppMetadata(ev.data);
       if (type === 'SHIGUANG_APP_READY') {
         consumePendingBatchIfAny();
       }
@@ -82,18 +93,15 @@
     }
 
     if (type === 'SHIGUANG_APP_IMPORT_RESULT') {
-      if (Array.isArray(ev.data.knownUrls)) {
-        chrome.runtime.sendMessage({
-          type: 'SYNC_KNOWN_URLS',
-          knownUrls: ev.data.knownUrls
-        }).catch(() => {});
-      }
+      syncAppMetadata(ev.data);
       const resolver = pendingResolvers.get(requestId);
       if (resolver) {
         pendingResolvers.delete(requestId);
         resolver({
           ok: true,
           added: ev.data.added || 0,
+          categorized: ev.data.categorized || 0,
+          uncategorized: ev.data.uncategorized || 0,
           skipped: ev.data.skipped || 0,
           total: ev.data.total || 0
         });

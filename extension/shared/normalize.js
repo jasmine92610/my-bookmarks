@@ -245,7 +245,7 @@
       content,
       url,
       author,
-      folderId: null,
+      folderId: raw.folderId || null,
       tags: tags.slice(0, 8),
       note: String(raw.note || '').trim(),
       likes: parseLikesCount(raw.likes),
@@ -254,27 +254,47 @@
       mediaType,
       postDate,
       createdAt,
+      _topicTag: String(raw._topicTag || '').trim(),
       _canonicalUrl: canonicalUrl(url),
       _source: raw._source || 'dom'
     };
   }
 
-  // 合併同一 URL 的網路層與 DOM 層資料（保留資訊較豐富的一方）
+  // 合併同一 URL 的網路層與 DOM 層資料（網路層結構化內文優先，避免被 DOM 雜訊覆蓋）
   function mergeBookmarkItems(existing, incoming) {
     if (!existing) return incoming;
     if (!incoming) return existing;
 
+    const exNet = existing._source === 'network';
+    const inNet = incoming._source === 'network';
+
     const preferIncomingUrl =
       (incoming.url.includes('xsec_token=') && !existing.url.includes('xsec_token=')) ||
-      (incoming._source === 'network' && existing._source !== 'network' && incoming.url.length >= existing.url.length);
+      (inNet && !exNet && incoming.url.length >= existing.url.length);
 
-    const content = incoming.content.length > existing.content.length ? incoming.content : existing.content;
-    const title = (incoming._source === 'network' && incoming.title && incoming.title !== '未命名收藏')
-      ? (incoming.title.length >= existing.title.length || existing.title === '未命名收藏' ? incoming.title : existing.title)
-      : (existing.title && existing.title !== '未命名收藏' ? existing.title : incoming.title);
+    let content = existing.content;
+    if (inNet && !exNet) {
+      content = incoming.content || existing.content;
+    } else if (exNet && !inNet) {
+      content = existing.content || incoming.content;
+    } else {
+      content = incoming.content.length > existing.content.length ? incoming.content : existing.content;
+    }
+
+    let rawTitle = existing.title;
+    if (inNet && !exNet && incoming.title && incoming.title !== '未命名收藏') {
+      rawTitle = incoming.title;
+    } else if (exNet && !inNet && existing.title && existing.title !== '未命名收藏') {
+      rawTitle = existing.title;
+    } else if (!existing.title || existing.title === '未命名收藏') {
+      rawTitle = incoming.title;
+    } else if (incoming.title && incoming.title !== '未命名收藏' && incoming.content.length > existing.content.length) {
+      rawTitle = incoming.title;
+    }
+
     const author = incoming.author || existing.author;
     const likes = Math.max(existing.likes || 0, incoming.likes || 0);
-    const postDate = (incoming._source === 'network' && incoming.postDate)
+    const postDate = (inNet && incoming.postDate)
       ? incoming.postDate
       : (existing.postDate || incoming.postDate);
 
@@ -288,12 +308,14 @@
     });
 
     const note = incoming.note || existing.note || '';
-    const mediaType = incoming._source === 'network' ? (incoming.mediaType || existing.mediaType) : (existing.mediaType || incoming.mediaType);
+    const topicTag = (inNet && incoming._topicTag) ? incoming._topicTag : (existing._topicTag || incoming._topicTag || '');
+    const mediaType = inNet ? (incoming.mediaType || existing.mediaType) : (existing.mediaType || incoming.mediaType);
+    const finalUrl = preferIncomingUrl ? incoming.url : existing.url;
 
     return {
       ...existing,
-      url: preferIncomingUrl ? incoming.url : existing.url,
-      title: buildTitle(title, content, preferIncomingUrl ? incoming.url : existing.url),
+      url: finalUrl,
+      title: buildTitle(rawTitle, content, finalUrl),
       content,
       author,
       likes,
@@ -301,13 +323,14 @@
       tags: tags.slice(0, 8),
       note,
       mediaType,
-      _source: existing._source === 'network' || incoming._source === 'network' ? 'network' : 'dom'
+      _topicTag: topicTag,
+      _source: exNet || inNet ? 'network' : 'dom'
     };
   }
 
   function buildExportPayload(items) {
     const cleanBookmarks = items.map(item => {
-      const { _canonicalUrl, _source, ...rest } = item;
+      const { _canonicalUrl, _source, _topicTag, ...rest } = item;
       return rest;
     });
     const usedCustomKeys = new Set(

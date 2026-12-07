@@ -9,6 +9,7 @@ const N = self.ShiguangNormalize;
 const DEFAULT_SETTINGS = {
   appUrl: N.DEFAULT_APP_URL,
   autoSyncCloud: false,
+  autoCategorize: true,
   maxItems: 150,
   incremental: true
 };
@@ -110,7 +111,7 @@ async function ensureBridgeInjected(tabId) {
   }
 }
 
-async function importItemsToShiguang(rawItems) {
+async function importItemsToShiguang(rawItems, opts = {}) {
   const items = (rawItems || [])
     .map(it => (it._canonicalUrl ? it : N.normalizeBookmarkItem(it)))
     .filter(Boolean);
@@ -118,11 +119,16 @@ async function importItemsToShiguang(rawItems) {
 
   const settings = await getSettings();
   const appUrl = settings.appUrl || N.DEFAULT_APP_URL;
+  const autoCategorize = typeof opts.autoCategorize === 'boolean'
+    ? opts.autoCategorize
+    : (settings.autoCategorize !== false);
 
   const batch = {
     batchId: `sg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     createdAt: Date.now(),
     autoSyncCloud: Boolean(settings.autoSyncCloud),
+    autoCategorize,
+    // 保留 _topicTag 供網頁端自動歸類資料夾使用（index.html 不會把它寫進書籤內文）
     items: items.map(({ _canonicalUrl, _source, ...clean }) => clean)
   };
 
@@ -189,8 +195,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
+  if (msg.type === 'SYNC_APP_FOLDERS') {
+    const folders = Array.isArray(msg.folders) ? msg.folders : [];
+    chrome.storage.local.set({ appFolders: folders }).then(() => sendResponse({ ok: true }));
+    return true;
+  }
+
   if (msg.type === 'BRIDGE_IMPORT_COMPLETED') {
-    // 匯入完成後記錄最近結果供 popup 顯示
     chrome.storage.local.set({
       lastImportResult: { ...msg.result, at: Date.now() }
     }).then(() => sendResponse({ ok: true }));
@@ -200,7 +211,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === 'GET_STATE') {
     Promise.all([
       getSettings(),
-      chrome.storage.local.get(['stagedItems', 'knownUrls', 'lastImportResult'])
+      chrome.storage.local.get(['stagedItems', 'knownUrls', 'appFolders', 'lastImportResult'])
     ]).then(([settings, store]) => {
       const stagedItems = Array.isArray(store.stagedItems) ? store.stagedItems : [];
       updateBadge(stagedItems.length);
@@ -208,6 +219,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         settings,
         stagedItems,
         knownCount: Array.isArray(store.knownUrls) ? store.knownUrls.length : 0,
+        appFolders: Array.isArray(store.appFolders) ? store.appFolders : [],
         lastImportResult: store.lastImportResult || null
       });
     });
@@ -234,7 +246,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const store = await chrome.storage.local.get(['stagedItems']);
         items = store.stagedItems || [];
       }
-      const res = await importItemsToShiguang(items);
+      const res = await importItemsToShiguang(items, {
+        autoCategorize: msg.autoCategorize
+      });
       if (res.ok && msg.clearAfterImport) {
         await chrome.storage.local.set({ stagedItems: [] });
         updateBadge(0);
@@ -251,19 +265,27 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         sendResponse({ ok: false, error: '此分頁無法收藏（僅支援 http/https 網頁）' });
         return;
       }
+      const isManualUnfiled = msg.folderChoice === '__unfiled__';
+      const explicitFolderId = (msg.folderChoice && msg.folderChoice !== '__auto__' && !isManualUnfiled)
+        ? msg.folderChoice
+        : null;
+
       const item = N.normalizeBookmarkItem({
         url: tab.url,
         title: msg.title || tab.title || '',
         content: msg.content || '',
         note: msg.note || '',
         tags: msg.tags || [],
+        folderId: explicitFolderId,
         _source: 'clip'
       });
       if (!item) {
         sendResponse({ ok: false, error: '網址格式無效' });
         return;
       }
-      const res = await importItemsToShiguang([item]);
+      const res = await importItemsToShiguang([item], {
+        autoCategorize: !isManualUnfiled
+      });
       sendResponse(res);
     })();
     return true;

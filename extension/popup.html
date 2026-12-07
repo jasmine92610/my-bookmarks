@@ -141,11 +141,16 @@
         </div>
 
         <div class="import-actions">
+          <label class="toggle-row import-opt-row" title="匯入時依標題、內文、標籤與既有收藏自動比對並歸入對應資料夾">
+            <span>匯入時自動辨識放入對應資料夾</span>
+            <input id="chkAutoCategorize" type="checkbox" checked />
+          </label>
           <button id="btnImportShiguang" class="btn btn-primary btn-block" disabled>
             一鍵匯入拾光書籤
           </button>
           <div class="btn-row">
-            <button id="btnDownloadJson" class="btn btn-secondary flex-1" disabled>下載 JSON 備份</button>
+            <button id="btnDownloadXlsx" class="btn btn-apricot flex-1" disabled>下載 XLSX</button>
+            <button id="btnDownloadJson" class="btn btn-secondary flex-1" disabled>下載 JSON</button>
             <button id="btnClearStaged" class="btn btn-ghost" disabled>清空</button>
           </div>
         </div>
@@ -168,6 +173,13 @@
           <input id="clipUrl" type="url" readonly class="readonly-input" />
         </label>
         <label class="field">
+          <span class="field-label">所屬資料夾</span>
+          <select id="clipFolderSelect">
+            <option value="__auto__">✨ 自動辨識資料夾</option>
+            <option value="__unfiled__">先放流浪收藏（未分類）</option>
+          </select>
+        </label>
+        <label class="field">
           <span class="field-label">標籤（以逗號分隔，選填）</span>
           <input id="clipTags" type="text" placeholder="例如：靈感, 設計, 待讀" />
         </label>
@@ -181,6 +193,7 @@
   </div>
 
   <script src="shared/normalize.js"></script>
+  <script src="shared/xlsx-writer.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
