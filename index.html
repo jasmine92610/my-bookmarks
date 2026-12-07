@@ -7441,6 +7441,144 @@
       });
     }
 
+    /* =========================================================
+       Chrome 擴充功能「拾光書籤收集器」一鍵匯入橋接
+    ========================================================= */
+    function initExtensionBridge() {
+      const EXT_CUSTOM_PLATFORMS = {
+        custom_x: { key: 'custom_x', label: 'X', icon: 'ti:brand-x', keywords: ['x.com', 'twitter.com'] },
+        custom_xiaohongshu: { key: 'custom_xiaohongshu', label: '小紅書', icon: 'ti:book', keywords: ['xiaohongshu.com', 'xhslink.com'] }
+      };
+
+      function extCanonicalKey(raw) {
+        const base = canonicalUrl(raw);
+        if (!base) return '';
+        try {
+          const u = new URL('https://' + base);
+          const host = u.hostname === 'threads.net' ? 'threads.com'
+            : (u.hostname === 'twitter.com' ? 'x.com' : u.hostname);
+          const params = new URLSearchParams(u.search);
+          if (host.includes('xiaohongshu.com')) {
+            params.delete('xsec_token');
+            params.delete('xsec_source');
+          }
+          params.delete('s');
+          params.delete('t');
+          const qs = params.toString();
+          return `${host}${u.pathname}${qs ? '?' + qs : ''}`;
+        } catch {
+          return base;
+        }
+      }
+
+      function getKnownUrlList() {
+        return [...new Set(state.bookmarks.map(b => extCanonicalKey(b.url)).filter(Boolean))];
+      }
+
+      function resolveOrCreateExtPlatform(rawPlatform, url) {
+        const def = EXT_CUSTOM_PLATFORMS[rawPlatform];
+        if (!def) return rawPlatform || detectPlatform(url);
+
+        // 若使用者已建立同網域的自訂平台，優先沿用既有的 key，避免重複建平台
+        const existing = (state.customPlatforms || []).find(cp =>
+          cp.key === def.key ||
+          (Array.isArray(cp.keywords) && cp.keywords.some(kw => def.keywords.includes(String(kw).toLowerCase())))
+        );
+        if (existing) return existing.key;
+
+        state.customPlatforms.push({
+          ...def,
+          badgeClass: 'bg-milkteaSoft text-ink',
+          builtin: false
+        });
+        state.platformOrder = normalizePlatformOrder([...state.platformOrder, def.key], state.customPlatforms);
+        return def.key;
+      }
+
+      window.addEventListener('message', (ev) => {
+        if (ev.source !== window || !ev.data || ev.data.source !== 'SHIGUANG_EXT_BRIDGE') return;
+
+        if (ev.data.type === 'SHIGUANG_EXT_PING') {
+          window.postMessage({
+            source: 'SHIGUANG_APP',
+            type: 'SHIGUANG_APP_PONG',
+            knownUrls: getKnownUrlList()
+          }, '*');
+          return;
+        }
+
+        if (ev.data.type === 'SHIGUANG_EXT_IMPORT') {
+          const incoming = Array.isArray(ev.data.items) ? ev.data.items : [];
+          const existingSet = new Set(getKnownUrlList());
+          let added = 0;
+          let skipped = 0;
+
+          incoming.forEach((raw, idx) => {
+            const url = normalizeUrl(raw?.url || '');
+            if (!url) return;
+            const cKey = extCanonicalKey(url);
+            if (cKey && existingSet.has(cKey)) {
+              skipped++;
+              return;
+            }
+            if (cKey) existingSet.add(cKey);
+
+            const platform = resolveOrCreateExtPlatform(raw.platform, url);
+            const content = String(raw.content || '').trim();
+            const now = Date.now() - idx;
+            const bm = {
+              id: generateId('bm') + idx,
+              title: String(raw.title || '').trim() || (content ? content.slice(0, 48) + (content.length > 48 ? '…' : '') : extractDomain(url)),
+              content,
+              url,
+              author: String(raw.author || '').trim().replace(/^@+/, ''),
+              folderId: null,
+              tags: Array.isArray(raw.tags) ? [...new Set(raw.tags.map(cleanSingleTag).filter(Boolean))].slice(0, 8) : [],
+              note: String(raw.note || '').trim(),
+              likes: parseLikesCount(raw.likes || 0),
+              starred: Boolean(raw.starred),
+              platform,
+              mediaType: raw.mediaType || detectMediaType(url, platform, content),
+              postDate: toTimestamp(raw.postDate) || now,
+              createdAt: now
+            };
+            state.bookmarks.unshift(bm);
+            added++;
+          });
+
+          if (added > 0) {
+            saveData();
+            if (!state.isLoginScreenOpen) {
+              renderAll();
+            }
+            showToast(`擴充功能匯入完成！新增 ${added} 筆至流浪收藏${skipped > 0 ? `（略過 ${skipped} 筆重複）` : ''}`);
+            if (ev.data.autoSyncCloud && isSyncConfigured()) {
+              syncUploadToCloud();
+            }
+          } else {
+            showToast(`擴充功能傳送的 ${skipped} 筆收藏皆已存在`, 'info');
+          }
+
+          window.postMessage({
+            source: 'SHIGUANG_APP',
+            type: 'SHIGUANG_APP_IMPORT_RESULT',
+            requestId: ev.data.requestId,
+            added,
+            skipped,
+            total: state.bookmarks.length,
+            knownUrls: getKnownUrlList()
+          }, '*');
+        }
+      });
+
+      // 通知橋接腳本網頁已準備就緒，可消化待匯入佇列
+      window.postMessage({
+        source: 'SHIGUANG_APP',
+        type: 'SHIGUANG_APP_READY',
+        knownUrls: getKnownUrlList()
+      }, '*');
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       initTheme();
       initSidebarCollapse();
@@ -7450,6 +7588,7 @@
       initTouchPillDrag();
       loadData();
       initAuthGate();
+      initExtensionBridge();
 
       // 視窗尺寸或側欄寬度變動時，同步更新平台列漸層捲軸與 Bento 格局
       window.addEventListener('resize', () => {
