@@ -64,7 +64,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="style.css?v=20261206b" />
+  <link rel="stylesheet" href="style.css?v=20261206c" />
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sageSoft selection:text-ink">
 
@@ -630,7 +630,7 @@
     <div class="modal-enter bg-paper border-2 border-sandBorder rounded-3xl shadow-xl w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-dashed border-sandBorder flex items-center justify-between bg-sand/40">
         <h3 id="syncModalHeaderTitle" class="font-display font-bold text-lg text-ink flex items-center gap-2">
-          <span>☁️</span> 雲端空間狀態
+          <i class="ti ti-cloud text-sage text-lg leading-none"></i><span>雲端狀態</span>
         </h3>
         <button onclick="closeModal('syncModal')" class="p-1.5 rounded-xl text-inkLight hover:bg-sand hover:text-ink">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -645,37 +645,34 @@
             <span id="syncModalDot" class="relative inline-flex rounded-full h-3 w-3 bg-sandBorder"></span>
           </span>
           <div class="space-y-1 min-w-0">
-            <div id="syncModalStatusTitle" class="text-sm font-bold text-ink">尚未登入雲端空間</div>
+            <div id="syncModalStatusTitle" class="text-sm font-bold text-ink">尚未登入雲端</div>
             <div id="syncModalLastSync" class="text-[11px] font-medium text-sage hidden"></div>
-            <div id="syncModalStatusDesc" class="text-inkLight leading-relaxed">登入 Google Apps Script 雲端空間後，即可跨裝置同步書籤與資料夾。</div>
+            <div id="syncModalStatusDesc" class="text-inkLight leading-relaxed">登入 Google Apps Script 後，即可跨裝置同步書籤與資料夾。</div>
           </div>
         </div>
 
-        <!-- 已連線操作區（完全不含網址與密碼欄位） -->
+        <!-- 已連線操作區 -->
         <div id="syncModalConnectedActions" class="hidden space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button type="button" id="modalUploadBtn" onclick="syncUploadToCloud()" class="sketch-btn bg-sageSoft hover:bg-sage/20 text-ink py-3 px-3 rounded-2xl text-xs font-semibold flex items-center justify-center gap-1.5">
-              <span class="sync-btn-icon">⬆️</span><span>立即上傳至雲端</span>
+              <i class="ti ti-cloud-upload text-sm text-sage leading-none"></i><span>立即上傳</span>
             </button>
             <button type="button" id="modalDownloadBtn" onclick="syncDownloadFromCloud()" class="sketch-btn bg-apricotSoft hover:bg-apricot/20 text-ink py-3 px-3 rounded-2xl text-xs font-semibold flex items-center justify-center gap-1.5">
-              <span class="sync-btn-icon">⬇️</span><span>從雲端下載更新</span>
+              <i class="ti ti-cloud-download text-sm text-apricotDark leading-none"></i><span>從雲端下載</span>
             </button>
           </div>
-          <p class="text-[11px] text-inkLight leading-relaxed bg-paper border border-dashed border-sandBorder rounded-xl px-3 py-2">
-            🔒 為避免敏感資訊外露，登入後不再顯示 Apps Script 網址與通關密碼。若需更換連線設定，請點擊下方「登出並解除綁定」後重新登入。
-          </p>
         </div>
 
         <!-- 本機離線模式操作區 -->
         <div id="syncModalLocalActions" class="hidden space-y-2.5">
           <button type="button" onclick="openLoginPageFromApp()" class="sketch-btn-primary w-full py-3 px-4 rounded-2xl text-sm font-semibold flex items-center justify-center gap-2">
-            <span>🔐</span><span>前往雲端登入並驗證同步</span>
+            <i class="ti ti-lock-open text-base leading-none"></i><span>前往雲端登入</span>
           </button>
         </div>
 
         <div class="pt-3 flex items-center justify-between gap-2 border-t border-dashed border-sandBorder">
-          <button type="button" id="syncModalLogoutBtn" onclick="confirmLogoutCloud()" class="hidden text-xs font-semibold text-berry px-3 py-2 rounded-xl bg-berrySoft/70 hover:bg-berrySoft transition-colors flex items-center gap-1">
-            <span>🚪</span><span>登出並解除綁定</span>
+          <button type="button" id="syncModalLogoutBtn" onclick="confirmLogoutCloud()" class="hidden text-xs font-semibold text-berry px-3.5 py-2 rounded-xl bg-berrySoft/70 hover:bg-berrySoft transition-colors flex items-center gap-1.5">
+            <i class="ti ti-logout text-sm leading-none"></i><span>登出</span>
           </button>
           <span id="syncModalFooterSpacer" class="text-[11px] text-inkLight">本機資料仍安全保留</span>
           <button type="button" onclick="closeModal('syncModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-inkLight hover:bg-sand">關閉</button>
@@ -696,8 +693,7 @@
         <div class="flex items-center gap-1.5">
           <!-- 精選星號切換鈕（含 Like Burst 爆開動畫） -->
           <button type="button" id="bmStarToggleBtn" onclick="toggleModalStar()" class="like-burst-btn w-9 h-9 rounded-xl flex items-center justify-center transition-colors text-inkLight/60 hover:text-apricotDark hover:bg-sand" title="加入精選星號">
-            <span class="lb-ring" aria-hidden="true"></span>
-            <span class="lb-dot" style="--r:0deg" aria-hidden="true"></span><span class="lb-dot" style="--r:45deg" aria-hidden="true"></span><span class="lb-dot" style="--r:90deg" aria-hidden="true"></span><span class="lb-dot" style="--r:135deg" aria-hidden="true"></span><span class="lb-dot" style="--r:180deg" aria-hidden="true"></span><span class="lb-dot" style="--r:225deg" aria-hidden="true"></span><span class="lb-dot" style="--r:270deg" aria-hidden="true"></span><span class="lb-dot" style="--r:315deg" aria-hidden="true"></span>
+            <span class="lb-dot" style="--tx:26px;--ty:0px" aria-hidden="true"></span><span class="lb-dot" style="--tx:18px;--ty:18px" aria-hidden="true"></span><span class="lb-dot" style="--tx:0px;--ty:26px" aria-hidden="true"></span><span class="lb-dot" style="--tx:-18px;--ty:18px" aria-hidden="true"></span><span class="lb-dot" style="--tx:-26px;--ty:0px" aria-hidden="true"></span><span class="lb-dot" style="--tx:-18px;--ty:-18px" aria-hidden="true"></span><span class="lb-dot" style="--tx:0px;--ty:-26px" aria-hidden="true"></span><span class="lb-dot" style="--tx:18px;--ty:-18px" aria-hidden="true"></span>
             <span class="lb-icon"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z"/></svg></span>
           </button>
           <button onclick="closeModal('bookmarkModal')" class="p-1.5 rounded-xl text-inkLight hover:bg-sand hover:text-ink" title="關閉">
@@ -2079,7 +2075,22 @@
     const ICON_STAR_FILLED_SVG = '<svg class="w-[16px] h-[16px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.243 7.34l-6.38 .925l-.113 .023a1 1 0 0 0 -.44 1.684l4.622 4.499l-1.09 6.355l-.013 .11a1 1 0 0 0 1.464 .944l5.706 -3l5.693 3l.1 .046a1 1 0 0 0 1.352 -1.1l-1.091 -6.355l4.624 -4.5l.078 -.085a1 1 0 0 0 -.633 -1.62l-6.38 -.926l-2.852 -5.78a1 1 0 0 0 -1.794 0l-2.853 5.78z"/></svg>';
     const ICON_HEART_OUTLINE_SVG = '<svg class="w-[13px] h-[13px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"/></svg>';
     const ICON_HEART_FILLED_SVG = '<svg class="w-[13px] h-[13px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.979 3.074a6 6 0 0 1 4.988 1.425l.037 .033l.034 -.03a6 6 0 0 1 4.733 -1.44l.246 .036a6 6 0 0 1 3.364 10.008l-.18 .185l-.048 .041l-7.45 7.379a1 1 0 0 1 -1.313 .082l-.094 -.082l-7.493 -7.422a6 6 0 0 1 3.176 -10.215z"/></svg>';
-    const LB_BURST_LAYERS_HTML = '<span class="lb-ring" aria-hidden="true"></span><span class="lb-dot" style="--r:0deg" aria-hidden="true"></span><span class="lb-dot" style="--r:45deg" aria-hidden="true"></span><span class="lb-dot" style="--r:90deg" aria-hidden="true"></span><span class="lb-dot" style="--r:135deg" aria-hidden="true"></span><span class="lb-dot" style="--r:180deg" aria-hidden="true"></span><span class="lb-dot" style="--r:225deg" aria-hidden="true"></span><span class="lb-dot" style="--r:270deg" aria-hidden="true"></span><span class="lb-dot" style="--r:315deg" aria-hidden="true"></span>';
+    const LB_BURST_LAYERS_HTML = '<span class="lb-dot" style="--tx:24px;--ty:0px" aria-hidden="true"></span><span class="lb-dot" style="--tx:17px;--ty:17px" aria-hidden="true"></span><span class="lb-dot" style="--tx:0px;--ty:24px" aria-hidden="true"></span><span class="lb-dot" style="--tx:-17px;--ty:17px" aria-hidden="true"></span><span class="lb-dot" style="--tx:-24px;--ty:0px" aria-hidden="true"></span><span class="lb-dot" style="--tx:-17px;--ty:-17px" aria-hidden="true"></span><span class="lb-dot" style="--tx:0px;--ty:-24px" aria-hidden="true"></span><span class="lb-dot" style="--tx:17px;--ty:-17px" aria-hidden="true"></span>';
+
+    const PLATFORM_ICON_SVGS = {
+      all: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18"/><path d="M12.5 3a17 17 0 0 1 0 18"/></svg>',
+      threads: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7.5c-1.333 -3 -3.667 -4.5 -7 -4.5c-5 0 -8 2.5 -8 9s3.5 9 8 9s7 -3 7 -5s-1 -5 -7 -5c-2.5 0 -3 1.25 -3 2.5c0 1.5 1 2.5 2.5 2.5c2.5 0 3.5 -1.5 3.5 -5s-2 -4 -3 -4s-1.833 .333 -2.5 1"/></svg>',
+      youtube: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9l5 3l-5 3z"/></svg>',
+      instagram: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3"/><path d="M16.5 7.5v.01"/></svg>',
+      facebook: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v4h3v7h4v-7h3l1 -4h-4v-2a1 1 0 0 1 1 -1h3v-4h-3a5 5 0 0 0 -5 5v2h-3"/></svg>',
+      shopping: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.331 8h11.339a2 2 0 0 1 1.977 2.304l-1.255 8.152a3 3 0 0 1 -2.966 2.544h-6.852a3 3 0 0 1 -2.965 -2.544l-1.255 -8.152a2 2 0 0 1 1.977 -2.304z"/><path d="M9 11v-5a3 3 0 0 1 6 0v5"/></svg>',
+      web: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/></svg>'
+    };
+
+    function renderPlatformIcon(p) {
+      if (p && PLATFORM_ICON_SVGS[p.key]) return PLATFORM_ICON_SVGS[p.key];
+      return `<span>${escapeHtml((p && p.icon) || '🔗')}</span>`;
+    }
 
     // 側邊欄只顯示主資料夾（子資料夾點進主資料夾才顯示）；前 5 名顯眼方塊＋純拖曳排序（附六點手把）
     function renderFolderTree() {
@@ -2454,7 +2465,7 @@
         return `
           <label class="sortable-pill shrink-0" ${dragAttrs} title="${isAll ? '顯示全部平台' : '點擊篩選・長按或拖曳調整順序'}">
             <input type="radio" name="platformFilter" value="${escapeHtml(p.key)}" ${active ? 'checked' : ''} onchange="selectPlatform('${escapeHtml(p.key)}')" />
-            <span><span>${escapeHtml(p.icon)}</span><span>${escapeHtml(p.label)}</span><span class="opacity-70 text-[11px]">${cnt}</span></span>
+            <span>${renderPlatformIcon(p)}<span>${escapeHtml(p.label)}</span><span class="opacity-70 text-[11px]">${cnt}</span></span>
           </label>
         `;
       }).join('');
@@ -3598,7 +3609,7 @@
             <div class="card-source-header">
               <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
                 ${state.batchSelectMode ? `<input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleSelectItem('${bm.id}')" class="w-4 h-4 accent-[#6B8E78] cursor-pointer mr-0.5 shrink-0" />` : ''}
-                <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${pInfo.badgeClass}">${escapeHtml(pInfo.icon)} ${escapeHtml(pInfo.label)}</span>
+                <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${pInfo.badgeClass}">${renderPlatformIcon(pInfo)} ${escapeHtml(pInfo.label)}</span>
                 ${bm.author ? `
                   <button type="button" onclick="event.stopPropagation(); quickSearch('@${escapeHtml(bm.author)}')" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-paper/85 border border-sandBorder/70 text-ink hover:bg-milkteaSoft truncate max-w-[130px]">@${escapeHtml(bm.author)}</button>
                 ` : (faviconUrl ? `
@@ -3688,7 +3699,7 @@
         <article class="sketch-card rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${isChecked ? 'ring-2 ring-sage bg-sageSoft/20' : ''}" ${state.batchSelectMode ? `onclick="toggleSelectItem('${bm.id}')"` : ''}>
           <div class="flex items-center gap-2 flex-wrap min-w-0 flex-1">
             ${state.batchSelectMode ? `<input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleSelectItem('${bm.id}')" class="w-4 h-4 accent-[#6B8E78] cursor-pointer" />` : ''}
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${pInfo.badgeClass}">${escapeHtml(pInfo.icon)}</span>
+            <span class="inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${pInfo.badgeClass}">${renderPlatformIcon(pInfo)}</span>
             ${renderFolderBadge(bm.folderId)}
             ${safeUrl
               ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="font-bold text-sm text-ink hover:text-sage truncate max-w-md">${escapeHtml(bm.title)}</a>`
@@ -5614,8 +5625,8 @@
       if (modalDotPing) modalDotPing.classList.toggle('hidden', !configured);
 
       if (configured) {
-        if (modalHeaderTitle) modalHeaderTitle.innerHTML = '<span>☁️</span> 雲端空間已連線';
-        if (modalTitle) modalTitle.textContent = '已安全連線至 Google 試算表';
+        if (modalHeaderTitle) modalHeaderTitle.innerHTML = '<i class="ti ti-cloud text-sage text-lg leading-none"></i><span>雲端已連線</span>';
+        if (modalTitle) modalTitle.textContent = '已連線至 Google 試算表';
         if (modalLastSync) {
           modalLastSync.textContent = state.syncConfig.lastSyncAt
             ? `上次${state.syncConfig.lastSyncAction === 'download' ? '下載' : '上傳'}時間：${formatDateTime(state.syncConfig.lastSyncAt)}`
@@ -5628,7 +5639,7 @@
         if (logoutBtn) logoutBtn.classList.remove('hidden');
         if (footerSpacer) footerSpacer.classList.add('hidden');
       } else {
-        if (modalHeaderTitle) modalHeaderTitle.innerHTML = '<span>💻</span> 本機離線模式';
+        if (modalHeaderTitle) modalHeaderTitle.innerHTML = '<i class="ti ti-device-laptop text-sage text-lg leading-none"></i><span>本機離線模式</span>';
         if (modalTitle) modalTitle.textContent = '目前僅儲存於此瀏覽器';
         if (modalLastSync) modalLastSync.classList.add('hidden');
         if (modalDesc) modalDesc.textContent = '尚未綁定雲端試算表，前往登入頁驗證 Apps Script 網址與密碼後即可啟用跨裝置同步。';
@@ -6775,18 +6786,51 @@
     /* =========================================================
        12. 雜項互動與通用彈窗
     ========================================================= */
-    function toggleStar(id) {
+    function toggleStar(id, btnEl) {
       const bm = state.bookmarks.find(b => b.id === id);
       if (!bm) return;
       bm.starred = !bm.starred;
-      clearTimeout(justStarredTimer);
-      justStarredId = bm.starred ? id : null;
-      if (justStarredId) {
-        justStarredTimer = setTimeout(() => {
-          justStarredId = null;
-        }, 620);
+      saveData();
+
+      // 若目前就在精選星號頁面，直接重繪以移除取消星號的項目
+      if (state.activeView === 'starred') {
+        renderAll();
+        return;
       }
-      saveData(); renderAll();
+
+      // 原地更新按鈕與卡片星號狀態，避免整頁重建 DOM 造成粒子動畫卡頓
+      const countEl = document.getElementById('count-starred');
+      if (countEl) {
+        countEl.textContent = String(state.bookmarks.filter(b => b.starred).length);
+      }
+      if (btnEl) {
+        const iconWrap = btnEl.querySelector('.lb-icon');
+        if (iconWrap) iconWrap.innerHTML = bm.starred ? ICON_STAR_FILLED_SVG : ICON_STAR_OUTLINE_SVG;
+        btnEl.className = `like-burst-btn w-8 h-8 rounded-full flex items-center justify-center transition-colors ${bm.starred ? 'text-apricotDark bg-apricotSoft' : 'text-inkLight hover:text-apricotDark hover:bg-sand'}`;
+        btnEl.title = bm.starred ? '取消精選' : '加入精選';
+        if (bm.starred) {
+          void btnEl.offsetWidth;
+          btnEl.classList.add('on');
+        }
+
+        const card = btnEl.closest('.bm-card-wrap');
+        if (card) {
+          const badgeGroup = card.querySelector('.card-source-header > div:last-child');
+          if (badgeGroup) {
+            const oldStatic = badgeGroup.querySelector('.card-static-star');
+            if (oldStatic) oldStatic.remove();
+            if (bm.starred) {
+              const span = document.createElement('span');
+              span.className = 'card-static-star like-burst-btn pointer-events-none text-apricotDark leading-none on';
+              span.title = '已精選';
+              span.innerHTML = `${LB_BURST_LAYERS_HTML}<span class="lb-icon">${ICON_STAR_FILLED_SVG}</span>`;
+              badgeGroup.appendChild(span);
+            }
+          }
+        }
+      } else {
+        renderAll();
+      }
     }
 
     function toggleCardHeart(id, btnEl) {
