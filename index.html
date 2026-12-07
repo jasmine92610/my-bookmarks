@@ -247,7 +247,7 @@
               </span>
             </button>
 
-            <!-- 彈出選單（內含雲端連線狀態、上下傳、登入，以及隱藏的匯出／還原 JSON） -->
+            <!-- 彈出選單（雲端連線狀態、上下傳、登入） -->
             <div id="headerSyncPopover" class="header-sync-popover hidden absolute right-0 top-full mt-2 w-72 z-40 rounded-2xl bg-paper border-[1.5px] border-sandBorder p-3 space-y-2.5">
               <!-- 連線狀態摘要（點擊可開啟完整設定／登出彈窗） -->
               <button type="button" onclick="closeHeaderSyncPopover(); openSyncModal();" class="w-full flex items-center justify-between gap-2 text-left group p-1.5 -m-1 rounded-xl hover:bg-sand/60 transition-colors">
@@ -282,15 +282,44 @@
                   <i class="ti ti-login text-sm leading-none"></i><span>前往雲端登入</span>
                 </button>
               </div>
+            </div>
+          </div>
 
-              <!-- 本機 JSON 備份（收納於此處） -->
+          <!-- 右上角：獨立「匯入」功能選單（批次貼上、匯入檔案、本機 JSON 備份／還原） -->
+          <div id="headerImportMenuWrap" class="relative shrink-0">
+            <button id="headerImportBtn" type="button" onclick="toggleHeaderImportPopover()" class="sketch-btn bg-white text-ink h-10 px-2.5 sm:px-3 rounded-2xl flex items-center justify-center gap-1.5 text-xs font-semibold shrink-0" title="匯入與本機備份" aria-label="匯入與本機備份" aria-expanded="false" aria-controls="headerImportPopover">
+              <i class="ti ti-file-import text-[18px] text-sage leading-none"></i>
+              <span class="hidden sm:inline">匯入</span>
+            </button>
+
+            <div id="headerImportPopover" class="header-sync-popover hidden absolute right-0 top-full mt-2 w-64 z-40 rounded-2xl bg-paper border-[1.5px] border-sandBorder p-3 space-y-2.5">
+              <!-- 匯入收藏（批次貼上／匯入檔案） -->
+              <div class="space-y-1">
+                <div class="text-[10px] font-semibold tracking-wider text-inkLight px-1">匯入收藏</div>
+                <button type="button" onclick="closeHeaderImportPopover(); openBatchModal();" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-ink hover:bg-sand/80 transition-colors text-left">
+                  <span class="w-7 h-7 rounded-lg bg-sageSoft text-sage flex items-center justify-center shrink-0"><i class="ti ti-clipboard-list text-base leading-none"></i></span>
+                  <span class="min-w-0">
+                    <span class="block font-semibold">批次貼上</span>
+                    <span class="block text-[10px] text-inkLight">一次貼入多筆網址或文字</span>
+                  </span>
+                </button>
+                <button type="button" onclick="closeHeaderImportPopover(); openExcelModal();" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-ink hover:bg-sand/80 transition-colors text-left">
+                  <span class="w-7 h-7 rounded-lg bg-apricotSoft text-apricotDark flex items-center justify-center shrink-0"><i class="ti ti-file-spreadsheet text-base leading-none"></i></span>
+                  <span class="min-w-0">
+                    <span class="block font-semibold">匯入檔案</span>
+                    <span class="block text-[10px] text-inkLight">支援 HTML 書籤、Excel / CSV</span>
+                  </span>
+                </button>
+              </div>
+
+              <!-- 本機 JSON 備份 -->
               <div class="pt-2 border-t border-dashed border-sandBorder space-y-1.5">
-                <div class="text-[10px] font-semibold tracking-wider text-inkLight px-0.5">本機 JSON 備份</div>
+                <div class="text-[10px] font-semibold tracking-wider text-inkLight px-1">本機 JSON 備份</div>
                 <div class="grid grid-cols-2 gap-1.5">
-                  <button type="button" onclick="closeHeaderSyncPopover(); exportJsonBackup();" class="sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
+                  <button type="button" onclick="closeHeaderImportPopover(); exportJsonBackup();" class="sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
                     <i class="ti ti-download text-sm text-sage leading-none"></i><span>匯出 JSON</span>
                   </button>
-                  <button type="button" onclick="closeHeaderSyncPopover(); triggerJsonImport();" class="sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
+                  <button type="button" onclick="closeHeaderImportPopover(); triggerJsonImport();" class="sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
                     <i class="ti ti-upload text-sm text-apricotDark leading-none"></i><span>還原 JSON</span>
                   </button>
                 </div>
@@ -993,40 +1022,15 @@
     </div>
   </div>
 
-  <!-- 右下角浮動選單半透明遮罩 -->
-  <div id="fabBackdrop" class="fab-backdrop" onclick="closeSpeedDial()" aria-hidden="true"></div>
-
-  <!-- 右下角浮動展開選單（Speed Dial FAB） -->
-  <div id="speedDialFab" class="speed-dial hidden" role="region" aria-label="快速新增與匯入選單">
-    <div id="fabActionsMenu" class="fab-actions" aria-hidden="true">
-      <!-- --i: 0（最下方，離拇指最近：整合匯入 HTML / Excel / CSV） -->
-      <button type="button" class="fab-action-item" style="--i: 0" onclick="triggerSpeedDialAction(openExcelModal)">
-        <span class="fab-action-label">匯入檔案</span>
-        <span class="fab-action-circle fab-action-circle--apricot"><i class="ti ti-file-import text-[20px] leading-none"></i></span>
-      </button>
-
-      <!-- --i: 1 -->
-      <button type="button" class="fab-action-item" style="--i: 1" onclick="triggerSpeedDialAction(openBatchModal)">
-        <span class="fab-action-label">批次貼上</span>
-        <span class="fab-action-circle fab-action-circle--surface"><i class="ti ti-clipboard-list text-[20px] leading-none"></i></span>
-      </button>
-
-      <!-- --i: 2（最上方：新增收藏） -->
-      <button type="button" class="fab-action-item" style="--i: 2" onclick="triggerSpeedDialAction(openBookmarkModal)">
-        <span class="fab-action-label">新增收藏</span>
-        <span class="fab-action-circle fab-action-circle--sage"><i class="ti ti-bookmark-plus text-[20px] leading-none"></i></span>
-      </button>
-    </div>
-
+  <!-- 右下角浮動按鈕（直接開啟新增收藏） -->
+  <div id="speedDialFab" class="speed-dial hidden" role="region" aria-label="新增收藏">
     <button
       type="button"
       id="fabMainBtn"
       class="sketch-btn-primary fab-main-btn"
-      onclick="toggleSpeedDial()"
-      aria-expanded="false"
-      aria-controls="fabActionsMenu"
-      aria-label="展開快速新增與匯入選單"
-      title="新增收藏與匯入工具"
+      onclick="openBookmarkModal()"
+      aria-label="新增收藏"
+      title="新增收藏"
     >
       <svg class="fab-plus-icon" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
@@ -1057,8 +1061,8 @@
     ];
 
     const PLATFORM_PRESET_EMOJIS = [
-      '🎵', '📕', '📌', '📰', '🎧', '🎮', '📝', '💬',
-      '📷', '🎬', '🛍️', '💼', '🎨', '✈️', '✨', '🌐'
+      '▶️', '🛒', '🎵', '📕', '📌', '📰', '🎧', '🎮',
+      '📝', '💬', '📷', '🎬', '🛍️', '💼', '🎨', '🌐'
     ];
 
     // 精選手帳配色（底色 + 字色）
@@ -1077,14 +1081,13 @@
     const BUILTIN_PLATFORMS = {
       all:       { key: 'all',       label: '全部平台', icon: '🌐', badgeClass: 'bg-sand text-ink', builtin: true },
       threads:   { key: 'threads',   label: 'Threads', icon: '🧵', badgeClass: 'bg-milkteaSoft text-ink', builtin: true },
-      youtube:   { key: 'youtube',   label: 'YouTube', icon: '▶️', badgeClass: 'bg-berrySoft text-berry', builtin: true },
       instagram: { key: 'instagram', label: 'Instagram', icon: '📷', badgeClass: 'bg-[#F9EAF3] dark:bg-[#3A2834] text-[#A8437C] dark:text-[#E895C2]', builtin: true },
       facebook:  { key: 'facebook',  label: 'Facebook', icon: '📘', badgeClass: 'bg-[#E9F0FA] dark:bg-[#253142] text-[#3562A6] dark:text-[#8FB5EE]', builtin: true },
-      shopping:  { key: 'shopping',  label: '購物', icon: '🛒', badgeClass: 'bg-apricotSoft text-apricotDark', builtin: true },
+      x:         { key: 'x',         label: 'X', icon: '𝕏', badgeClass: 'bg-sand text-ink', builtin: true },
       web:       { key: 'web',       label: '網頁', icon: '🔗', badgeClass: 'bg-sageSoft text-sage', builtin: true }
     };
 
-    const DEFAULT_PLATFORM_ORDER = ['threads', 'youtube', 'instagram', 'facebook', 'shopping', 'web'];
+    const DEFAULT_PLATFORM_ORDER = ['threads', 'instagram', 'facebook', 'x', 'web'];
 
     // 媒體類型定義
     const MEDIA_TYPES = [
@@ -1594,19 +1597,18 @@
         }
       }
       if (l.includes('threads.net') || l.includes('threads.com')) return 'threads';
-      if (l.includes('youtube.com') || l.includes('youtu.be')) return 'youtube';
       if (l.includes('instagram.com') || l.includes('instagr.am')) return 'instagram';
       if (l.includes('facebook.com') || l.includes('fb.com') || l.includes('fb.watch')) return 'facebook';
-      if (/(shopee\.tw|momoshop\.com|pchome\.com|pinkoi\.com|ruten\.com|amazon\.|books\.com\.tw|coupang\.com)/.test(l)) return 'shopping';
+      if (l.includes('x.com') || l.includes('twitter.com')) return 'x';
       return 'web';
     }
 
     function detectMediaType(url, platform, content = '') {
       const l = String(url || '').toLowerCase();
-      if (platform === 'youtube' || l.includes('tiktok.com') || l.includes('vimeo.com') || l.includes('/reel/')) return 'video';
-      if (platform === 'shopping') return 'shopping';
+      if (l.includes('youtube.com') || l.includes('youtu.be') || l.includes('tiktok.com') || l.includes('vimeo.com') || l.includes('/reel/')) return 'video';
+      if (/(shopee\.tw|momoshop\.com|pchome\.com|pinkoi\.com|ruten\.com|amazon\.|books\.com\.tw|coupang\.com)/.test(l)) return 'shopping';
       if (platform === 'instagram' || l.includes('pinterest.') || l.includes('behance.net') || l.includes('dribbble.com')) return 'image';
-      if (platform === 'threads' || platform === 'facebook' || l.includes('x.com') || l.includes('twitter.com')) return 'social';
+      if (platform === 'threads' || platform === 'facebook' || platform === 'x' || l.includes('x.com') || l.includes('twitter.com')) return 'social';
       if (String(content || '').length > 160) return 'social';
       return 'article';
     }
@@ -2088,6 +2090,7 @@
       youtube: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9l5 3l-5 3z"/></svg>',
       instagram: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3"/><path d="M16.5 7.5v.01"/></svg>',
       facebook: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v4h3v7h4v-7h3l1 -4h-4v-2a1 1 0 0 1 1 -1h3v-4h-3a5 5 0 0 0 -5 5v2h-3"/></svg>',
+      x: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l11.733 16h4.267l-11.733 -16z"/><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/></svg>',
       shopping: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.331 8h11.339a2 2 0 0 1 1.977 2.304l-1.255 8.152a3 3 0 0 1 -2.966 2.544h-6.852a3 3 0 0 1 -2.965 -2.544l-1.255 -8.152a2 2 0 0 1 1.977 -2.304z"/><path d="M9 11v-5a3 3 0 0 1 6 0v5"/></svg>',
       web: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/></svg>'
     };
@@ -2538,8 +2541,9 @@
        5.1 新增／管理自訂平台視窗
     ========================================================= */
     const PLATFORM_ICON_CHOICES = [
+      { value: 'ti:brand-youtube', label: 'YouTube' },
+      { value: 'ti:shopping-bag', label: '購物' },
       { value: 'ti:brand-tiktok', label: 'TikTok' },
-      { value: 'ti:brand-x', label: 'X / Twitter' },
       { value: 'ti:brand-pinterest', label: 'Pinterest' },
       { value: 'ti:brand-reddit', label: 'Reddit' },
       { value: 'ti:brand-discord', label: 'Discord' },
@@ -2549,7 +2553,6 @@
       { value: 'ti:brand-twitch', label: 'Twitch' },
       { value: 'ti:brand-telegram', label: 'Telegram' },
       { value: 'ti:book', label: '閱讀' },
-      { value: 'ti:news', label: '新聞' },
       { value: 'ti:headphones', label: '音訊' },
       { value: 'ti:device-gamepad-2', label: '遊戲' },
       { value: 'ti:palette', label: '設計' },
@@ -3278,10 +3281,12 @@
         `;
 
         const childrenHtml = children.length > 0 ? `
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
             ${children.map(sub => {
               const descIds = getDescendantFolderIds(sub.id);
-              const cnt = state.bookmarks.filter(b => descIds.has(b.folderId)).length;
+              const subBookmarks = state.bookmarks.filter(b => descIds.has(b.folderId));
+              const cnt = subBookmarks.length;
+              const grandSubCnt = getChildFolders(sub.id).length;
               return `
                 <div data-folder-drag-id="${sub.id}"
                      draggable="true"
@@ -3291,19 +3296,30 @@
                      ondrop="handleFolderDrop(event, '${sub.id}')"
                      ondragend="handleFolderDragEnd(event)"
                      onclick="selectView('${sub.id}')"
-                     style="background-color:${escapeHtml(sub.bgColor)};color:${escapeHtml(sub.textColor)};"
-                     class="group relative rounded-2xl p-3 cursor-pointer border border-black/5 shadow-xs hover:scale-[1.02] transition-all select-none flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="text-xs opacity-30 group-hover:opacity-80 shrink-0">⠿</span>
-                    <span class="text-lg shrink-0">${escapeHtml(sub.emoji)}</span>
-                    <span class="font-bold text-xs truncate">${escapeHtml(sub.name)}</span>
+                     style="--folder-bg:${escapeHtml(sub.bgColor || '#E9F1EC')};--folder-text:${escapeHtml(sub.textColor || '#3D5A47')};"
+                     class="folder-coverflow-card subfolder-static-card is-active group select-none">
+                  <div class="folder-coverflow-tab">
+                    <span class="folder-coverflow-tab-label">${escapeHtml(sub.name)}</span>
                   </div>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <div class="hidden group-hover:flex items-center gap-0.5 bg-white/90 rounded-lg p-0.5">
-                      <button type="button" onclick="event.stopPropagation(); openFolderModal('${sub.id}')" class="p-1 rounded hover:bg-sand text-ink inline-flex items-center justify-center" title="編輯"><i class="ti ti-pencil text-xs leading-none"></i></button>
-                      <button type="button" onclick="event.stopPropagation(); confirmDeleteFolder('${sub.id}')" class="p-1 rounded hover:bg-berrySoft text-berry inline-flex items-center justify-center" title="刪除"><i class="ti ti-trash text-xs leading-none"></i></button>
+                  <div class="folder-coverflow-body">
+                    <div class="folder-coverflow-top">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="text-xs opacity-30 group-hover:opacity-80 shrink-0" title="拖曳調整排序">⠿</span>
+                        <span class="folder-coverflow-emoji">${escapeHtml(sub.emoji || '📁')}</span>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <div class="hidden group-hover:flex items-center gap-0.5 bg-white/90 rounded-lg p-0.5 shadow-xs">
+                          <button type="button" onclick="event.stopPropagation(); openFolderModal('${sub.id}')" class="p-0.5 rounded hover:bg-sand text-ink inline-flex items-center justify-center" title="編輯"><i class="ti ti-pencil text-xs leading-none"></i></button>
+                          <button type="button" onclick="event.stopPropagation(); confirmDeleteFolder('${sub.id}')" class="p-0.5 rounded hover:bg-berrySoft text-berry inline-flex items-center justify-center" title="刪除"><i class="ti ti-trash text-xs leading-none"></i></button>
+                        </div>
+                        <span class="folder-coverflow-badge">${cnt} 則</span>
+                      </div>
                     </div>
-                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/80 text-ink">${cnt}</span>
+                    <div class="folder-coverflow-title">${escapeHtml(sub.name)}</div>
+                    <div class="folder-coverflow-footer">
+                      <span>${grandSubCnt > 0 ? `含 ${grandSubCnt} 個子資料夾` : '子資料夾'}</span>
+                      <span class="folder-coverflow-enter-hint">點擊進入 →</span>
+                    </div>
                   </div>
                 </div>
               `;
@@ -3579,10 +3595,9 @@
     function getPlatformCardTint(pKey) {
       const map = {
         threads:   { light: 'rgba(184, 159, 130, 0.24)', dark: 'rgba(162, 142, 118, 0.24)' },
-        youtube:   { light: 'rgba(201, 112, 112, 0.22)', dark: 'rgba(222, 132, 132, 0.22)' },
         instagram: { light: 'rgba(214, 128, 178, 0.22)', dark: 'rgba(232, 149, 194, 0.22)' },
         facebook:  { light: 'rgba(104, 148, 214, 0.22)', dark: 'rgba(143, 181, 238, 0.22)' },
-        shopping:  { light: 'rgba(230, 169, 114, 0.26)', dark: 'rgba(229, 181, 103, 0.24)' },
+        x:         { light: 'rgba(61, 53, 46, 0.14)',    dark: 'rgba(234, 228, 220, 0.14)' },
         web:       { light: 'rgba(107, 142, 120, 0.22)', dark: 'rgba(130, 168, 144, 0.22)' }
       };
       return map[pKey] || { light: 'rgba(184, 159, 130, 0.2)', dark: 'rgba(162, 142, 118, 0.2)' };
@@ -7082,6 +7097,7 @@
       const btn = document.getElementById('headerSyncBtn');
       if (!popover) return;
       const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : popover.classList.contains('hidden');
+      if (shouldOpen) closeHeaderImportPopover();
       popover.classList.toggle('hidden', !shouldOpen);
       if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
       if (shouldOpen) renderSyncUI();
@@ -7091,9 +7107,24 @@
       toggleHeaderSyncPopover(false);
     }
 
+    function toggleHeaderImportPopover(forceOpen) {
+      const popover = document.getElementById('headerImportPopover');
+      const btn = document.getElementById('headerImportBtn');
+      if (!popover) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : popover.classList.contains('hidden');
+      if (shouldOpen) closeHeaderSyncPopover();
+      popover.classList.toggle('hidden', !shouldOpen);
+      if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+    }
+
+    function closeHeaderImportPopover() {
+      toggleHeaderImportPopover(false);
+    }
+
     function openMobileSidebar() {
       closeSpeedDial();
       closeHeaderSyncPopover();
+      closeHeaderImportPopover();
       document.getElementById('sidebar').classList.remove('-translate-x-full');
       document.getElementById('mobileOverlay').classList.remove('hidden');
     }
@@ -7396,6 +7427,7 @@
       if (e.key === 'Escape') {
         closeSpeedDial();
         closeHeaderSyncPopover();
+        closeHeaderImportPopover();
         ALL_MODAL_IDS.forEach(closeModal);
         if (state.declutter.folderPickerOpen) toggleDeclutterFolderPicker(false);
         closeMobileSidebar();
@@ -7814,10 +7846,13 @@
         });
       }
 
-      // 點擊外部自動關閉右上角雲端選單與手機版卡片毛玻璃工具列
+      // 點擊外部自動關閉右上角雲端選單、匯入選單與手機版卡片毛玻璃工具列
       document.addEventListener('click', (e) => {
         if (!e.target.closest('#headerSyncMenuWrap')) {
           closeHeaderSyncPopover();
+        }
+        if (!e.target.closest('#headerImportMenuWrap')) {
+          closeHeaderImportPopover();
         }
         if (!e.target.closest('.bm-card-wrap')) {
           document.querySelectorAll('.bm-card-wrap.touch-toolbar-open').forEach(c => {

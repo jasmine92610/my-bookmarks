@@ -2356,4 +2356,39 @@ html.dark .uvr05-mc--tag {
   transform-origin: center center;
 }
 
+/* =========================================================
+   子資料夾靜態方塊（沿用主頁實體資料夾頁籤樣式，無輪播）
+========================================================= */
+.folder-coverflow-card.subfolder-static-card {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 100%;
+  height: auto;
+  min-height: 126px;
+  transform: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+  pointer-events: auto;
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.folder-coverflow-card.subfolder-static-card:hover {
+  transform: translateY(-2px) !important;
+}
+
+.folder-coverflow-card.subfolder-static-card .folder-coverflow-body {
+  padding: 0.75rem 0.85rem 0.7rem;
+}
+
+.folder-coverflow-card.subfolder-static-card .folder-coverflow-emoji {
+  font-size: 1.5rem;
+}
+
+.folder-coverflow-card.subfolder-static-card .folder-coverflow-title {
+  font-size: 0.9rem;
+  margin-top: 0.35rem;
+}
+
+
 
