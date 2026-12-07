@@ -64,7 +64,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="style.css?v=20261206e" />
+  <link rel="stylesheet" href="style.css?v=20261207a" />
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sageSoft selection:text-ink">
 
@@ -3297,7 +3297,7 @@
                      ondragend="handleFolderDragEnd(event)"
                      onclick="selectView('${sub.id}')"
                      style="--folder-bg:${escapeHtml(sub.bgColor || '#E9F1EC')};--folder-text:${escapeHtml(sub.textColor || '#3D5A47')};"
-                     class="folder-coverflow-card subfolder-static-card is-active group select-none">
+                     class="subfolder-tab-card flex flex-col group select-none">
                   <div class="folder-coverflow-tab">
                     <span class="folder-coverflow-tab-label">${escapeHtml(sub.name)}</span>
                   </div>
