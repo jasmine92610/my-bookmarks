@@ -640,8 +640,8 @@ html.dark .fab-backdrop {
 
 .speed-dial {
   position: fixed;
-  right: max(2rem, calc((100vw - 1520px) / 4 + 16px - 1.75rem));
-  bottom: 2.5rem;
+  right: max(1.75rem, calc((100vw - 1520px) / 6 - 10px));
+  bottom: 2.25rem;
   z-index: 45;
   display: flex;
   flex-direction: column;
