@@ -7143,8 +7143,8 @@
     function computeFlipDelta(fromRect, toRect) {
       const dx = (fromRect.left + fromRect.width / 2) - (toRect.left + toRect.width / 2);
       const dy = (fromRect.top + fromRect.height / 2) - (toRect.top + toRect.height / 2);
-      const sx = Math.max(0.12, Math.min(0.92, fromRect.width / Math.max(1, toRect.width)));
-      const sy = Math.max(0.12, Math.min(0.92, fromRect.height / Math.max(1, toRect.height)));
+      const sx = Math.max(0.2, Math.min(0.94, fromRect.width / Math.max(1, toRect.width)));
+      const sy = Math.max(0.2, Math.min(0.94, fromRect.height / Math.max(1, toRect.height)));
       return { dx, dy, sx, sy };
     }
 
@@ -7182,25 +7182,25 @@
         }
 
         if (!reduceMotion) {
-          el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
+          el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
 
           const lastRect = panel.getBoundingClientRect();
           if (trigger && trigger.rect && lastRect.width > 0 && lastRect.height > 0) {
             const { dx, dy, sx, sy } = computeFlipDelta(trigger.rect, lastRect);
             panel._flipAnim = panel.animate(
               [
-                { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0.15 },
+                { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0.35 },
                 { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 }
               ],
-              { duration: 560, easing: 'cubic-bezier(0.22, 1.14, 0.32, 1)' }
+              { duration: 430, easing: 'cubic-bezier(0.22, 1.18, 0.36, 1)' }
             );
           } else {
             panel._flipAnim = panel.animate(
               [
-                { transform: 'translate3d(0, 24px, 0) scale(0.86)', opacity: 0 },
+                { transform: 'translate3d(0, 18px, 0) scale(0.9)', opacity: 0 },
                 { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 }
               ],
-              { duration: 480, easing: 'cubic-bezier(0.22, 1.14, 0.32, 1)' }
+              { duration: 360, easing: 'cubic-bezier(0.22, 1.18, 0.36, 1)' }
             );
           }
 
@@ -7209,10 +7209,10 @@
           if (bodyEl) {
             bodyEl.animate(
               [
-                { opacity: 0, transform: 'translateY(10px)' },
+                { opacity: 0, transform: 'translateY(8px)' },
                 { opacity: 1, transform: 'translateY(0)' }
               ],
-              { duration: 280, delay: 120, easing: 'ease-out', fill: 'backwards' }
+              { duration: 220, delay: 90, easing: 'ease-out', fill: 'backwards' }
             );
           }
         }
@@ -7290,7 +7290,7 @@
       }
 
       const currentRect = panel.getBoundingClientRect();
-      el._closeAnim = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-in', fill: 'forwards' });
+      el._closeAnim = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 230, easing: 'ease-in', fill: 'forwards' });
 
       if (targetRect && currentRect.width > 0 && currentRect.height > 0) {
         const { dx, dy, sx, sy } = computeFlipDelta(targetRect, currentRect);
@@ -7299,15 +7299,15 @@
             { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
             { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, opacity: 0 }
           ],
-          { duration: 340, easing: 'cubic-bezier(0.32, 0, 0.2, 1)', fill: 'forwards' }
+          { duration: 260, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }
         );
       } else {
         panel._flipAnim = panel.animate(
           [
             { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
-            { transform: 'translate3d(0, 18px, 0) scale(0.9)', opacity: 0 }
+            { transform: 'translate3d(0, 14px, 0) scale(0.92)', opacity: 0 }
           ],
-          { duration: 280, easing: 'ease-in', fill: 'forwards' }
+          { duration: 220, easing: 'ease-in', fill: 'forwards' }
         );
       }
 
@@ -7316,7 +7316,7 @@
       };
       el._closeTimer = setTimeout(() => {
         if (el._closing) finishClose();
-      }, 420);
+      }, 320);
     }
     function showConfirmModal({ title, message, confirmText = '確定', danger = false, onConfirm, customActions = null }) {
       document.getElementById('confirmTitle').textContent = title;
