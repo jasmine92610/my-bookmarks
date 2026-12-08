@@ -312,17 +312,20 @@
                 </button>
               </div>
 
-              <!-- 本機 JSON 備份 -->
+              <!-- 匯出與本機備份 -->
               <div class="pt-2 border-t border-dashed border-sandBorder space-y-1.5">
-                <div class="text-[10px] font-semibold tracking-wider text-inkLight px-1">本機 JSON 備份</div>
+                <div class="text-[10px] font-semibold tracking-wider text-inkLight px-1">匯出與本機備份</div>
                 <div class="grid grid-cols-2 gap-1.5">
                   <button type="button" onclick="closeHeaderImportPopover(); exportJsonBackup();" class="sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
                     <i class="ti ti-download text-sm text-sage leading-none"></i><span>匯出 JSON</span>
                   </button>
-                  <button type="button" onclick="closeHeaderImportPopover(); triggerJsonImport();" class="sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
-                    <i class="ti ti-upload text-sm text-apricotDark leading-none"></i><span>還原 JSON</span>
+                  <button type="button" onclick="closeHeaderImportPopover(); exportXlsxBackup();" class="sketch-btn bg-white text-ink text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
+                    <i class="ti ti-file-spreadsheet text-sm text-sage leading-none"></i><span>匯出 XLSX</span>
                   </button>
                 </div>
+                <button type="button" onclick="closeHeaderImportPopover(); triggerJsonImport();" class="sketch-btn bg-white text-ink w-full text-xs font-medium py-1.5 px-2 rounded-xl flex items-center justify-center gap-1.5">
+                  <i class="ti ti-upload text-sm text-apricotDark leading-none"></i><span>還原 JSON 備份</span>
+                </button>
               </div>
             </div>
           </div>
@@ -573,7 +576,7 @@
     <div class="modal-enter bg-paper border-2 border-sandBorder rounded-3xl shadow-xl w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-dashed border-sandBorder flex items-center justify-between bg-sand/40">
         <h3 id="folderModalTitle" class="font-display font-bold text-lg text-ink">新增資料夾</h3>
-        <button onclick="closeModal('folderModal')" class="p-1.5 rounded-xl text-inkLight hover:bg-sand hover:text-ink">
+        <button type="button" onclick="requestCloseModal('folderModal')" class="p-1.5 rounded-xl text-inkLight hover:bg-sand hover:text-ink">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
@@ -628,7 +631,7 @@
         </div>
 
         <div class="pt-3 flex items-center justify-end gap-2 border-t border-dashed border-sandBorder">
-          <button type="button" onclick="closeModal('folderModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-inkLight hover:bg-sand">取消</button>
+          <button type="button" onclick="requestCloseModal('folderModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-inkLight hover:bg-sand">取消</button>
           <button type="submit" class="sketch-btn-primary px-5 py-2 rounded-xl text-sm font-medium">儲存資料夾</button>
         </div>
       </form>
@@ -725,7 +728,7 @@
             <span class="lb-dot" style="--tx:26px;--ty:0px" aria-hidden="true"></span><span class="lb-dot" style="--tx:18px;--ty:18px" aria-hidden="true"></span><span class="lb-dot" style="--tx:0px;--ty:26px" aria-hidden="true"></span><span class="lb-dot" style="--tx:-18px;--ty:18px" aria-hidden="true"></span><span class="lb-dot" style="--tx:-26px;--ty:0px" aria-hidden="true"></span><span class="lb-dot" style="--tx:-18px;--ty:-18px" aria-hidden="true"></span><span class="lb-dot" style="--tx:0px;--ty:-26px" aria-hidden="true"></span><span class="lb-dot" style="--tx:18px;--ty:-18px" aria-hidden="true"></span>
             <span class="lb-icon"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z"/></svg></span>
           </button>
-          <button onclick="closeModal('bookmarkModal')" class="p-1.5 rounded-xl text-inkLight hover:bg-sand hover:text-ink" title="關閉">
+          <button type="button" onclick="requestCloseModal('bookmarkModal')" class="p-1.5 rounded-xl text-inkLight hover:bg-sand hover:text-ink" title="關閉">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
@@ -845,7 +848,7 @@
             <i id="bmDeleteBtnIcon" class="ti ti-trash text-sm leading-none"></i><span id="bmDeleteBtnText">清空表單</span>
           </button>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="closeModal('bookmarkModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-inkLight hover:bg-sand">取消</button>
+            <button type="button" onclick="requestCloseModal('bookmarkModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-inkLight hover:bg-sand">取消</button>
             <button type="submit" class="sketch-btn-primary px-5 py-2 rounded-xl text-sm font-medium">儲存收藏</button>
           </div>
         </div>
@@ -898,7 +901,7 @@
     <div class="modal-enter bg-paper border-2 border-sandBorder rounded-3xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-dashed border-sandBorder flex items-center justify-between bg-sand/40">
         <h3 class="font-display font-bold text-lg text-ink flex items-center gap-2"><span>📋</span> 批次貼上網址</h3>
-        <button onclick="closeModal('batchModal')" class="p-1.5 rounded-xl text-inkLight hover:bg-sand hover:text-ink">
+        <button type="button" onclick="requestCloseModal('batchModal')" class="p-1.5 rounded-xl text-inkLight hover:bg-sand hover:text-ink">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
@@ -915,7 +918,7 @@
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2 border-t border-dashed border-sandBorder">
-          <button type="button" onclick="closeModal('batchModal')" class="px-4 py-2 rounded-xl text-sm text-inkLight hover:bg-sand">取消</button>
+          <button type="button" onclick="requestCloseModal('batchModal')" class="px-4 py-2 rounded-xl text-sm text-inkLight hover:bg-sand">取消</button>
           <button type="submit" class="sketch-btn-primary px-5 py-2 rounded-xl text-sm font-medium">開始匯入</button>
         </div>
       </form>
@@ -925,7 +928,7 @@
   <!-- ==========================================
        彈窗 7：通用確認對話框（取代原生 confirm）
   =========================================== -->
-  <div id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/35 backdrop-blur-[6px]">
+  <div id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-ink/35 backdrop-blur-[6px]">
     <div class="modal-enter bg-paper border border-sandBorder rounded-[28px] shadow-2xl w-full max-w-[360px] p-5 sm:p-6">
       <div class="flex items-center gap-3">
         <span id="confirmIcon" class="w-10 h-10 rounded-full bg-berrySoft text-berry flex items-center justify-center shrink-0">
@@ -947,7 +950,7 @@
         <h3 class="font-display font-bold text-lg text-ink flex items-center gap-2">
           <i class="ti ti-world text-sage text-lg leading-none"></i><span>新增與管理來源平台</span>
         </h3>
-        <button onclick="closeModal('platformModal')" class="p-1.5 rounded-xl text-inkLight hover:bg-sand hover:text-ink">
+        <button type="button" onclick="requestCloseModal('platformModal')" class="p-1.5 rounded-xl text-inkLight hover:bg-sand hover:text-ink">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
@@ -2625,6 +2628,7 @@
       document.getElementById('platformKeywordsInput').value = '';
       document.getElementById('platformSubmitBtn').textContent = '＋ 新增平台';
       document.getElementById('platformCancelEditBtn').classList.add('hidden');
+      if (typeof captureModalSnapshot === 'function') captureModalSnapshot('platformModal');
     }
 
     function editCustomPlatform(key) {
@@ -2636,6 +2640,7 @@
       document.getElementById('platformKeywordsInput').value = (cp.keywords || []).join(', ');
       document.getElementById('platformSubmitBtn').textContent = '儲存修改';
       document.getElementById('platformCancelEditBtn').classList.remove('hidden');
+      if (typeof captureModalSnapshot === 'function') captureModalSnapshot('platformModal');
       document.getElementById('platformNameInput').focus();
     }
 
@@ -2696,6 +2701,10 @@
       resetPlatformForm();
       renderCustomPlatformsManageList();
       renderAll();
+      if (_closeAfterSaveModalId === 'platformModal') {
+        _closeAfterSaveModalId = null;
+        closeModal('platformModal');
+      }
     }
 
     function confirmDeleteCustomPlatform(key) {
@@ -6413,6 +6422,7 @@
         syncModalStarUI(false);
         renderModalTags();
         setAutoDetectStatus('');
+        if (typeof captureModalSnapshot === 'function') captureModalSnapshot('bookmarkModal');
         showToast('已清空表單欄位', 'info');
       }
     }
@@ -6817,6 +6827,75 @@
       showToast('已下載 JSON 備份檔（不含同步密碼）');
     }
 
+    // 匯出 XLSX 試算表（欄位完全相容本系統 Excel 匯入）
+    function exportXlsxBackup() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Excel 匯出元件未載入，請稍後再試', 'error');
+        return;
+      }
+      if (!state.bookmarks || state.bookmarks.length === 0) {
+        showToast('目前沒有可匯出的收藏資料', 'info');
+        return;
+      }
+
+      const pMap = getAllPlatformsMap();
+      const formatFullDateTime = (ts) => {
+        const n = toTimestamp(ts);
+        if (!n) return '';
+        const d = new Date(n);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        return `${yyyy}/${mm}/${dd} ${hh}:${mi}`;
+      };
+
+      const rows = state.bookmarks.map((bm) => {
+        const pKey = (bm.platform && pMap[bm.platform]) ? bm.platform : detectPlatform(bm.url);
+        const pLabel = pMap[pKey]?.label || pKey || '網頁';
+        const folderPath = bm.folderId ? getFolderPathLabel(bm.folderId).replace(/\s*\/\s*/g, '/') : '';
+        return {
+          '標題': bm.title || '',
+          '貼文連結': bm.url || '',
+          '來源平台': pLabel,
+          '主題分類': folderPath === '未分類' ? '' : folderPath,
+          '二次分類': (bm.tags || []).join(', '),
+          '發文者': bm.author ? `@${bm.author}` : '',
+          '內文': bm.content || '',
+          '備註': bm.note || '',
+          '精選': bm.starred ? '★' : '',
+          '按讚數': Number(bm.likes || 0),
+          '貼文發布時間': formatFullDateTime(bm.postDate || bm.createdAt)
+        };
+      });
+
+      try {
+        const ws = XLSX.utils.json_to_sheet(rows);
+        ws['!cols'] = [
+          { wch: 30 }, // 標題
+          { wch: 42 }, // 貼文連結
+          { wch: 12 }, // 來源平台
+          { wch: 20 }, // 主題分類
+          { wch: 24 }, // 二次分類
+          { wch: 16 }, // 發文者
+          { wch: 48 }, // 內文
+          { wch: 28 }, // 備註
+          { wch: 6 },  // 精選
+          { wch: 10 }, // 按讚數
+          { wch: 18 }  // 貼文發布時間
+        ];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, '拾光書籤');
+        const filename = `拾光書籤匯出_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.xlsx`;
+        XLSX.writeFile(wb, filename);
+        showToast(`已下載 XLSX 檔案（共 ${rows.length} 筆收藏）`);
+      } catch (err) {
+        console.error('匯出 XLSX 失敗：', err);
+        showToast('匯出 XLSX 失敗，請稍後再試', 'error');
+      }
+    }
+
     function triggerJsonImport() { const i = document.getElementById('jsonImportInput'); i.value = ''; i.click(); }
     function handleJsonImportFile(ev) {
       const file = ev.target.files?.[0];
@@ -7133,9 +7212,136 @@
       document.getElementById('mobileOverlay').classList.add('hidden');
     }
     const ALL_MODAL_IDS = ['folderModal', 'duplicateModal', 'syncModal', 'bookmarkModal', 'excelModal', 'batchModal', 'confirmModal', 'platformModal'];
+    const EDITABLE_MODAL_IDS = ['bookmarkModal', 'folderModal', 'platformModal', 'batchModal'];
     const MODAL_FOCUSABLE_SEL = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
     const _modalFlipOrigins = new Map();
+    const _modalInitialSnapshots = new Map();
+    let _closeAfterSaveModalId = null;
     let _modalTriggerSnapshot = { el: null, rect: null, ts: 0 };
+
+    function getModalDraftSnapshot(id) {
+      if (id === 'bookmarkModal') {
+        return JSON.stringify({
+          id: document.getElementById('bmId')?.value || '',
+          url: (document.getElementById('bmUrl')?.value || '').trim(),
+          title: (document.getElementById('bmTitle')?.value || '').trim(),
+          folder: document.getElementById('bmFolder')?.value || '',
+          platform: document.getElementById('bmPlatform')?.value || '',
+          author: (document.getElementById('bmAuthor')?.value || '').trim(),
+          likes: (document.getElementById('bmLikes')?.value || '').trim(),
+          content: (document.getElementById('bmContent')?.value || '').trim(),
+          note: (document.getElementById('bmNote')?.value || '').trim(),
+          starred: document.getElementById('bmStarredValue')?.value || 'false',
+          tagInput: (document.getElementById('bmTagInput')?.value || '').trim(),
+          tags: state.modalTags || []
+        });
+      }
+      if (id === 'folderModal') {
+        return JSON.stringify({
+          id: document.getElementById('folderEditId')?.value || '',
+          name: (document.getElementById('folderNameInput')?.value || '').trim(),
+          parent: document.getElementById('folderParentSelect')?.value || '',
+          emoji: (document.getElementById('folderEmojiInput')?.value || '').trim(),
+          bg: document.getElementById('folderBgColorInput')?.value || '',
+          text: document.getElementById('folderTextColorInput')?.value || ''
+        });
+      }
+      if (id === 'platformModal') {
+        return JSON.stringify({
+          editKey: document.getElementById('platformEditKey')?.value || '',
+          icon: (document.getElementById('platformEmojiInput')?.value || '').trim(),
+          name: (document.getElementById('platformNameInput')?.value || '').trim(),
+          keywords: (document.getElementById('platformKeywordsInput')?.value || '').trim()
+        });
+      }
+      if (id === 'batchModal') {
+        return JSON.stringify({
+          urls: (document.getElementById('batchUrlsInput')?.value || '').trim(),
+          folder: document.getElementById('batchFolder')?.value || '',
+          tags: (document.getElementById('batchTags')?.value || '').trim()
+        });
+      }
+      return '';
+    }
+
+    function captureModalSnapshot(id) {
+      if (!EDITABLE_MODAL_IDS.includes(id)) return;
+      _modalInitialSnapshots.set(id, getModalDraftSnapshot(id));
+    }
+
+    function isModalDirty(id) {
+      if (!EDITABLE_MODAL_IDS.includes(id)) return false;
+      const initial = _modalInitialSnapshots.get(id);
+      if (typeof initial !== 'string') return false;
+      return getModalDraftSnapshot(id) !== initial;
+    }
+
+    function requestCloseModal(id) {
+      const el = document.getElementById(id);
+      if (!el || el.classList.contains('hidden') || el._closing) return;
+
+      if (!isModalDirty(id)) {
+        closeModal(id);
+        return;
+      }
+
+      const confirmEl = document.getElementById('confirmModal');
+      if (confirmEl && !confirmEl.classList.contains('hidden') && !confirmEl._closing) return;
+
+      const labelMap = {
+        bookmarkModal: '收藏內容',
+        folderModal: '資料夾設定',
+        platformModal: '平台設定',
+        batchModal: '批次貼上內容'
+      };
+      const saveBtnText = id === 'batchModal' ? '匯入並關閉' : '儲存並關閉';
+
+      showConfirmModal({
+        title: '尚未儲存變更',
+        message: `你還有尚未儲存的${labelMap[id] || '編輯內容'}，是否要先儲存再離開？`,
+        iconClass: 'w-10 h-10 rounded-full bg-apricotSoft text-apricotDark flex items-center justify-center shrink-0',
+        iconHtml: '<i class="ti ti-device-floppy text-lg leading-none"></i>',
+        stackedActions: true,
+        customActions: [
+          {
+            label: saveBtnText,
+            icon: 'ti-device-floppy',
+            className: 'sketch-btn-primary h-11 w-full rounded-full text-sm font-semibold active:scale-[0.97] transition-all inline-flex items-center justify-center gap-2',
+            onClick: () => {
+              closeModal('confirmModal');
+              const modal = document.getElementById(id);
+              const form = modal ? modal.querySelector('form') : null;
+              if (form) {
+                if (id === 'platformModal') _closeAfterSaveModalId = 'platformModal';
+                setTimeout(() => {
+                  if (typeof form.requestSubmit === 'function') form.requestSubmit();
+                  else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+                }, 40);
+              }
+            }
+          },
+          {
+            label: '放棄變更',
+            icon: 'ti-trash',
+            className: 'h-11 w-full rounded-full text-sm font-semibold bg-berrySoft text-berry hover:bg-berry hover:text-white active:scale-[0.97] transition-all inline-flex items-center justify-center gap-2',
+            onClick: () => {
+              _closeAfterSaveModalId = null;
+              closeModal('confirmModal');
+              closeModal(id);
+            }
+          },
+          {
+            label: '繼續編輯',
+            autofocus: true,
+            className: 'h-11 w-full rounded-full text-sm font-medium text-ink hover:bg-sand active:scale-[0.97] transition-all',
+            onClick: () => {
+              _closeAfterSaveModalId = null;
+              closeModal('confirmModal');
+            }
+          }
+        ]
+      });
+    }
 
     // 紀錄最近一次點擊／觸發的卡片或按鈕位置，供 FLIP 展開／收回定位
     document.addEventListener('pointerdown', (e) => {
@@ -7147,12 +7353,15 @@
       }
     }, true);
 
-    // 點擊彈窗半透明遮罩外部時關閉該彈窗
+    // 點擊彈窗半透明遮罩外部時關閉該彈窗（若編輯中有未儲存變更，先跳出確認）
     ALL_MODAL_IDS.forEach(id => {
       const modalEl = document.getElementById(id);
       if (modalEl) {
         modalEl.addEventListener('click', (e) => {
-          if (e.target === modalEl) closeModal(id);
+          if (e.target === modalEl) {
+            if (EDITABLE_MODAL_IDS.includes(id)) requestCloseModal(id);
+            else closeModal(id);
+          }
         });
       }
     });
@@ -7189,6 +7398,10 @@
       }
       try { el.getAnimations().forEach(a => a.cancel()); } catch {}
       el._closeAnim = null;
+
+      if (EDITABLE_MODAL_IDS.includes(id)) {
+        captureModalSnapshot(id);
+      }
 
       const previousFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
       const trigger = getActiveModalTriggerSnapshot();
@@ -7291,6 +7504,7 @@
           try { origin.previousFocus.focus({ preventScroll: true }); } catch {}
         }
         _modalFlipOrigins.delete(id);
+        _modalInitialSnapshots.delete(id);
       };
 
       if (reduceMotion || !panel) {
@@ -7349,24 +7563,32 @@
         if (el._closing) finishClose();
       }, 320);
     }
-    function showConfirmModal({ title, message, confirmText = '確定', danger = false, onConfirm, customActions = null }) {
+    function showConfirmModal({ title, message, confirmText = '確定', danger = false, onConfirm, customActions = null, iconClass = '', iconHtml = '', stackedActions = false }) {
       document.getElementById('confirmTitle').textContent = title;
       document.getElementById('confirmMessage').textContent = message;
       const icon = document.getElementById('confirmIcon');
-      icon.className = danger
+      icon.className = iconClass || (danger
         ? 'w-10 h-10 rounded-full bg-berrySoft text-berry flex items-center justify-center shrink-0'
-        : 'w-10 h-10 rounded-full bg-sageSoft text-sage flex items-center justify-center shrink-0';
-      icon.innerHTML = danger
+        : 'w-10 h-10 rounded-full bg-sageSoft text-sage flex items-center justify-center shrink-0');
+      icon.innerHTML = iconHtml || (danger
         ? '<i class="ti ti-trash text-lg leading-none"></i>'
-        : '<i class="ti ti-cloud text-lg leading-none"></i>';
+        : '<i class="ti ti-cloud text-lg leading-none"></i>');
 
       const actions = document.getElementById('confirmActions');
       actions.innerHTML = '';
       if (customActions) {
-        actions.className = 'mt-6 flex items-center justify-end gap-2 flex-wrap';
+        actions.className = stackedActions ? 'mt-6 flex flex-col gap-2' : 'mt-6 flex items-center justify-end gap-2 flex-wrap';
         customActions.forEach(a => {
           const b = document.createElement('button');
-          b.type = 'button'; b.className = a.className; b.textContent = a.label; b.onclick = a.onClick;
+          b.type = 'button';
+          b.className = a.className;
+          if (a.autofocus) b.setAttribute('data-autofocus', '');
+          if (a.icon) {
+            b.innerHTML = `<i class="ti ${escapeHtml(a.icon)} text-base leading-none"></i><span>${escapeHtml(a.label)}</span>`;
+          } else {
+            b.textContent = a.label;
+          }
+          b.onclick = a.onClick;
           actions.appendChild(b);
         });
       } else {
@@ -7428,7 +7650,18 @@
         closeSpeedDial();
         closeHeaderSyncPopover();
         closeHeaderImportPopover();
-        ALL_MODAL_IDS.forEach(closeModal);
+        const confirmEl = document.getElementById('confirmModal');
+        if (confirmEl && !confirmEl.classList.contains('hidden') && !confirmEl._closing) {
+          closeModal('confirmModal');
+          return;
+        }
+        ALL_MODAL_IDS.forEach(id => {
+          if (id === 'confirmModal') return;
+          const el = document.getElementById(id);
+          if (!el || el.classList.contains('hidden') || el._closing) return;
+          if (EDITABLE_MODAL_IDS.includes(id)) requestCloseModal(id);
+          else closeModal(id);
+        });
         if (state.declutter.folderPickerOpen) toggleDeclutterFolderPicker(false);
         closeMobileSidebar();
         return;
