@@ -822,15 +822,9 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-ink mb-1">發文者</label>
-            <input type="text" id="bmAuthor" placeholder="handle" class="w-full px-3 py-2 bg-white border border-sandBorder rounded-xl text-sm focus:outline-none focus:border-sage" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-ink mb-1">按讚數</label>
-            <input type="number" id="bmLikes" min="0" placeholder="0" class="w-full px-3 py-2 bg-white border border-sandBorder rounded-xl text-sm focus:outline-none focus:border-sage" />
-          </div>
+        <div>
+          <label class="block text-xs font-semibold text-ink mb-1">發文者</label>
+          <input type="text" id="bmAuthor" placeholder="handle" class="w-full px-3 py-2 bg-white border border-sandBorder rounded-xl text-sm focus:outline-none focus:border-sage" />
         </div>
 
         <div>
@@ -878,7 +872,7 @@
           <p class="text-xs text-inkLight">支援 .html、.htm、.xlsx、.xls、.csv（自動依格式匯入並去重）</p>
         </div>
         <div class="bg-sand/60 border border-sandBorder rounded-2xl p-3.5 text-xs text-inkLight leading-relaxed">
-          自動辨識欄位：<span class="text-ink font-medium">貼文連結、內文、發文者、主題分類、二次分類、備註、貼文發布時間、按讚數</span>；自動去重、去除多餘空白並合併「其它」→「其他」。
+          自動辨識欄位：<span class="text-ink font-medium">貼文連結、內文、發文者、主題分類、二次分類、備註、貼文發布時間</span>；自動去重、去除多餘空白並合併「其它」→「其他」。
         </div>
         <div class="space-y-2">
           <label class="flex items-center gap-2 text-xs text-ink cursor-pointer">
@@ -1000,28 +994,33 @@
     </div>
   </div>
 
-  <!-- 剪貼簿網址自動偵測浮動提示卡片 -->
-  <div id="clipboardPromptBanner" class="hidden fixed bottom-5 left-4 right-4 sm:left-auto sm:right-24 sm:w-[360px] z-40 sketch-card rounded-2xl p-3.5 space-y-2.5 transition-all" role="dialog" aria-live="polite" aria-label="偵測到剪貼簿網址">
-    <div class="flex items-start justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="w-8 h-8 rounded-xl bg-sageSoft text-sage border border-sage/30 flex items-center justify-center shrink-0">
-          <i class="ti ti-clipboard-check text-base leading-none"></i>
-        </span>
-        <div class="min-w-0">
-          <p class="text-xs font-bold text-ink leading-tight">偵測到剪貼簿有新網址</p>
-          <p id="clipboardPromptHost" class="text-[11px] text-inkLight truncate mt-0.5"></p>
+  <!-- 剪貼簿網址自動偵測置中提醒視窗 -->
+  <div id="clipboardPromptBanner" onclick="if (event.target === this) dismissClipboardPrompt()" class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-ink/40 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-live="polite" aria-label="偵測到剪貼簿網址">
+    <div onclick="event.stopPropagation()" class="sketch-card modal-enter rounded-3xl w-full max-w-md p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-2xl bg-sageSoft text-sage border border-sage/30 flex items-center justify-center shrink-0">
+            <i class="ti ti-clipboard-check text-xl leading-none"></i>
+          </span>
+          <div class="min-w-0">
+            <p class="font-display font-bold text-base text-ink leading-tight">偵測到剪貼簿有新網址</p>
+            <p id="clipboardPromptHost" class="text-xs text-inkLight truncate mt-0.5"></p>
+          </div>
+        </div>
+        <button type="button" onclick="dismissClipboardPrompt()" class="p-1.5 rounded-xl text-inkLight hover:text-ink hover:bg-sand transition-colors shrink-0" aria-label="關閉視窗">
+          <i class="ti ti-x text-base leading-none"></i>
+        </button>
+      </div>
+      <p id="clipboardPromptUrl" class="text-xs text-inkLight bg-sand/70 border border-sandBorder rounded-xl px-3 py-2 break-all max-h-24 overflow-y-auto select-all"></p>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <span class="text-[11px] text-inkLight">按 Esc 或點擊空白處可關閉</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="dismissClipboardPrompt()" class="sketch-btn bg-white text-inkLight hover:text-ink text-xs font-medium px-3.5 py-2 rounded-xl">略過</button>
+          <button type="button" onclick="acceptClipboardBookmark()" class="sketch-btn-primary text-xs font-semibold px-4 py-2 rounded-xl inline-flex items-center gap-1.5">
+            <i class="ti ti-plus text-xs leading-none"></i><span>帶入新增書籤</span>
+          </button>
         </div>
       </div>
-      <button type="button" onclick="dismissClipboardPrompt()" class="p-1 rounded-lg text-inkLight hover:text-ink hover:bg-sand transition-colors shrink-0" aria-label="略過此網址">
-        <i class="ti ti-x text-sm leading-none"></i>
-      </button>
-    </div>
-    <p id="clipboardPromptUrl" class="text-[11px] text-inkLight bg-sand/70 border border-sandBorder rounded-xl px-2.5 py-1.5 truncate select-all"></p>
-    <div class="flex items-center justify-end gap-2">
-      <button type="button" onclick="dismissClipboardPrompt()" class="sketch-btn bg-white text-inkLight hover:text-ink text-xs font-medium px-3 py-1.5 rounded-xl">略過</button>
-      <button type="button" onclick="acceptClipboardBookmark()" class="sketch-btn-primary text-xs font-semibold px-3.5 py-1.5 rounded-xl inline-flex items-center gap-1">
-        <i class="ti ti-plus text-xs leading-none"></i><span>帶入新增書籤</span>
-      </button>
     </div>
   </div>
 
@@ -1363,6 +1362,9 @@
       }
 
       loadSyncConfig();
+      if (isSyncConfigured() && !state.syncConfig.lastSyncSignature) {
+        markCloudSyncBaseline();
+      }
       loadRecentTags();
     }
 
@@ -1505,6 +1507,9 @@
         console.error('儲存失敗：', err);
         showToast('本機儲存空間不足，請先匯出 JSON 備份', 'error');
       }
+      if (typeof renderSyncUI === 'function' && document.getElementById('syncStatusSubtext')) {
+        renderSyncUI();
+      }
     }
 
     function loadSyncConfig() {
@@ -1516,7 +1521,8 @@
             scriptUrl: String(p.scriptUrl || p.url || '').trim(),
             secretKey: String(p.secretKey || ''),
             lastSyncAt: p.lastSyncAt || null,
-            lastSyncAction: p.lastSyncAction || ''
+            lastSyncAction: p.lastSyncAction || '',
+            lastSyncSignature: String(p.lastSyncSignature || '')
           };
         }
       } catch (err) {
@@ -1530,6 +1536,36 @@
       } catch (err) {
         console.error('儲存同步設定失敗：', err);
       }
+    }
+
+    function computeSyncDataSignature() {
+      const payload = JSON.stringify({
+        folders: state.folders || [],
+        bookmarks: state.bookmarks || [],
+        trash: state.trash || [],
+        customTagOrder: state.customTagOrder || [],
+        customPlatforms: state.customPlatforms || [],
+        platformOrder: state.platformOrder || []
+      });
+      let h1 = 0x811c9dc5;
+      let h2 = 0x9e3779b9;
+      for (let i = 0; i < payload.length; i++) {
+        const c = payload.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 0x01000193);
+        h2 = Math.imul(h2 ^ c, 0x85ebca6b);
+      }
+      return `${payload.length}:${(h1 >>> 0).toString(16)}:${(h2 >>> 0).toString(16)}`;
+    }
+
+    function markCloudSyncBaseline() {
+      state.syncConfig.lastSyncSignature = computeSyncDataSignature();
+      saveSyncConfig();
+    }
+
+    function hasUnuploadedCloudChanges() {
+      if (!isSyncConfigured()) return false;
+      if (!state.syncConfig.lastSyncSignature) return false;
+      return computeSyncDataSignature() !== state.syncConfig.lastSyncSignature;
     }
 
     /* =========================================================
@@ -3947,11 +3983,6 @@
           <div class="bm-card-footer relative z-[2]">
             <div class="flex items-center gap-2 shrink-0">
               <span>${formatDate(bm.postDate || bm.createdAt)}</span>
-              <button type="button" onclick="event.stopPropagation(); toggleCardHeart('${bm.id}', this)" class="like-burst-btn like-burst-btn--heart inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 transition-colors ${bm._userLiked ? 'text-berry bg-berrySoft font-semibold' : (bm.likes > 0 ? 'text-berry/85 hover:bg-berrySoft/60 font-medium' : 'text-inkLight/60 hover:text-berry hover:bg-berrySoft/50')}" title="${bm._userLiked ? '取消喜歡' : '喜歡 +1'}">
-                ${LB_BURST_LAYERS_HTML}
-                <span class="lb-icon">${(bm._userLiked || bm.likes > 0) ? ICON_HEART_FILLED_SVG : ICON_HEART_OUTLINE_SVG}</span>
-                <span class="lb-count tabular-nums text-[11px]">${bm.likes > 0 ? formatLikes(bm.likes) : '0'}</span>
-              </button>
             </div>
             ${tags.length > 0 ? `
               <div class="flex items-center justify-end gap-1 flex-wrap min-w-0">
@@ -3989,7 +4020,6 @@
           </div>
           <div class="flex items-center gap-2 shrink-0 text-xs text-inkLight self-end sm:self-auto">
             <span>${formatDate(bm.postDate || bm.createdAt)}</span>
-            ${bm.likes > 0 ? `<span class="text-berry inline-flex items-center gap-0.5">${ICON_HEART_FILLED_SVG}${formatLikes(bm.likes)}</span>` : ''}
             <button type="button" onclick="event.stopPropagation(); openBookmarkModal('${bm.id}')" class="p-1.5 rounded-lg text-inkLight hover:text-ink hover:bg-sand inline-flex items-center justify-center" title="編輯"><i class="ti ti-pencil text-sm leading-none"></i></button>
             <button type="button" onclick="event.stopPropagation(); confirmMoveBookmarkToTrash('${bm.id}')" class="p-1.5 rounded-lg text-inkLight hover:text-berry hover:bg-berrySoft inline-flex items-center justify-center" title="移至垃圾桶"><i class="ti ti-trash text-sm leading-none"></i></button>
           </div>
@@ -5535,11 +5565,15 @@
       if (hostEl) hostEl.textContent = hostText;
       if (urlEl) urlEl.textContent = url;
       banner.classList.remove('hidden');
+      banner.classList.add('flex');
     }
 
     function dismissClipboardPrompt() {
       const banner = document.getElementById('clipboardPromptBanner');
-      if (banner) banner.classList.add('hidden');
+      if (banner) {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }
       if (_detectedClipboardUrl) {
         rememberDismissedClipboardUrl(_detectedClipboardUrl);
       }
@@ -5549,7 +5583,10 @@
     function acceptClipboardBookmark() {
       const url = _detectedClipboardUrl;
       const banner = document.getElementById('clipboardPromptBanner');
-      if (banner) banner.classList.add('hidden');
+      if (banner) {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }
       if (!url) return;
       rememberDismissedClipboardUrl(url);
       _detectedClipboardUrl = '';
@@ -5565,6 +5602,8 @@
       if (state.isLoginScreenOpen) return;
       if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') return;
       if (document.querySelector('.modal-backdrop:not(.hidden)')) return;
+      const existingBanner = document.getElementById('clipboardPromptBanner');
+      if (existingBanner && !existingBanner.classList.contains('hidden')) return;
 
       try {
         const text = (await navigator.clipboard.readText() || '').trim();
@@ -5790,8 +5829,8 @@
       state.activeView = 'all';
       state.syncConfig.lastSyncAt = Date.now();
       state.syncConfig.lastSyncAction = 'download';
+      markCloudSyncBaseline();
       saveData();
-      saveSyncConfig();
       renderAll();
     }
 
@@ -5832,6 +5871,7 @@
 
     function renderSyncUI() {
       const configured = isSyncConfigured();
+      const pendingUpload = hasUnuploadedCloudChanges();
 
       // 右上角雲端同步按鈕與彈出選單狀態
       const syncDot = document.getElementById('syncDot');
@@ -5845,21 +5885,27 @@
       const headerSyncBtn = document.getElementById('headerSyncBtn');
       const headerSyncIcon = document.getElementById('headerSyncIcon');
 
-      if (syncDot) syncDot.className = `relative inline-flex rounded-full h-2.5 w-2.5 ring-2 ring-paper ${configured ? 'bg-sage' : 'bg-sandBorder'}`;
-      if (syncDotPing) syncDotPing.classList.toggle('hidden', !(configured && state.isSyncing));
-      if (syncPopoverDot) syncPopoverDot.className = `relative inline-flex rounded-full h-2.5 w-2.5 ${configured ? 'bg-sage' : 'bg-sandBorder'}`;
-      if (syncPopoverDotPing) syncPopoverDotPing.classList.toggle('hidden', !(configured && state.isSyncing));
+      if (syncDot) syncDot.className = `relative inline-flex rounded-full h-2.5 w-2.5 ring-2 ring-paper ${configured ? (pendingUpload ? 'bg-apricotDark' : 'bg-sage') : 'bg-sandBorder'}`;
+      if (syncDotPing) syncDotPing.classList.toggle('hidden', !(configured && (state.isSyncing || pendingUpload)));
+      if (syncPopoverDot) syncPopoverDot.className = `relative inline-flex rounded-full h-2.5 w-2.5 ${configured ? (pendingUpload ? 'bg-apricotDark' : 'bg-sage') : 'bg-sandBorder'}`;
+      if (syncPopoverDotPing) syncPopoverDotPing.classList.toggle('hidden', !(configured && (state.isSyncing || pendingUpload)));
       if (headerSyncIcon) {
         headerSyncIcon.className = configured
-          ? 'ti ti-cloud-check text-[20px] leading-none text-sage'
+          ? (pendingUpload ? 'ti ti-cloud-upload text-[20px] leading-none text-apricotDark' : 'ti ti-cloud-check text-[20px] leading-none text-sage')
           : 'ti ti-cloud-off text-[20px] leading-none';
       }
 
       if (configured) {
-        if (statusTitle) statusTitle.innerHTML = '<i class="ti ti-cloud-check text-sm leading-none text-sage"></i><span>雲端空間已連線</span>';
-        const subText = state.syncConfig.lastSyncAt
-          ? `上次${state.syncConfig.lastSyncAction === 'download' ? '下載' : '上傳'}：${formatDateTime(state.syncConfig.lastSyncAt)}`
-          : '已完成驗證・隨時可雙向同步';
+        if (statusTitle) {
+          statusTitle.innerHTML = pendingUpload
+            ? '<i class="ti ti-cloud-upload text-sm leading-none text-apricotDark"></i><span>尚有未上傳的資料</span>'
+            : '<i class="ti ti-cloud-check text-sm leading-none text-sage"></i><span>雲端空間已連線</span>';
+        }
+        const subText = pendingUpload
+          ? '本機有新變更尚未同步至雲端'
+          : (state.syncConfig.lastSyncAt
+            ? `上次${state.syncConfig.lastSyncAction === 'download' ? '下載' : '上傳'}：${formatDateTime(state.syncConfig.lastSyncAt)}`
+            : '已完成驗證・隨時可雙向同步');
         if (sub) sub.textContent = subText;
         if (headerSyncBtn) headerSyncBtn.setAttribute('title', `雲端空間已連線（${subText}）`);
         if (quick) { quick.classList.remove('hidden'); quick.classList.add('grid'); }
@@ -6019,7 +6065,7 @@
         if (json.status === 'error') throw new Error(json.message);
         state.syncConfig.lastSyncAt = Date.now();
         state.syncConfig.lastSyncAction = 'upload';
-        saveSyncConfig();
+        markCloudSyncBaseline();
         showToast(`雲端上傳成功！已同步 ${exportBookmarks.length} 筆收藏`);
       } catch (err) {
         showToast(`上傳失敗：${err.message || '請確認網址與權限設定'}`, 'error');
@@ -6708,7 +6754,6 @@
         populateBookmarkPlatformSelect(bm.platform || detectPlatform(bm.url || ''));
         state.modalTags = [...(bm.tags || [])];
         document.getElementById('bmAuthor').value = bm.author || '';
-        document.getElementById('bmLikes').value = bm.likes || '';
         document.getElementById('bmContent').value = bm.content || '';
         document.getElementById('bmNote').value = bm.note || '';
         syncModalStarUI(!!bm.starred);
@@ -6747,7 +6792,6 @@
       const folderId = (rawFolderVal && rawFolderVal !== '__create_new__') ? rawFolderVal : null;
       const tags = [...state.modalTags];
       const author = document.getElementById('bmAuthor').value.trim().replace(/^@/, '');
-      const likes = parseLikesCount(document.getElementById('bmLikes').value);
       const note = document.getElementById('bmNote').value.trim();
       const starred = document.getElementById('bmStarredValue').value === 'true';
       const platform = document.getElementById('bmPlatform')?.value || detectPlatform(url);
@@ -6756,12 +6800,12 @@
       if (id) {
         const idx = state.bookmarks.findIndex(b => b.id === id);
         if (idx !== -1) {
-          state.bookmarks[idx] = { ...state.bookmarks[idx], title, content, url, folderId, mediaType, tags, author, likes, note, starred, platform };
+          state.bookmarks[idx] = { ...state.bookmarks[idx], title, content, url, folderId, mediaType, tags, author, note, starred, platform };
           showToast('已更新收藏');
         }
       } else {
         const now = Date.now();
-        state.bookmarks.unshift({ id: generateId('bm'), title, content, url, folderId, mediaType, tags, author, likes, note, starred, platform, postDate: now, createdAt: now });
+        state.bookmarks.unshift({ id: generateId('bm'), title, content, url, folderId, mediaType, tags, author, note, starred, platform, postDate: now, createdAt: now });
         showToast('已新增收藏！');
       }
       saveData();
@@ -7050,7 +7094,6 @@
           '內文': bm.content || '',
           '備註': bm.note || '',
           '精選': bm.starred ? '★' : '',
-          '按讚數': Number(bm.likes || 0),
           '貼文發布時間': formatFullDateTime(bm.postDate || bm.createdAt)
         };
       });
@@ -7067,7 +7110,6 @@
           { wch: 48 }, // 內文
           { wch: 28 }, // 備註
           { wch: 6 },  // 精選
-          { wch: 10 }, // 按讚數
           { wch: 18 }  // 貼文發布時間
         ];
         const wb = XLSX.utils.book_new();
@@ -7184,31 +7226,6 @@
       }
     }
 
-    function toggleCardHeart(id, btnEl) {
-      const bm = state.bookmarks.find(b => b.id === id);
-      if (!bm) return;
-      const nextLiked = !bm._userLiked;
-      bm._userLiked = nextLiked;
-      bm.likes = Math.max(0, (Number(bm.likes) || 0) + (nextLiked ? 1 : -1));
-      saveData();
-
-      if (btnEl) {
-        const iconWrap = btnEl.querySelector('.lb-icon');
-        const countEl = btnEl.querySelector('.lb-count');
-        if (iconWrap) {
-          iconWrap.innerHTML = (bm._userLiked || bm.likes > 0) ? ICON_HEART_FILLED_SVG : ICON_HEART_OUTLINE_SVG;
-        }
-        if (countEl) {
-          countEl.textContent = bm.likes > 0 ? formatLikes(bm.likes) : '0';
-        }
-        btnEl.className = `like-burst-btn like-burst-btn--heart inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 transition-colors ${bm._userLiked ? 'text-berry bg-berrySoft font-semibold' : (bm.likes > 0 ? 'text-berry/85 hover:bg-berrySoft/60 font-medium' : 'text-inkLight/60 hover:text-berry hover:bg-berrySoft/50')}`;
-        btnEl.title = bm._userLiked ? '取消喜歡' : '喜歡 +1';
-        if (nextLiked) {
-          void btnEl.offsetWidth;
-          btnEl.classList.add('on');
-        }
-      }
-    }
     function toggleExpandCard(id) {
       if (state.expandedCards.has(id)) state.expandedCards.delete(id);
       else state.expandedCards.add(id);
@@ -7413,7 +7430,6 @@
           folder: document.getElementById('bmFolder')?.value || '',
           platform: document.getElementById('bmPlatform')?.value || '',
           author: (document.getElementById('bmAuthor')?.value || '').trim(),
-          likes: (document.getElementById('bmLikes')?.value || '').trim(),
           content: (document.getElementById('bmContent')?.value || '').trim(),
           note: (document.getElementById('bmNote')?.value || '').trim(),
           starred: document.getElementById('bmStarredValue')?.value || 'false',
@@ -7835,6 +7851,11 @@
         closeSpeedDial();
         closeHeaderSyncPopover();
         closeHeaderImportPopover();
+        const clipboardBanner = document.getElementById('clipboardPromptBanner');
+        if (clipboardBanner && !clipboardBanner.classList.contains('hidden')) {
+          dismissClipboardPrompt();
+          return;
+        }
         const confirmEl = document.getElementById('confirmModal');
         if (confirmEl && !confirmEl.classList.contains('hidden') && !confirmEl._closing) {
           closeModal('confirmModal');
@@ -8276,6 +8297,15 @@
           document.querySelectorAll('.bm-card-wrap.touch-toolbar-open').forEach(c => {
             c.classList.remove('touch-toolbar-open');
           });
+        }
+      });
+
+      // 關閉或離開網頁前，若尚有未上傳至雲端的變更，跳出瀏覽器確認提醒
+      window.addEventListener('beforeunload', (e) => {
+        if (!state.isLoginScreenOpen && isSyncConfigured() && hasUnuploadedCloudChanges()) {
+          e.preventDefault();
+          e.returnValue = '您還有尚未上傳至雲端的資料，確定要離開嗎？';
+          return e.returnValue;
         }
       });
     });
