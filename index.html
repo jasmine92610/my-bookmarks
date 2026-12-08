@@ -1628,26 +1628,19 @@
       return threadsWeb || normalizeUrl(rawUrl);
     }
 
-    // iOS Threads 原生 App Scheme（barcelona://），繞過網頁版「開啟 Threads」彈窗與 App Store 跳轉
+    // iOS Threads 原生 App Scheme：僅個人檔案頁支援 barcelona://user?username=；
+    // 特定貼文不支援 shortcode scheme（會跳回隨機首頁），應直接走標準 https://www.threads.com/... Universal Link
     function buildThreadsIOSAppUrl(rawUrl) {
       const webUrl = canonicalThreadsWebUrl(rawUrl);
       if (!webUrl) return '';
       try {
         const u = new URL(webUrl);
         const segments = u.pathname.split('/').filter(Boolean);
-        const postIdx = segments.indexOf('post');
-        const shortcode = (postIdx >= 0 && segments[postIdx + 1])
-          ? segments[postIdx + 1]
-          : (segments[0] === 't' && segments[1] ? segments[1] : '');
-        if (shortcode) {
-          return `barcelona://media?shortcode=${encodeURIComponent(shortcode)}`;
-        }
         if (segments.length === 1 && segments[0].startsWith('@')) {
           const username = segments[0].slice(1);
           if (username) return `barcelona://user?username=${encodeURIComponent(username)}`;
         }
-        const encoded = encodeURIComponent(webUrl);
-        return `barcelona://inter_app_redirect?url=${encoded}&target_url=${encoded}&web_url=${encoded}`;
+        return '';
       } catch {
         return '';
       }
@@ -3856,10 +3849,10 @@
           <button type="button" onclick="event.stopPropagation(); toggleCardTouchToolbar(this)" class="card-touch-toggle absolute top-2 right-2 z-20 w-7 h-7 rounded-full bg-sand/90 border border-sandBorder text-ink flex items-center justify-center shadow-xs active:scale-95 transition-opacity" aria-label="展開操作工具列"><i class="ti ti-dots text-sm leading-none"></i></button>
 
           <!-- 全卡片毛玻璃遮罩 + 中央水平工具列（點擊空白處可直接開啟原網址，手機版點空白處亦可收合） -->
-          <div class="card-frosted-overlay absolute inset-0 z-30 rounded-2xl flex items-center justify-center p-3 ${openUrl ? 'cursor-pointer' : ''}"
-               ${openUrl ? `data-open-url="${openUrl}"` : ''}
-               onclick="event.stopPropagation(); if (this.dataset.openUrl) openExternalBookmark(this.dataset.openUrl, event); toggleCardTouchToolbar(this, true)">
-            <div class="card-frosted-pill flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-paper/95 border-[1.5px] border-sandBorder shadow-lg" onclick="event.stopPropagation()">
+          <div class="card-frosted-overlay absolute inset-0 z-30 rounded-2xl flex items-center justify-center p-3"
+               onclick="event.stopPropagation(); toggleCardTouchToolbar(this, true)">
+            ${openUrl ? `<a href="${openUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation(); toggleCardTouchToolbar(this, true); return openExternalBookmark(this.href, event)" class="absolute inset-0 z-0 rounded-2xl" aria-label="開啟原貼文"></a>` : ''}
+            <div class="card-frosted-pill relative z-10 flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-paper/95 border-[1.5px] border-sandBorder shadow-lg" onclick="event.stopPropagation()">
               ${openUrl ? `
                 <a href="${openUrl}" target="_blank" rel="noopener noreferrer" onclick="return openExternalBookmark(this.href, event)" class="w-8 h-8 rounded-full flex items-center justify-center text-ink hover:text-sage hover:bg-sageSoft transition-colors" title="開啟原貼文">
                   <i class="ti ti-external-link text-[16px] leading-none"></i>
