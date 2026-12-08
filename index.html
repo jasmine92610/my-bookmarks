@@ -1590,6 +1590,189 @@
       }
     }
 
+    function isIOSDevice() {
+      const ua = navigator.userAgent || '';
+      return /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function isAndroidDevice() {
+      return /Android/i.test(navigator.userAgent || '');
+    }
+
+    function isThreadsHost(hostname) {
+      const host = String(hostname || '').toLowerCase();
+      return host === 'threads.com' || host === 'www.threads.com' || host === 'm.threads.com'
+        || host === 'threads.net' || host === 'www.threads.net' || host === 'm.threads.net';
+    }
+
+    // 將 threads.net 或無 www 的 threads.com 統一為 https://www.threads.com/...，避免 301 轉址破壞手機 App 喚起
+    function canonicalThreadsWebUrl(rawUrl) {
+      const normalized = normalizeUrl(rawUrl);
+      if (!normalized) return '';
+      try {
+        const u = new URL(normalized);
+        if (!isThreadsHost(u.hostname)) return '';
+        u.protocol = 'https:';
+        u.hostname = 'www.threads.com';
+        ['xmt', 'slof', 'igshid', 'igsh', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(k => {
+          u.searchParams.delete(k);
+        });
+        return u.toString().replace(/\/+$/, '');
+      } catch {
+        return '';
+      }
+    }
+
+    function getOpenableBookmarkUrl(rawUrl) {
+      const threadsWeb = canonicalThreadsWebUrl(rawUrl);
+      return threadsWeb || normalizeUrl(rawUrl);
+    }
+
+    // iOS Threads 原生 App Scheme（barcelona://），繞過網頁版「開啟 Threads」彈窗與 App Store 跳轉
+    function buildThreadsIOSAppUrl(rawUrl) {
+      const webUrl = canonicalThreadsWebUrl(rawUrl);
+      if (!webUrl) return '';
+      try {
+        const u = new URL(webUrl);
+        const segments = u.pathname.split('/').filter(Boolean);
+        const postIdx = segments.indexOf('post');
+        const shortcode = (postIdx >= 0 && segments[postIdx + 1])
+          ? segments[postIdx + 1]
+          : (segments[0] === 't' && segments[1] ? segments[1] : '');
+        if (shortcode) {
+          return `barcelona://media?shortcode=${encodeURIComponent(shortcode)}`;
+        }
+        if (segments.length === 1 && segments[0].startsWith('@')) {
+          const username = segments[0].slice(1);
+          if (username) return `barcelona://user?username=${encodeURIComponent(username)}`;
+        }
+        const encoded = encodeURIComponent(webUrl);
+        return `barcelona://inter_app_redirect?url=${encoded}&target_url=${encoded}&web_url=${encoded}`;
+      } catch {
+        return '';
+      }
+    }
+
+    // Android 瀏覽器 Threads Intent Deep Link（未安裝時退回網頁版而非商店）
+    function buildThreadsAndroidIntentUrl(rawUrl) {
+      const webUrl = canonicalThreadsWebUrl(rawUrl);
+      if (!webUrl) return '';
+      try {
+        const u = new URL(webUrl);
+        const hostAndPath = `${u.host}${u.pathname}${u.search}${u.hash}`;
+        return `intent://${hostAndPath}#Intent;scheme=https;package=com.instagram.barcelona;S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
+      } catch {
+        return '';
+      }
+    }
+
+    let pendingAppFallbackCleanup = null;
+
+    function showThreadsWebFallbackToast(webUrl) {
+      const container = document.getElementById('toastContainer');
+      if (!container || !webUrl) return;
+      const existing = container.querySelector('[data-threads-fallback-toast]');
+      if (existing) existing.remove();
+
+      const toast = document.createElement('div');
+      toast.setAttribute('data-threads-fallback-toast', '1');
+      toast.className = 'toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border-2 border-apricot/50 bg-paper text-ink shadow-lg text-xs sm:text-sm font-medium max-w-md';
+      toast.innerHTML = `
+        <i class="ti ti-brand-threads text-base text-ink shrink-0"></i>
+        <span>未自動開啟 Threads？</span>
+        <a href="${escapeHtml(webUrl)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1 rounded-xl bg-sage text-white font-semibold hover:opacity-90 transition-opacity">用網頁版開啟</a>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (!toast.isConnected) return;
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 6000);
+    }
+
+    // 統一處理書籤外開連結：
+    // - iOS 點擊 Threads 改走 barcelona:// 直接喚起 App（不經過網頁彈窗與 App Store）
+    // - Android 標準瀏覽器點擊 Threads 優先走 intent:// 並帶網頁版 fallback
+    // - 非 <a> 容器（如毛玻璃遮罩）改用真實 <a> 觸發，避免 window.open 破壞手機 Universal Links
+    function openExternalBookmark(rawUrl, event) {
+      const openUrl = getOpenableBookmarkUrl(rawUrl);
+      if (!openUrl) return true;
+
+      if (event && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (typeof event.button === 'number' && event.button !== 0))) {
+        return true;
+      }
+
+      const threadsWebUrl = canonicalThreadsWebUrl(openUrl);
+      const isAnchor = !!(event && event.currentTarget && event.currentTarget.tagName === 'A');
+
+      if (threadsWebUrl && isIOSDevice()) {
+        const appUrl = buildThreadsIOSAppUrl(threadsWebUrl);
+        if (appUrl) {
+          if (event) event.preventDefault();
+          if (pendingAppFallbackCleanup) {
+            pendingAppFallbackCleanup();
+            pendingAppFallbackCleanup = null;
+          }
+
+          let leftPage = false;
+          const cleanup = () => {
+            clearTimeout(timerId);
+            document.removeEventListener('visibilitychange', onVisChange);
+            window.removeEventListener('pagehide', onLeave);
+            window.removeEventListener('blur', onLeave);
+            if (pendingAppFallbackCleanup === cleanup) pendingAppFallbackCleanup = null;
+          };
+          const onLeave = () => {
+            leftPage = true;
+            cleanup();
+          };
+          const onVisChange = () => {
+            if (document.hidden) onLeave();
+          };
+          const timerId = setTimeout(() => {
+            cleanup();
+            if (!leftPage && !document.hidden) {
+              showThreadsWebFallbackToast(threadsWebUrl);
+            }
+          }, 2200);
+          pendingAppFallbackCleanup = cleanup;
+          document.addEventListener('visibilitychange', onVisChange);
+          window.addEventListener('pagehide', onLeave);
+          window.addEventListener('blur', onLeave);
+
+          window.location.href = appUrl;
+          return false;
+        }
+      }
+
+      if (threadsWebUrl && isAndroidDevice()) {
+        const ua = navigator.userAgent || '';
+        const isEmbeddedWebView = /;\s*wv\)|Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
+        if (!isEmbeddedWebView) {
+          const intentUrl = buildThreadsAndroidIntentUrl(threadsWebUrl);
+          if (intentUrl) {
+            if (event) event.preventDefault();
+            window.location.href = intentUrl;
+            return false;
+          }
+        }
+      }
+
+      if (isAnchor) return true;
+
+      const a = document.createElement('a');
+      a.href = openUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return false;
+    }
+
     function detectPlatform(url) {
       const l = String(url || '').toLowerCase();
       if (!l) return 'web';
@@ -2324,17 +2507,24 @@
             ${latestTwo.map(bm => {
               const pKey = (bm.platform && pMap[bm.platform]) ? bm.platform : detectPlatform(bm.url);
               const pInfo = pMap[pKey] || BUILTIN_PLATFORMS.web;
-              const safeUrl = bm.url ? escapeHtml(normalizeUrl(bm.url)) : '';
-              const clickAction = safeUrl
-                ? `event.stopPropagation(); window.open('${safeUrl}', '_blank', 'noopener,noreferrer')`
-                : `event.stopPropagation(); selectView('${folder.id}')`;
-              return `
-                <div onclick="${clickAction}" class="bento-preview-item flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs" title="${escapeHtml(bm.title || '')}">
+              const openUrl = bm.url ? escapeHtml(getOpenableBookmarkUrl(bm.url)) : '';
+              const innerHtml = `
                   <span class="flex items-center gap-1.5 min-w-0">
                     <span class="shrink-0 text-[11px]">${escapeHtml(pInfo.icon)}</span>
                     <span class="truncate font-medium">${escapeHtml(bm.title || extractDomain(bm.url))}</span>
                   </span>
                   <span class="shrink-0 text-[10px] opacity-65">${formatDate(bm.postDate || bm.createdAt)}</span>
+              `;
+              if (openUrl) {
+                return `
+                  <a href="${openUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation(); return openExternalBookmark(this.href, event)" class="bento-preview-item flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs" title="${escapeHtml(bm.title || '')}">
+                    ${innerHtml}
+                  </a>
+                `;
+              }
+              return `
+                <div onclick="event.stopPropagation(); selectView('${folder.id}')" class="bento-preview-item flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs" title="${escapeHtml(bm.title || '')}">
+                  ${innerHtml}
                 </div>
               `;
             }).join('')}
@@ -3618,6 +3808,7 @@
       const pInfo = pMap[pKey] || BUILTIN_PLATFORMS.web;
       const pTint = getPlatformCardTint(pKey);
       const safeUrl = bm.url ? escapeHtml(normalizeUrl(bm.url)) : '';
+      const openUrl = bm.url ? escapeHtml(getOpenableBookmarkUrl(bm.url)) : '';
       const domain = bm.url ? escapeHtml(extractDomain(bm.url)) : '';
       const faviconUrl = domain ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32` : '';
       const isExpanded = state.expandedCards.has(bm.id);
@@ -3633,12 +3824,12 @@
       let compactLinkLabel = '';
       let plainNoteText = '';
       if (noteIsUrl) {
-        compactLinkUrl = escapeHtml(normalizeUrl(rawNote));
+        compactLinkUrl = escapeHtml(getOpenableBookmarkUrl(rawNote));
         compactLinkLabel = formatCompactUrl(rawNote);
       } else {
         plainNoteText = rawNote;
-        if (safeUrl) {
-          compactLinkUrl = safeUrl;
+        if (openUrl) {
+          compactLinkUrl = openUrl;
           compactLinkLabel = formatCompactUrl(bm.url);
         }
       }
@@ -3665,11 +3856,12 @@
           <button type="button" onclick="event.stopPropagation(); toggleCardTouchToolbar(this)" class="card-touch-toggle absolute top-2 right-2 z-20 w-7 h-7 rounded-full bg-sand/90 border border-sandBorder text-ink flex items-center justify-center shadow-xs active:scale-95 transition-opacity" aria-label="展開操作工具列"><i class="ti ti-dots text-sm leading-none"></i></button>
 
           <!-- 全卡片毛玻璃遮罩 + 中央水平工具列（點擊空白處可直接開啟原網址，手機版點空白處亦可收合） -->
-          <div class="card-frosted-overlay absolute inset-0 z-30 rounded-2xl flex items-center justify-center p-3 ${safeUrl ? 'cursor-pointer' : ''}"
-               onclick="event.stopPropagation(); ${safeUrl ? `window.open('${safeUrl}', '_blank', 'noopener,noreferrer');` : ''} toggleCardTouchToolbar(this, true)">
+          <div class="card-frosted-overlay absolute inset-0 z-30 rounded-2xl flex items-center justify-center p-3 ${openUrl ? 'cursor-pointer' : ''}"
+               ${openUrl ? `data-open-url="${openUrl}"` : ''}
+               onclick="event.stopPropagation(); if (this.dataset.openUrl) openExternalBookmark(this.dataset.openUrl, event); toggleCardTouchToolbar(this, true)">
             <div class="card-frosted-pill flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-paper/95 border-[1.5px] border-sandBorder shadow-lg" onclick="event.stopPropagation()">
-              ${safeUrl ? `
-                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full flex items-center justify-center text-ink hover:text-sage hover:bg-sageSoft transition-colors" title="開啟原貼文">
+              ${openUrl ? `
+                <a href="${openUrl}" target="_blank" rel="noopener noreferrer" onclick="return openExternalBookmark(this.href, event)" class="w-8 h-8 rounded-full flex items-center justify-center text-ink hover:text-sage hover:bg-sageSoft transition-colors" title="開啟原貼文">
                   <i class="ti ti-external-link text-[16px] leading-none"></i>
                 </a>
                 <span class="text-xs text-sandBorder select-none">|</span>
@@ -3726,8 +3918,8 @@
             </div>
 
             <!-- 標題（主要視覺焦點） -->
-            ${safeUrl
-              ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="block font-bold text-[15px] text-ink hover:text-sage transition-colors line-clamp-2 leading-snug mb-1.5">${escapeHtml(bm.title || extractDomain(bm.url))}</a>`
+            ${openUrl
+              ? `<a href="${openUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation(); return openExternalBookmark(this.href, event)" class="block font-bold text-[15px] text-ink hover:text-sage transition-colors line-clamp-2 leading-snug mb-1.5">${escapeHtml(bm.title || extractDomain(bm.url))}</a>`
               : `<h3 class="font-bold text-[15px] text-ink line-clamp-2 leading-snug mb-1.5">${escapeHtml(bm.title)}</h3>`
             }
 
@@ -3742,7 +3934,7 @@
             <!-- 輕量單行網址列（小圖標＋精簡網域路徑，不再佔厚底色盒） -->
             ${compactLinkUrl ? `
               <div class="mb-2">
-                <a href="${compactLinkUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="bm-compact-link" title="${compactLinkUrl}">
+                <a href="${compactLinkUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation(); return openExternalBookmark(this.href, event)" class="bm-compact-link" title="${compactLinkUrl}">
                   <i class="ti ti-link text-xs shrink-0 leading-none"></i>
                   <span class="truncate">${escapeHtml(compactLinkLabel)}</span>
                 </a>
@@ -3787,7 +3979,7 @@
       const pMap = getAllPlatformsMap();
       const pKey = (bm.platform && pMap[bm.platform]) ? bm.platform : detectPlatform(bm.url);
       const pInfo = pMap[pKey] || BUILTIN_PLATFORMS.web;
-      const safeUrl = bm.url ? escapeHtml(normalizeUrl(bm.url)) : '';
+      const openUrl = bm.url ? escapeHtml(getOpenableBookmarkUrl(bm.url)) : '';
       const isChecked = state.selectedIds.has(bm.id);
 
       return `
@@ -3796,8 +3988,8 @@
             ${state.batchSelectMode ? `<input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleSelectItem('${bm.id}')" class="w-4 h-4 accent-[#6B8E78] cursor-pointer" />` : ''}
             <span class="inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${pInfo.badgeClass}">${renderPlatformIcon(pInfo)}</span>
             ${renderFolderBadge(bm.folderId)}
-            ${safeUrl
-              ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="font-bold text-sm text-ink hover:text-sage truncate max-w-md">${escapeHtml(bm.title)}</a>`
+            ${openUrl
+              ? `<a href="${openUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation(); return openExternalBookmark(this.href, event)" class="font-bold text-sm text-ink hover:text-sage truncate max-w-md">${escapeHtml(bm.title)}</a>`
               : `<span class="font-bold text-sm text-ink truncate max-w-md">${escapeHtml(bm.title)}</span>`
             }
             ${bm.author ? `<span class="text-[11px] text-inkLight">@${escapeHtml(bm.author)}</span>` : ''}
@@ -3951,7 +4143,7 @@
 
       const pMap = getAllPlatformsMap();
       const pInfo = pMap[bm.platform || detectPlatform(bm.url)] || BUILTIN_PLATFORMS.web;
-      const safeUrl = bm.url ? escapeHtml(normalizeUrl(bm.url)) : '';
+      const openUrl = bm.url ? escapeHtml(getOpenableBookmarkUrl(bm.url)) : '';
 
       let folderButtons = '';
       function walkFolderPills(parentId, prefix) {
@@ -3975,7 +4167,7 @@
               ${bm.author ? `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sand text-ink">@${escapeHtml(bm.author)}</span>` : ''}
               <span class="text-xs text-inkLight">${formatDate(bm.postDate || bm.createdAt)}</span>
             </div>
-            ${safeUrl ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-sage hover:underline">↗️ 開啟原貼文</a>` : ''}
+            ${openUrl ? `<a href="${openUrl}" target="_blank" rel="noopener noreferrer" onclick="return openExternalBookmark(this.href, event)" class="text-xs font-semibold text-sage hover:underline">↗️ 開啟原貼文</a>` : ''}
           </div>
 
           <div class="space-y-2.5">
@@ -4383,7 +4575,7 @@
 
       const totalInRound = d.queue.length;
       const pct = Math.round((d.currentIndex / totalInRound) * 100);
-      const safeUrl = bm.url ? escapeHtml(normalizeUrl(bm.url)) : '';
+      const openUrl = bm.url ? escapeHtml(getOpenableBookmarkUrl(bm.url)) : '';
       const pMap = getAllPlatformsMap();
       const pInfo = pMap[bm.platform || detectPlatform(bm.url)] || BUILTIN_PLATFORMS.web;
       const fullContent = (bm.content || '').trim();
@@ -4450,8 +4642,8 @@
                   <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-apricotSoft/80 text-apricotDark">⏳ ${formatRelativeAge(bm.createdAt)}</span>
                   <span class="text-[11px] px-2 py-0.5 rounded-full ${pInfo.badgeClass}">${pInfo.icon} ${pInfo.label}</span>
                 </div>
-                ${safeUrl ? `
-                  <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" onpointerdown="event.stopPropagation()" class="p-2 rounded-xl bg-sand/70 hover:bg-sageSoft text-ink hover:text-sage transition-colors text-xs font-semibold flex items-center gap-1" title="開啟原貼文">
+                ${openUrl ? `
+                  <a href="${openUrl}" target="_blank" rel="noopener noreferrer" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); return openExternalBookmark(this.href, event)" class="p-2 rounded-xl bg-sand/70 hover:bg-sageSoft text-ink hover:text-sage transition-colors text-xs font-semibold flex items-center gap-1" title="開啟原貼文">
                     <span>↗</span><span class="hidden sm:inline">看原貼文</span>
                   </a>
                 ` : ''}
