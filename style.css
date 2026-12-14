@@ -854,20 +854,21 @@ html.dark .fab-backdrop {
    可收合側邊欄（Collapsible Sidebar）與 Tabler 圖標樣式
 ========================================================= */
 #sidebar {
-  width: 18rem; /* 288px，對齊原 w-72 */
+  width: 260px; /* Framer 側欄標準展開寬度 */
   flex-shrink: 0;
   overflow-x: hidden;
   transition: transform 0.2s ease-out;
 }
 
-/* 導覽項目共用樣式：沿用既有手帳色票，不額外指定新色 */
+/* 導覽項目共用樣式：沿用既有手帳色票，對齊 Framer 40px 高度與 12px 圓角 */
 .nav-item {
   position: relative;
   display: flex;
   align-items: center;
   gap: 0.625rem;
   width: 100%;
-  padding: 0.5rem 0.75rem;
+  min-height: 40px;
+  padding: 0.375rem 0.625rem;
   border-radius: 0.75rem;
   font-size: 0.875rem;
   font-weight: 500;
@@ -876,11 +877,15 @@ html.dark .fab-backdrop {
   border: 1px solid transparent;
   overflow: hidden;
   white-space: nowrap;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              padding 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+              width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-item:hover {
-  background-color: rgb(var(--c-sand) / 0.7);
+  background-color: rgb(var(--c-sand) / 0.75);
   color: rgb(var(--c-ink));
 }
 
@@ -888,7 +893,8 @@ html.dark .fab-backdrop {
   background-color: rgb(var(--c-sage-soft));
   color: rgb(var(--c-ink));
   font-weight: 600;
-  border-color: rgb(var(--c-sage) / 0.3);
+  border-color: rgb(var(--c-sage) / 0.32);
+  box-shadow: 0 1px 2px rgb(var(--c-ink) / 0.04);
 }
 
 .nav-item.is-active .nav-icon {
@@ -910,7 +916,8 @@ html.dark .fab-backdrop {
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  padding: 0.42rem 0.5rem;
+  min-height: 36px;
+  padding: 0.375rem 0.5rem;
   border-radius: 0.75rem;
   font-size: 0.75rem;
   font-weight: 500;
@@ -919,7 +926,9 @@ html.dark .fab-backdrop {
   border: 1px solid transparent;
   overflow: hidden;
   white-space: nowrap;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sidebar-tool-btn:hover {
@@ -950,7 +959,7 @@ html.dark .fab-backdrop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.2rem;
+  font-size: 1.18rem;
   line-height: 1;
   transition: color 0.2s ease, transform 0.2s ease;
 }
@@ -961,7 +970,7 @@ html.dark .fab-backdrop {
   font-size: 1.05rem;
 }
 
-/* 項目文字與徽章容器：負責向左淡出與平滑淡入 */
+/* 項目文字與徽章容器：Framer 彈性滑入與淡出 */
 .nav-label-group {
   flex: 1;
   min-width: 0;
@@ -973,7 +982,7 @@ html.dark .fab-backdrop {
   overflow: hidden;
   opacity: 1;
   transform: translateX(0);
-  transition: opacity 0.26s ease 0.08s, transform 0.36s cubic-bezier(0.6, 0, 0.2, 1) 0.04s;
+  transition: opacity 0.2s ease 0.06s, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.03s;
 }
 
 .sidebar-fade-text {
@@ -981,7 +990,7 @@ html.dark .fab-backdrop {
   overflow: hidden;
   opacity: 1;
   transform: translateX(0);
-  transition: opacity 0.24s ease 0.08s, transform 0.34s cubic-bezier(0.6, 0, 0.2, 1) 0.04s, max-width 0.45s cubic-bezier(0.6, 0, 0.2, 1);
+  transition: opacity 0.2s ease 0.06s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.03s, max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* 流浪收藏在收合態的暖杏提示點（預設隱藏，僅收合且有未分類項目時顯示） */
@@ -997,7 +1006,7 @@ html.dark .fab-backdrop {
   opacity: 0;
   transform: scale(0.5);
   pointer-events: none;
-  transition: opacity 0.22s ease, transform 0.22s ease;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 /* 收合專用雲端圖示（展開時隱藏） */
@@ -1005,30 +1014,30 @@ html.dark .fab-backdrop {
   display: none;
 }
 
-/* 桌機版（lg 以上）啟用平滑寬度收合效果；手機抽屜不受影響 */
+/* 桌機版（lg 以上）啟用 Framer 式彈性感收合（260px <-> 64px）；手機抽屜不受影響 */
 @media (min-width: 1024px) {
   #sidebar {
-    transition: width 0.45s cubic-bezier(0.6, 0, 0.2, 1), transform 0.2s ease-out;
+    transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease-out;
   }
 
   .sidebar-brand-header {
-    transition: padding 0.45s cubic-bezier(0.6, 0, 0.2, 1);
+    transition: padding 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .sidebar-brand-lockup {
-    max-width: 210px;
+    max-width: 190px;
     overflow: hidden;
     white-space: nowrap;
     opacity: 1;
     transform: translateX(0);
-    transition: max-width 0.45s cubic-bezier(0.6, 0, 0.2, 1),
-                opacity 0.24s ease 0.08s,
-                transform 0.34s cubic-bezier(0.6, 0, 0.2, 1) 0.04s;
+    transition: max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.2s ease 0.06s,
+                transform 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.03s;
   }
 
-  /* ---- 收合狀態 ---- */
+  /* ---- 收合狀態（64px 精簡軌道，居中 40px 圓角方塊） ---- */
   html.sidebar-collapsed #sidebar {
-    width: 76px;
+    width: 64px;
   }
 
   /* 頂部品牌區收斂，收合按鈕平滑置中 */
@@ -1042,39 +1051,56 @@ html.dark .fab-backdrop {
   html.sidebar-collapsed .sidebar-brand-lockup {
     max-width: 0;
     opacity: 0;
-    transform: translateX(-12px);
+    transform: translateX(-10px);
     pointer-events: none;
-    transition: max-width 0.45s cubic-bezier(0.6, 0, 0.2, 1),
-                opacity 0.16s ease,
-                transform 0.26s cubic-bezier(0.6, 0, 0.2, 1);
+    transition: max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.14s ease,
+                transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   html.sidebar-collapsed #sidebarCollapseBtn {
-    width: 100%;
+    width: 40px;
     height: 40px;
+  }
+
+  /* 導覽項目收合為置中 40×40 圓角鈕 */
+  html.sidebar-collapsed .sidebar-nav-group {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  html.sidebar-collapsed .nav-item {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
   }
 
   /* 導覽項目文字往左淡出 */
   html.sidebar-collapsed .nav-label-group {
+    display: none;
     opacity: 0;
-    transform: translateX(-12px);
+    transform: translateX(-10px);
     pointer-events: none;
-    transition: opacity 0.16s ease, transform 0.26s cubic-bezier(0.6, 0, 0.2, 1);
   }
 
   html.sidebar-collapsed .sidebar-fade-text {
     max-width: 0;
     opacity: 0;
-    transform: translateX(-10px);
+    transform: translateX(-8px);
     pointer-events: none;
-    transition: opacity 0.16s ease, transform 0.26s cubic-bezier(0.6, 0, 0.2, 1), max-width 0.38s cubic-bezier(0.6, 0, 0.2, 1);
+    transition: opacity 0.14s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   /* 流浪收藏有未分類項目時顯示小提示點 */
   html.sidebar-collapsed .nav-item.has-stray-dot .stray-collapsed-dot {
     opacity: 1;
     transform: scale(1);
-    transition-delay: 0.18s;
+    transition-delay: 0.14s;
   }
 
   /* 主資料夾區標題列：文字隱藏，＋按鈕置中 */
@@ -1089,14 +1115,15 @@ html.dark .fab-backdrop {
   }
 
   html.sidebar-collapsed .sidebar-add-folder-btn {
-    width: 100%;
-    height: 32px;
+    width: 40px;
+    height: 36px;
     padding: 0;
     justify-content: center;
     gap: 0;
+    border-radius: 0.75rem;
   }
 
-  /* 主資料夾列表：收合為單欄彩色 Emoji 小方塊 */
+  /* 主資料夾列表：收合為單欄彩色 Emoji 小方塊（40×40） */
   html.sidebar-collapsed #folderTreeList {
     padding-left: 0.75rem;
     padding-right: 0.75rem;
@@ -1111,10 +1138,10 @@ html.dark .fab-backdrop {
 
   html.sidebar-collapsed .sidebar-folder-card {
     grid-column: auto !important;
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     padding: 0 !important;
-    border-radius: 0.875rem;
+    border-radius: 0.75rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1129,7 +1156,7 @@ html.dark .fab-backdrop {
   }
 
   html.sidebar-collapsed .sidebar-folder-card .sidebar-folder-emoji {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     line-height: 1;
   }
 
@@ -1150,11 +1177,11 @@ html.dark .fab-backdrop {
   }
 
   html.sidebar-collapsed .sidebar-folder-row {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     padding: 0 !important;
     justify-content: center;
-    border-radius: 0.875rem;
+    border-radius: 0.75rem;
     background-color: var(--folder-bg, rgb(var(--c-sand))) !important;
     color: var(--folder-text, rgb(var(--c-ink))) !important;
     border: 2px solid rgba(0, 0, 0, 0.05);
@@ -1176,7 +1203,7 @@ html.dark .fab-backdrop {
     width: auto;
     height: auto;
     background-color: transparent !important;
-    font-size: 1.2rem;
+    font-size: 1.15rem;
   }
 
   html.sidebar-collapsed .sidebar-folder-row-right {
@@ -1187,19 +1214,25 @@ html.dark .fab-backdrop {
     display: none;
   }
 
-  /* 清理工具區：2 欄轉單欄垂直圖標按鈕 */
+  /* 清理工具區：2 欄轉單欄垂直 40×36 圖標按鈕 */
+  html.sidebar-collapsed .sidebar-cleanup-section {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
   html.sidebar-collapsed .sidebar-cleanup-label {
     display: none;
   }
 
   html.sidebar-collapsed .sidebar-cleanup-grid {
     grid-template-columns: 1fr;
+    justify-items: center;
     gap: 0.25rem;
   }
 
   html.sidebar-collapsed .sidebar-tool-btn {
-    width: 100%;
-    height: 38px;
+    width: 40px;
+    height: 36px;
     padding: 0;
     gap: 0;
   }
