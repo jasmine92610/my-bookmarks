@@ -868,7 +868,7 @@ html.dark .fab-backdrop {
   gap: 0.625rem;
   width: 100%;
   min-height: 40px;
-  padding: 0 0.5rem;
+  padding: 0 7px;
   border-radius: 0.75rem;
   font-size: 0.875rem;
   font-weight: 500;
@@ -1074,8 +1074,14 @@ html.dark .fab-backdrop {
     height: 40px;
   }
 
-  /* 導覽項目文字平滑淡出（不切換 display，動畫不跳幀） */
+  /* 導覽項目文字平滑淡出（收合時寬度歸零、gap 歸零，確保圖標完全正中對齊） */
+  html.sidebar-collapsed .nav-item {
+    gap: 0;
+  }
+
   html.sidebar-collapsed .nav-label-group {
+    flex: 0 0 0px;
+    width: 0;
     opacity: 0;
     transform: translate3d(-8px, 0, 0);
     pointer-events: none;
@@ -1097,7 +1103,7 @@ html.dark .fab-backdrop {
     transition-delay: 0.1s;
   }
 
-  /* 主資料夾區標題列：文字隱藏，＋按鈕置中 */
+  /* 主資料夾區標題列：文字隱藏，＋按鈕置中對齊 40×40 */
   html.sidebar-collapsed .sidebar-folder-header {
     padding-left: 0.75rem;
     padding-right: 0.75rem;
@@ -1110,22 +1116,35 @@ html.dark .fab-backdrop {
 
   html.sidebar-collapsed .sidebar-add-folder-btn {
     width: 40px;
-    height: 36px;
+    height: 40px;
     padding: 0;
     justify-content: center;
     gap: 0;
     border-radius: 0.75rem;
   }
 
-  /* 主資料夾列表：收合為單欄彩色 Emoji 小方塊（40×40） */
+  /* 隱藏資料夾捲軸原生灰條，維持整潔 64px 軌道 */
+  #folderTreeList {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    overflow-x: hidden;
+  }
+  #folderTreeList::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  /* 主資料夾列表：收合為單欄統一 40×40 圓角小方塊（前 5 與其餘資料夾無縫對齊） */
   html.sidebar-collapsed #folderTreeList {
     padding-left: 0.75rem;
     padding-right: 0.75rem;
   }
 
   html.sidebar-collapsed .sidebar-folder-top5 {
-    grid-template-columns: 1fr;
-    justify-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     gap: 0.375rem;
     padding-bottom: 0.375rem;
   }
@@ -1136,10 +1155,17 @@ html.dark .fab-backdrop {
     height: 40px;
     padding: 0 !important;
     border-radius: 0.75rem;
+    border: 1.5px solid rgba(45, 42, 38, 0.08) !important;
+    box-shadow: none !important;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+  }
+
+  html.sidebar-collapsed .sidebar-folder-card.ring-2 {
+    border-color: rgb(var(--c-sage)) !important;
+    box-shadow: 0 0 0 2px rgb(var(--c-sage) / 0.25) !important;
   }
 
   html.sidebar-collapsed .sidebar-folder-card .sidebar-folder-top-row {
@@ -1150,7 +1176,7 @@ html.dark .fab-backdrop {
   }
 
   html.sidebar-collapsed .sidebar-folder-card .sidebar-folder-emoji {
-    font-size: 1.15rem;
+    font-size: 1.125rem;
     line-height: 1;
   }
 
@@ -1167,7 +1193,12 @@ html.dark .fab-backdrop {
     flex-direction: column;
     align-items: center;
     gap: 0.375rem;
-    padding-top: 0.375rem;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  html.sidebar-collapsed .sidebar-folder-rest > * + * {
+    margin-top: 0 !important;
   }
 
   html.sidebar-collapsed .sidebar-folder-row {
@@ -1178,13 +1209,14 @@ html.dark .fab-backdrop {
     border-radius: 0.75rem;
     background-color: var(--folder-bg, rgb(var(--c-sand))) !important;
     color: var(--folder-text, rgb(var(--c-ink))) !important;
-    border: 2px solid rgba(0, 0, 0, 0.05);
+    border: 1.5px solid rgba(45, 42, 38, 0.08) !important;
+    box-shadow: none !important;
     cursor: pointer;
   }
 
   html.sidebar-collapsed .sidebar-folder-row.is-active-folder {
-    border-color: rgb(var(--c-ink));
-    box-shadow: 0 0 0 2px rgb(var(--c-sage) / 0.3);
+    border-color: rgb(var(--c-sage)) !important;
+    box-shadow: 0 0 0 2px rgb(var(--c-sage) / 0.25) !important;
   }
 
   html.sidebar-collapsed .sidebar-folder-row .sidebar-folder-row-left {
@@ -1197,7 +1229,8 @@ html.dark .fab-backdrop {
     width: auto;
     height: auto;
     background-color: transparent !important;
-    font-size: 1.15rem;
+    font-size: 1.125rem;
+    line-height: 1;
   }
 
   html.sidebar-collapsed .sidebar-folder-row-right {
@@ -1208,7 +1241,7 @@ html.dark .fab-backdrop {
     display: none;
   }
 
-  /* 清理工具區：2 欄轉單欄垂直 40×36 圖標按鈕 */
+  /* 清理工具區：2 欄轉單欄垂直 40×40 圖標按鈕 */
   html.sidebar-collapsed .sidebar-cleanup-section {
     padding-left: 0.75rem;
     padding-right: 0.75rem;
@@ -1226,7 +1259,7 @@ html.dark .fab-backdrop {
 
   html.sidebar-collapsed .sidebar-tool-btn {
     width: 40px;
-    height: 36px;
+    height: 40px;
     padding: 0;
     gap: 0;
   }
