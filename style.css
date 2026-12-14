@@ -49,7 +49,19 @@ body {
   background-size: 22px 22px;
   color: rgb(var(--c-ink));
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* 主題切換瞬間暫停大量元件逐一漸變，改由 GPU View Transition 統一過渡，避免卡片重繪卡頓 */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.18s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* 深色模式表面與表單元素適配 */

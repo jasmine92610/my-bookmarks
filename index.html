@@ -79,7 +79,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="style.css?v=20261213c" />
+  <link rel="stylesheet" href="style.css?v=20261214a" />
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sageSoft selection:text-ink">
 
@@ -1308,20 +1308,43 @@
       if (window.matchMedia) {
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
           if (!localStorage.getItem(THEME_STORAGE_KEY)) {
+            document.documentElement.classList.add('theme-switching');
             document.documentElement.classList.toggle('dark', e.matches);
             updateThemeToggleUI();
+            void document.documentElement.offsetHeight;
+            requestAnimationFrame(() => document.documentElement.classList.remove('theme-switching'));
           }
         });
       }
     }
 
     function toggleTheme() {
-      const isDark = document.documentElement.classList.toggle('dark');
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
-      } catch (e) {}
-      updateThemeToggleUI();
-      showToast(isDark ? '已切換至暖炭灰深色模式 🌙' : '已切換至溫潤米白日間模式 ☀️', 'info');
+      const nextDark = !document.documentElement.classList.contains('dark');
+      const applyThemeSwitch = () => {
+        document.documentElement.classList.add('theme-switching');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, nextDark ? 'dark' : 'light');
+        } catch (e) {}
+        updateThemeToggleUI();
+        void document.documentElement.offsetHeight;
+      };
+
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (typeof document.startViewTransition === 'function' && !prefersReducedMotion) {
+        const transition = document.startViewTransition(() => {
+          applyThemeSwitch();
+        });
+        transition.finished.finally(() => {
+          document.documentElement.classList.remove('theme-switching');
+        });
+      } else {
+        applyThemeSwitch();
+        requestAnimationFrame(() => {
+          document.documentElement.classList.remove('theme-switching');
+        });
+      }
+      showToast(nextDark ? '已切換至暖炭灰深色模式 🌙' : '已切換至溫潤米白日間模式 ☀️', 'info');
     }
 
     function updateThemeToggleUI() {
